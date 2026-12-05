@@ -70,6 +70,7 @@ def validate(params):
     require(v['braking_tracking_soft_deg']<v['braking_tracking_hard_deg'],'invalid braking attitude thresholds')
     require(v['braking_rate_soft_deg_s']<v['braking_rate_hard_deg_s'],'invalid braking rate thresholds')
     require(v['braking_motor_margin']<.2,'invalid motor reserve')
+    require(v['braking_thrust_horizon_s']<=.5 and v['braking_velocity_preview_s']<=.5,'braking preview must not exceed 0.5 s')
     require(v['actuator_feedback_timeout_s']<=v['feedback_timeout_s'],'actuator feedback may not be older than state')
     return params
 

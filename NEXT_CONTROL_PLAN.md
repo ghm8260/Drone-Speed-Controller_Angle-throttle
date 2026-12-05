@@ -1,7 +1,7 @@
 # 현재 개선 상태와 후속 검증
 
 2026-12-05, feature/coordinated-transition-dob.
-협조 가속·수직 DOB에 이어 감속 동적 추력 하한과 모터 여유 기반 협조 제어를 구현했다.
+협조 가속·수직 DOB에 이어 감속 동적 추력 하한·모터 여유 협조와 추력 도달 범위·감속 속도 예측을 구현했다.
 현재 중앙 설정: 총추력85%, 공력25%,1700m 계획 감속/2000m 경계.
 기준 고도는 사용자가 QGC에서 만든 안정 Hold 고도를 enable 때 캡처한다.
 고도 조기감속5m/중단10m와 정상 Hold 인계 조건은 유지했다.
@@ -16,8 +16,8 @@ main/기준 태그는 변경하지 않았다.
 - 느린 자세 반응은 보수적인 거리 예산과 조건부 조기 감속으로 처리.
 - PX4 DDS 발행에 필요한3토픽 추가. PX4 내부 rate/attitude 제어기는 그대로 유지.
 
-증거와 실제 측정값: verification/aero_support25/braking_authority/검증결과.txt.
-15조건 축약 모델/87항목 합성 ROS2/134파라미터 수신 검사와 실제 격리 PX4/Gazebo를 구분한다.
+증거와 실제 측정값: verification/aero_support25/braking_smooth/검증결과.txt.
+15조건 축약 모델/87항목 합성 ROS2/137파라미터 수신 검사와 실제 격리 PX4/Gazebo를 구분한다.
 자동 검증은 domain91/UDP8891/독립 Gazebo partition/무 MAVLink의 소프트웨어 기체만 사용했다.
 일반 실행은 SITL_재부팅_실행안내.md에 따라 QGC 수동 이륙 후 enable한다.
 

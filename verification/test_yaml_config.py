@@ -8,10 +8,10 @@ sys.path.insert(0,str(ROOT/'sitl'))
 import controller_config as config
 source,doc=config.load()
 params=doc['velocity_offboard']['ros__parameters']
-assert len(params)==134
+assert len(params)==137
 checks=[]
 def record(name):checks.append(name);print('PASS:',name)
-record('all 134 declared parameters explicitly present')
+record('all 137 declared parameters explicitly present')
 with tempfile.TemporaryDirectory(prefix='velocity_yaml_') as tmp:
     tmp=Path(tmp);profile=tmp/'custom.yaml'
     changed=copy.deepcopy(doc);v=changed['velocity_offboard']['ros__parameters']

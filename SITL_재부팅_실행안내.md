@@ -4,9 +4,9 @@
 개선 브랜치: feature/coordinated-transition-dob.
 목표/상한 총추력85%, 공력25%, 원본 T022 SDF·CT(J)·모터·항력 계수 유지.
 85%는 총추력 명령 상한이며 개별 모터 출력 상한이 아니다.
-설정 원본은 config/controller.yaml. 시작 때 134개 값을 읽고 실행 중에는 바꾸지 않는다.
-감속에는 동적 추력 하한·자세/추력 협조와 수직 외란 보상을 사용한다.
-실제 격리 PX4/Gazebo 검증 결과는 verification/aero_support25/braking_authority/검증결과.txt.
+설정 원본은 config/controller.yaml. 시작 때 137개 값을 읽고 실행 중에는 바꾸지 않는다.
+감속에는 동적 추력 하한·추력 도달 범위·감속 속도 예측·수직 외란 보상을 함께 사용한다.
+실제 격리 PX4/Gazebo 검증 결과는 verification/aero_support25/braking_smooth/검증결과.txt.
 기존 Simulink SLX는 최신 제어기와 동등하지 않다.
 
 ## 0. Windows 재부팅 후
@@ -97,11 +97,12 @@ timeout 12s ros2 param get /velocity_offboard target_collective --no-daemon
 timeout 12s ros2 param get /velocity_offboard planned_brake_distance_m --no-daemon
 timeout 12s ros2 param get /velocity_offboard forward_distance_limit_m --no-daemon
 timeout 12s ros2 param get /velocity_offboard braking_coordination_enabled --no-daemon
+timeout 12s ros2 param get /velocity_offboard braking_thrust_coordination_enabled --no-daemon
 bash sitl/run.sh status
 timeout 12s ros2 topic echo /velocity_offboard/status --once
 ~~~
 
-각각0.85 /1700 /2000 /true, feedback=1 확인.
+각각0.85 /1700 /2000 /true /true, feedback=1 확인.
 모터출력·allocator·각속도까지 신선하고 유효해야 feedback=1이다.
 응답이 없으면 터미널2~4와 ROS domain을 확인한다. 기다리기만 한 채 enable하지 않는다.
 새 피드백 직접 확인:

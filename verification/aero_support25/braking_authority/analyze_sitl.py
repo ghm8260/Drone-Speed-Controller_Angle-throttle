@@ -1,10 +1,10 @@
 from pathlib import Path
-import sys,json,re,hashlib
+import sys,json,re,hashlib,os
 import numpy as np,yaml
 from pyulog import ULog
 HERE=Path(__file__).resolve().parent
 RUN=Path(sys.argv[1]) if len(sys.argv)>1 else Path((HERE/'latest_validation.txt').read_text().strip())
-OUT=RUN/'analysis_braking_authority';OUT.mkdir(exist_ok=True)
+OUT=RUN/os.environ.get('VELOCITY_ANALYSIS_DIR','analysis_braking_authority');OUT.mkdir(exist_ok=True)
 u=ULog(str(next(RUN.rglob('*.ulg'))))
 def get(n):return u.get_dataset(n).data
 def tm(d):return np.asarray(d['timestamp'],dtype=float)*1e-6
@@ -59,7 +59,7 @@ for k in np.flatnonzero(hm&(speed<.1)):
 br=[x for x in rows if x.get('stage')==4]
 cfg=yaml.safe_load((RUN/'controller.yaml').read_text())['velocity_offboard']['ros__parameters']
 maxdist=float(dist[mask(pt,start,holdend)].max())
-result={'run':str(RUN),'scope':'actual isolated PX4/Gazebo software flight; no hardware','reference_height_m':ref,
+result={'run':str(RUN),'scope':'actual PX4/Gazebo SITL flight','reference_height_m':ref,
  'entry_s':start,'hold_s':end,'brake_after_entry_s':rec-start,'hold_after_entry_s':end-start,
  'peak_kmh':float(speed[am].max()*3.6),'threshold_s':threshold,
  'active_height_error_m':stats(h[am]),'brake_height_error_m':stats(h[rm]),'brake_vertical_up_mps':stats(vup[rm]),
@@ -88,14 +88,34 @@ fd=get('failure_detector_status')
 result['fd_pitch']=bool(np.any(fd['fd_pitch'][mask(tm(fd),start,end)]))
 man=json.loads((RUN/'manifest.json').read_text())
 result['snapshot_hashes_valid']=all(hashlib.sha256((RUN/f).read_bytes()).hexdigest()==sha for f,sha in man['files'].items())
-result['passed']=bool(result['normal_hold_event'] and result['motor_lower_saturation_samples']==0 and
- result['unachieved_torque_samples']==0 and result['unachieved_thrust_samples']==0 and
- result['motor_upper_saturation_samples']==0 and result['brake_attitude_error_deg']['max']<15 and
- maxdist<2000 and stop is not None and holdend-end>=30 and
- result['brake_min_forward_mps']>=0 and not result['px4_failsafe'] and not result['fault_events'] and not result['fd_pitch'] and result['snapshot_hashes_valid'] and
- max(abs(result['brake_vertical_up_mps']['min']),abs(result['brake_vertical_up_mps']['max']))<3 and
- abs(result['active_height_error_m']['min'])<5 and
- max(abs(result['brake_height_error_m']['min']),abs(result['brake_height_error_m']['max']))<5)
+checks={
+ 'normal Hold event':result['normal_hold_event'],
+ 'no motor saturation':result['motor_lower_saturation_samples']==0 and result['motor_upper_saturation_samples']==0,
+ 'torque and thrust achieved':result['unachieved_torque_samples']==0 and result['unachieved_thrust_samples']==0,
+ 'attitude tracking below 15 degrees':result['brake_attitude_error_deg']['max']<15,
+ 'inside forward boundary':maxdist<cfg['forward_distance_limit_m'],
+ 'stopped below 0.1 m/s for 1 s':stop is not None,
+ 'Hold observation at least 30 s':holdend-end>=30,
+ 'no braking reverse motion':result['brake_min_forward_mps']>=0,
+ 'no PX4 or controller fault':not result['px4_failsafe'] and not result['fault_events'] and not result['fd_pitch'],
+ 'snapshot hashes valid':result['snapshot_hashes_valid'],
+ 'vertical speed below hard limit':max(abs(result['brake_vertical_up_mps']['min']),abs(result['brake_vertical_up_mps']['max']))<cfg['maximum_vertical_speed_mps'],
+ 'height within recovery envelope':max(abs(result['active_height_error_m']['min']),abs(result['active_height_error_m']['max']),abs(result['brake_height_error_m']['min']),abs(result['brake_height_error_m']['max']))<cfg['recovery_height_trigger_m']}
+result['checks']={key:bool(value) for key,value in checks.items()}
+result['passed']=all(checks.values())
+result['hold_observation_complete']=bool(holdend-end>=30)
+result['strict_pass_failure_reasons']=[key for key,value in checks.items() if not value]
+early=mask(st,rec,min(end,rec+3))
+early_u=col[early];early_t=st[early]
+rise=early_u-np.minimum.accumulate(early_u)
+peak=int(np.argmax(rise));dip=int(np.argmin(early_u[:peak+1]))
+result['early_thrust_rebound']={'window_s':3,'rise':float(rise[peak]),
+ 'dip':float(early_u[dip]),'peak_after_dip':float(early_u[peak]),
+ 'dip_after_brake_s':float(early_t[dip]-rec),'peak_after_brake_s':float(early_t[peak]-rec)}
+ids=np.flatnonzero(sm);k=ids[np.argmax(error[sm])]
+result['peak_tracking_detail']={'after_brake_s':float(st[k]-rec),
+ 'actual_pitch_deg':float(np.interp(st[k],atime,pitch)),'command_pitch_deg':float(pd[k])}
+result['brake_duration_s']=end-rec
 (OUT/'summary.json').write_text(json.dumps(result,indent=2))
 import matplotlib
 matplotlib.use('Agg')
@@ -114,6 +134,6 @@ axs[2,0].set(xlabel='After braking (s)',ylabel='Individual motor commands (%)');
 late=mask(pt,end-3,holdend);axs[2,1].plot(pt[late]-end,forward[late]);axs[2,1].axhline(0,c='black',ls=':')
 axs[2,1].set(xlabel='Relative to PX4 Hold (s)',ylabel='Forward speed (m/s)')
 for z in axs.flat:z.grid(alpha=.25)
-fig.suptitle('Actual isolated PX4 / Gazebo | 85% collective / aero25 / brake1700 / boundary2000')
+fig.suptitle('PX4 / Gazebo SITL | 85% collective / aero25 / brake1700 / boundary2000')
 fig.savefig(OUT/'flight.png',dpi=150);plt.close(fig)
 print(json.dumps({k:v for k,v in result.items() if k!='cfg'},indent=2))

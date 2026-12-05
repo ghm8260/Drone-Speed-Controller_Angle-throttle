@@ -56,6 +56,9 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 {"vertical_dob_motor_tau_s",0.025},
 {"vertical_integral_leak_tau_s",5.0},
 {"braking_coordination_enabled",true},
+{"braking_thrust_coordination_enabled",true},
+{"braking_thrust_horizon_s",0.2},
+{"braking_velocity_preview_s",0.2},
 {"braking_floor_collective",0.25},
 {"braking_floor_full_speed_mps",60.0},
 {"braking_floor_release_speed_mps",15.0},
@@ -93,7 +96,7 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 {"recovery_thrust_slew_per_s",0.6},
 {"recovery_attitude_rate_deg_s",40.0},
 {"recovery_tracking_time_s",0.35},
-{"recovery_lead_max",2.0},
+{"recovery_lead_max",1.1},
 {"recovery_deceleration_mps2",20.0},
 {"recovery_stop_time_s",1.5},
 {"horizontal_disturbance_tau_s",0.7},
@@ -167,6 +170,9 @@ inline ta::FlightConfig verifiedConfig(){
         fc.vertical_dob_motor_tau=number("vertical_dob_motor_tau_s",.025);
         fc.vertical_integral_leak_tau=number("vertical_integral_leak_tau_s",5);
         fc.braking_coordination=parameter<bool>("braking_coordination_enabled",true);
+        fc.braking_thrust_coordination=parameter<bool>("braking_thrust_coordination_enabled",true);
+        fc.braking_thrust_horizon=number("braking_thrust_horizon_s",.2);
+        fc.braking_velocity_preview=number("braking_velocity_preview_s",.2);
         fc.braking_floor_collective=number("braking_floor_collective",.25);
         fc.braking_floor_full_speed=number("braking_floor_full_speed_mps",60);
         fc.braking_floor_release_speed=number("braking_floor_release_speed_mps",15);

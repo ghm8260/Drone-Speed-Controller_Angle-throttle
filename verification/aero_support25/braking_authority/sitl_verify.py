@@ -118,5 +118,15 @@ finally:
   except pexpect.TIMEOUT:px.terminate(force=True)
  for stream in streams:stream.close()
  if node is not None:node.destroy_node();rclpy.shutdown()
+result['transport_hold_observed']=result['passed']
+try:
+ with (run/'strict_analysis.log').open('w') as analysis_log:
+  subprocess.run(['python3',str(Path(__file__).parent/'analyze_sitl.py'),str(run)],check=True,stdout=analysis_log,stderr=subprocess.STDOUT)
+ strict=json.loads((run/'analysis_braking_authority/summary.json').read_text())
+ result['passed']=result['passed'] and strict['passed']
+ result['strict_failures']=strict['strict_pass_failure_reasons']
+except Exception as error:
+ result['passed']=False;result['analysis_error']=repr(error)
+(run/'automated_result.json').write_text(json.dumps(result,indent=2))
 print(json.dumps(result,indent=2),flush=True)
 if not result['passed']:sys.exit(1)

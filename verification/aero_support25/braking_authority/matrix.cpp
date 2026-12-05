@@ -10,6 +10,7 @@ using namespace thrust_altitude;
 void run(std::string mode,double lag,double drag=1,double support=.25,bool distance_limit=true,double budget=4.5,double response=2,double margin=50,double delay=0,double motor_tau=.025,double brake=6,double slew=.15,double rate=20,double lead=1,double dt=.01,int disturbance=0,double noise=0){
  FlightConfig c=verifiedConfig();
  if(mode=="legacy")c.braking_coordination=false;
+ if(mode=="prior")c.braking_thrust_coordination=false;
  brake=c.recovery_deceleration;slew=c.recovery_thrust_slew;rate=c.recovery_attitude_rate*180/pi;
  lead=c.recovery_lead_max;budget=c.distance_braking_deceleration;response=c.distance_response_time;margin=c.distance_margin;
  AeroConfig plant=c.aero;plant.cda_xy*=drag;plant.cda_z*=drag;plant.rotor_drag*=drag;plant.perpendicular_force_scale=support;
@@ -87,7 +88,7 @@ void run(std::string mode,double lag,double drag=1,double support=.25,bool dista
 }
 int main(){
  std::cout<<"mode,lag,drag,support,distance_limit,pass,max_kmh,max_h_error,max_vup,total_m,peak_distance_m,first80_s,first280_s,recovery_s,handover_s,min_forward,eq_limited,descent_s,max_gain_kmh,max_step_ms,budget,response,margin,delay,motor_tau,estimated_lag,brake,slew,rate,lead,reason,recovery_x,recovery_budget,budget_slack,final_height_error,final_vup,final_speed,dt,disturbance,noise,first250_s,x280,maxh_active,maxh_recovery,maxdob,dob_error,coordinated_limited\n";
- for(double lag:{.15,.25,.4,.5,.75})for(auto mode:{"legacy","full"})
+ for(double lag:{.15,.25,.4,.5,.75})for(auto mode:{"legacy","prior","full"})
   run(mode,lag,1,.25,true,18,.4,50,0,.025,20,.6,60,2);
  for(double delay:{.05,.1,.2})
   run("delay"+std::to_string(int(delay*100)),.25,1,.25,true,18,.4,50,delay,.05,20,.6,60,2);

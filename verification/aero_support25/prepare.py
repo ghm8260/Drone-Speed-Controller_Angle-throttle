@@ -67,7 +67,7 @@ def main(distance_m=None,config_path=None):
              'coordination_height_guard_m','coordination_vertical_guard_mps','coordination_attitude_tau_min_s',
              'vertical_dob_tau_s','vertical_dob_motor_tau_s','vertical_integral_leak_tau_s',
              'attitude_rate_deg_s','thrust_slew_per_s',
-             'braking_coordination_enabled','braking_floor_collective','braking_motor_margin','braking_motor_preview_s']:
+             'braking_coordination_enabled','braking_thrust_coordination_enabled','braking_thrust_horizon_s','braking_velocity_preview_s','braking_floor_collective','braking_motor_margin','braking_motor_preview_s']:
   report['experiment'][key]=cfg[key]
  if cfg['braking_coordination_enabled']:
   target=run/'dds_topics.yaml';shutil.copy2(dds,target);report['files']['dds_topics.yaml']=sha(target)

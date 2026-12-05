@@ -1,0 +1,30 @@
+{
+  "files": {
+    "config/controller.yaml": "6ad76427e5dfd51f6f96d9f0680f4e54ab3fda12088099b33310e0fc7cefb1c8",
+    "verification/aero_support25/controller/aero_thrust_altitude_controller.hpp": "ce7c83c0edb4276c442ae1ae8eeb54af6d7c44b6dd1ff25caf1750ff5bc042fc",
+    "verification/aero_support25/ros2/velocity_offboard/src/node.cpp": "f3b7ff3da2e7a8f73f9c0be52595219730ab8a73b58b0d3998c9a1e0f00ef962",
+    "verification/aero_support25/install/velocity_offboard/lib/velocity_offboard/controller": "b4a0df3f5a4720bebdc19db41742cb4e1a254da4f69ed57e58185033634eb743"
+  },
+  "final_runs": [
+    "20261205T131313134827Z",
+    "20261205T131038966615Z"
+  ],
+  "physical_same": {
+    "20261205T131313134827Z": {
+      "simulation/t022/model.sdf": true,
+      "plugins/libAnisotropicDrag.so": true,
+      "plugins/libT022MulticopterMotorModel.so": true,
+      "plugins/libThrottleSchedulerPX4.so": true
+    },
+    "20261205T131038966615Z": {
+      "simulation/t022/model.sdf": true,
+      "plugins/libAnisotropicDrag.so": true,
+      "plugins/libT022MulticopterMotorModel.so": true,
+      "plugins/libThrottleSchedulerPX4.so": true
+    }
+  },
+  "offline_cases": 15,
+  "adapter_checks": 87,
+  "yaml_parameters": 137,
+  "exact_final_binary_and_core_match_both_trials": true
+}

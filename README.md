@@ -1,13 +1,15 @@
 # Drone Speed Controller — Angle / Throttle
 
 현재 실행 기준은 **총추력85% · 공력25% · T022 · 1700m 계획 감속 / 2000m 경계**다.
-개선 브랜치 feature/coordinated-transition-dob에 감속 동적 추력 하한·자세/추력 협조를 구현했다.
+개선 브랜치 feature/coordinated-transition-dob에 감속 동적 추력 하한과 추력 도달 범위·감속 속도 예측을 결합했다.
 PX4 각속도·네 모터 출력·allocator 피드백으로 추력 하강과 자세 진행을 함께 제한한다.
 원본 T022 SDF와 CT(J)/모터/항력 계수는 유지하고 스케줄러의 총추력 상한만85%로 맞췄다.
 
 2026-12-05 격리 실제 PX4/Gazebo 시험에서 약299.4km/h, 약1702m 계획 감속,
-2000m 이내 정지와 정상 Hold를 확인했다. 최종 설정의 상세 결과와 한계는
-[검증 결과](verification/aero_support25/braking_authority/검증결과.txt)를 참고한다.
+최종20m/50m 반복에서1974~1975m 이내 정지와 정상 Hold30초를 확인했다.
+직전 사용자 시험 대비 초기 추력 되돌림은11.85→4.62%p, 최대 상승은2.30→1.35~1.40m로 줄었다.
+최종 설정의 상세 결과와 한계는
+[검증 결과](verification/aero_support25/braking_smooth/검증결과.txt)를 참고한다.
 감속 고도 과도와 경계 여유는 별도 평가 대상이며 실기/돌풍 검증이나300~350km/h 달성으로 해석하지 않는다.
 기존80% 기준 태그와 main은 보존했다. 합성/축약 모델 검증과 실제 SITL은 구분한다.
 

@@ -68,6 +68,9 @@ velocity_offboard:
 
     # 감속 자세 제어 여유 — 모두 시작 시 적용
     braking_coordination_enabled: true
+    braking_thrust_coordination_enabled: true
+    braking_thrust_horizon_s: 0.2
+    braking_velocity_preview_s: 0.2
     braking_floor_collective: 0.25
     braking_floor_full_speed_mps: 60.0
     braking_floor_release_speed_mps: 15.0
@@ -112,7 +115,7 @@ velocity_offboard:
     recovery_thrust_slew_per_s: 0.6
     recovery_attitude_rate_deg_s: 40.0
     recovery_tracking_time_s: 0.35
-    recovery_lead_max: 2.0
+    recovery_lead_max: 1.1
     recovery_deceleration_mps2: 20.0
     recovery_stop_time_s: 1.5
     horizontal_disturbance_tau_s: 0.7

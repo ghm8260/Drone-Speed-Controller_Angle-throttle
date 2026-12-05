@@ -76,7 +76,8 @@ struct FlightConfig {
     double coordination_height_guard=.5, coordination_vup_guard=.5;
     double coordination_attitude_tau_min=.1;
     double vertical_dob_tau=.7, vertical_dob_motor_tau=.025, vertical_integral_leak_tau=5;
-    bool braking_coordination=false;
+    bool braking_coordination=false, braking_thrust_coordination=false;
+    double braking_thrust_horizon=.2, braking_velocity_preview=.2;
     double braking_floor_collective=.25, braking_floor_full_speed=60, braking_floor_release_speed=15;
     double braking_motor_margin=.08, braking_floor_release_rate=.3, braking_motor_preview=.15;
     double braking_tracking_soft=radians(6), braking_tracking_hard=radians(15);
@@ -174,10 +175,11 @@ public:
             if(!std::isfinite(x)||x<=0) return false;
         if(c_.braking_coordination) {
             for(double x:{c_.braking_floor_collective,c_.braking_floor_full_speed,c_.braking_floor_release_speed,
-                          c_.braking_motor_margin,c_.braking_floor_release_rate,c_.braking_motor_preview,c_.braking_tracking_soft,
+                          c_.braking_motor_margin,c_.braking_floor_release_rate,c_.braking_motor_preview,c_.braking_thrust_horizon,c_.braking_velocity_preview,c_.braking_tracking_soft,
                           c_.braking_tracking_hard,c_.braking_rate_soft,c_.braking_rate_hard})
                 if(!std::isfinite(x)||x<=0) return false;
-            if(c_.braking_floor_collective>=b.thrust_max || c_.braking_floor_collective<=b.thrust_min ||
+            if(c_.braking_thrust_horizon>.5 || c_.braking_velocity_preview>.5 ||
+               c_.braking_floor_collective>=b.thrust_max || c_.braking_floor_collective<=b.thrust_min ||
                c_.braking_floor_release_speed>=c_.braking_floor_full_speed || c_.braking_motor_margin>=.2 ||
                c_.braking_tracking_soft>=c_.braking_tracking_hard || c_.braking_rate_soft>=c_.braking_rate_hard)
                 return false;
@@ -620,13 +622,31 @@ private:
         const double disturbance=horizontal_disturbance_[0]*std::cos(heading)+horizontal_disturbance_[1]*std::sin(heading);
         const double desired_acc=clamp(feedforward+c_.recovery_velocity_p*(ref-forward),
                                       -c_.recovery_acceleration_limit,c_.recovery_acceleration_limit);
+        Vector3 goal_velocity=s.velocity_ned;
+        if(c_.braking_coordination&&c_.braking_thrust_coordination) {
+            // The attitude loop reaches its target after speed has already changed.
+            // Preview air-relative force evaluation with model acceleration plus
+            // the bounded horizontal residual; taper out before the stop.
+            const double blend=clamp((speed-c_.braking_floor_release_speed)/
+                (c_.braking_floor_full_speed-c_.braking_floor_release_speed),0.,1.);
+            const double preview=c_.braking_velocity_preview*blend*blend*(3-2*blend);
+            for(int i=0;i<2;++i)goal_velocity[i]+=preview*clamp(
+                previous_acceleration_[i]+horizontal_disturbance_[i],
+                -c_.recovery_acceleration_limit,c_.recovery_acceleration_limit);
+        }
         auto eval=[&](double pitch,bool &feasible) {
             const auto q=attitude(pitch,heading);
             if(c_.braking_coordination&&distance(s.q_body_to_ned,preserveYaw(q,yaw))>c_.braking_tracking_hard) {
                 feasible=false;return 1e6;
             }
-            const double u=collective(q,s.velocity_ned,acc,feasible);
-            const auto f=forces(c_.aero,q,u,s.velocity_ned);
+            const double u=collective(q,goal_velocity,acc,feasible);
+            if(c_.braking_coordination&&c_.braking_thrust_coordination) {
+                // A vertical equilibrium that needs an unreachable collective cannot
+                // be commanded immediately: motor/collective slew precedes pitch.
+                const double reach=c_.recovery_thrust_slew*c_.braking_thrust_horizon;
+                if(u<u_-reach||u>u_+reach){feasible=false;return 1e6;}
+            }
+            const auto f=forces(c_.aero,q,u,goal_velocity);
             return (f.total_ned[0]*std::cos(heading)+f.total_ned[1]*std::sin(heading))/c_.aero.mass+disturbance-desired_acc;
         };
         double best=std::asin(clamp(2*(s.q_body_to_ned[0]*s.q_body_to_ned[2]-s.q_body_to_ned[3]*s.q_body_to_ned[1]),-1.,1.)),error=1e9,chosen=0,distance_best=1e9;bool found=false;

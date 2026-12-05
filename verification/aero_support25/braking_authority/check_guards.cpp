@@ -11,9 +11,11 @@ int main(){
  {auto x=s;x.body_rates[1]=NAN;AeroController ctrl(c);assert(!ctrl.reset(x,.188));}
  for(auto field:{&FlightConfig::braking_floor_collective,&FlightConfig::braking_floor_full_speed,
                  &FlightConfig::braking_floor_release_speed,&FlightConfig::braking_motor_margin,
-                 &FlightConfig::braking_floor_release_rate,&FlightConfig::braking_motor_preview,&FlightConfig::braking_tracking_soft,
+                 &FlightConfig::braking_floor_release_rate,&FlightConfig::braking_motor_preview,&FlightConfig::braking_thrust_horizon,&FlightConfig::braking_velocity_preview,&FlightConfig::braking_tracking_soft,
                  &FlightConfig::braking_tracking_hard,&FlightConfig::braking_rate_soft,&FlightConfig::braking_rate_hard})
   for(double value:{0.,-1.,double(NAN),double(INFINITY)}){auto b=c;b.*field=value;AeroController ctrl(b);assert(!ctrl.reset(s,.188));}
+ {auto b=c;b.braking_thrust_horizon=.51;AeroController ctrl(b);assert(!ctrl.reset(s,.188));}
+ {auto b=c;b.braking_velocity_preview=.51;AeroController ctrl(b);assert(!ctrl.reset(s,.188));}
  {auto b=c;b.braking_floor_collective=.86;AeroController ctrl(b);assert(!ctrl.reset(s,.188));}
  {auto b=c;b.braking_tracking_hard=b.braking_tracking_soft;AeroController ctrl(b);assert(!ctrl.reset(s,.188));}
  // Prior lower saturation: preserve thrust while stopping further command progression.
@@ -33,5 +35,5 @@ int main(){
  s.motor_control[0]=NAN;s.time_s=s.sample_time_s=1.01;assert(!ctrl.step(s,r).valid);
  s.motor_control[0]=.188;s.time_s=s.sample_time_s=1.02;assert(!ctrl.step(s,r).valid);
  assert(ctrl.reset(s,.188));
- std::cout<<"PASS: actuator validity, 40 invalid values, cross limits, saturation thrust hold/DOB freeze, low-speed floor release, fault latch/reset\n";
+ std::cout<<"PASS: actuator validity, 48 invalid values, cross limits, saturation thrust hold/DOB freeze, low-speed floor release, fault latch/reset\n";
 }

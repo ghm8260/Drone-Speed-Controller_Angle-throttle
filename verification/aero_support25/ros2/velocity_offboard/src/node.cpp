@@ -60,6 +60,9 @@ public:
         fc.vertical_dob_motor_tau=number("vertical_dob_motor_tau_s",.025);
         fc.vertical_integral_leak_tau=number("vertical_integral_leak_tau_s",5);
         fc.braking_coordination=parameter<bool>("braking_coordination_enabled",true);
+        fc.braking_thrust_coordination=parameter<bool>("braking_thrust_coordination_enabled",true);
+        fc.braking_thrust_horizon=number("braking_thrust_horizon_s",.2);
+        fc.braking_velocity_preview=number("braking_velocity_preview_s",.2);
         fc.braking_floor_collective=number("braking_floor_collective",.25);
         fc.braking_floor_full_speed=number("braking_floor_full_speed_mps",60);
         fc.braking_floor_release_speed=number("braking_floor_release_speed_mps",15);
