@@ -1,0 +1,114 @@
+[
+  {
+    "case": "baseline_u80_drag100_perpendicular_f25_matched_lag25",
+    "max_u": 0.802106,
+    "first_280_s": 19.4,
+    "last_active_height": 20.0006,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "baseline_u80_drag100_perpendicular_f25_matched_lag50",
+    "max_u": 0.804605,
+    "first_280_s": 19.59,
+    "last_active_height": 20.0008,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "combined_u80_drag100_perpendicular_f25_matched_lag25",
+    "max_u": 0.802106,
+    "first_280_s": 19.4,
+    "last_active_height": 20.0006,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "combined_u80_drag100_perpendicular_f25_matched_lag50",
+    "max_u": 0.804605,
+    "first_280_s": 19.59,
+    "last_active_height": 20.0008,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "envelope_u80_drag100_perpendicular_f25_matched_lag25",
+    "max_u": 0.802106,
+    "first_280_s": 19.4,
+    "last_active_height": 20.0006,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "envelope_u80_drag100_perpendicular_f25_matched_lag50",
+    "max_u": 0.804605,
+    "first_280_s": 19.59,
+    "last_active_height": 20.0008,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "faster_transition_u80_drag100_perpendicular_f25_matched_lag25",
+    "max_u": 0.803739,
+    "first_280_s": 11.57,
+    "last_active_height": 20.0001,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "faster_transition_u80_drag100_perpendicular_f25_matched_lag50",
+    "max_u": 0.805984,
+    "first_280_s": 12.09,
+    "last_active_height": 20.0002,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "longer_trial_u80_drag100_perpendicular_f25_matched_lag25",
+    "max_u": 0.802106,
+    "first_280_s": 19.4,
+    "last_active_height": 20.0,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "longer_trial_u80_drag100_perpendicular_f25_matched_lag50",
+    "max_u": 0.804605,
+    "first_280_s": 19.59,
+    "last_active_height": 20.0,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "progress_u80_drag100_perpendicular_f25_matched_lag25",
+    "max_u": 0.802106,
+    "first_280_s": 19.4,
+    "last_active_height": 20.0006,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "progress_u80_drag100_perpendicular_f25_matched_lag50",
+    "max_u": 0.804605,
+    "first_280_s": 19.59,
+    "last_active_height": 20.0008,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "tilt79_5_u80_drag100_perpendicular_f25_matched_lag25",
+    "max_u": 0.802106,
+    "first_280_s": 19.4,
+    "last_active_height": 20.0006,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "tilt79_5_u80_drag100_perpendicular_f25_matched_lag50",
+    "max_u": 0.804605,
+    "first_280_s": 19.59,
+    "last_active_height": 20.0008,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "vertical_command_u80_drag100_perpendicular_f25_matched_lag25",
+    "max_u": 0.802106,
+    "first_280_s": 19.4,
+    "last_active_height": 20.0006,
+    "last_active_speed_kmh": 289.28556000000003
+  },
+  {
+    "case": "vertical_command_u80_drag100_perpendicular_f25_matched_lag50",
+    "max_u": 0.804605,
+    "first_280_s": 19.59,
+    "last_active_height": 20.0008,
+    "last_active_speed_kmh": 289.28556000000003
+  }
+]

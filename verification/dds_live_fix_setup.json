@@ -1,0 +1,8 @@
+{
+  "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261204T113454247006Z",
+  "participant": "px4_participant",
+  "UXRCE_DDS_PTCFG": 2,
+  "profile_copy": "/home/ghm8260/Px4_velocity/sitl/runs/20261204T113454247006Z/dds_runtime_profile_verified.xml",
+  "profile_sha256": "c5e593b36ffdd464e8edb438fc9a97489398c2fd580010bec13596dc9c59603d",
+  "flight_mode_commands_sent": 0
+}

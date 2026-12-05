@@ -1,0 +1,22 @@
+% Fresh-session check: opening the SLX must not require running the builder.
+root=fileparts(fileparts(mfilename('fullpath')));
+mdl='PX4_ThrustAltitude_Offboard';
+evalin('base','clear px4_controller_inputs');
+load_system(fullfile(root,[mdl '.slx']));
+out=sim(mdl,'StopTime','0.03');
+assert(all(out.yout.getElement(3).Values.Data~=0),'Fresh-session demo did not produce valid outputs.');
+report=struct;
+report.model=fullfile(root,[mdl '.slx']);
+report.cold_open_and_run=true;
+report.total_blocks=numel(find_system(mdl,'Type','Block'));
+rt=sfroot;
+charts=rt.find('-isa','Stateflow.EMChart');
+report.matlab_function_blocks=numel(charts);
+report.goto_blocks=numel(find_system(mdl,'BlockType','Goto'));
+report.from_blocks=numel(find_system(mdl,'BlockType','From'));
+report.matlab_version=version;
+fid=fopen(fullfile(root,'verification','simulink','delivery_check.json'),'w');
+fprintf(fid,'%s',jsonencode(report,'PrettyPrint',true));fclose(fid);
+disp(report);
+fprintf('SIMULINK_DELIVERY_CHECK_PASSED\n');
+close_system(mdl,0);

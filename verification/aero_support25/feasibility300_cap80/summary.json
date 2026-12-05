@@ -1,0 +1,18 @@
+{
+  "target": 0.8,
+  "aero_perpendicular_scale": 0.25,
+  "scope": "quasi-static straight-flight model sensitivity only; no live configuration changes",
+  "level_300": {
+    "pitch_deg": -70.603431061,
+    "horizontal_thrust_N": 92.12855596399999,
+    "horizontal_drag_N": 108.51673394,
+    "net_horizontal_N": -16.388177976,
+    "ax_mps2": -3.27763559519
+  },
+  "maximum_ax_scan_300_mps2": -1.16708490434,
+  "hypothetical_equilibrium_changes": {
+    "all_aero_coeff_scale": 0.834557609907,
+    "body_cda_scale": 0.830827322565,
+    "ct_curve_ratio_gain": 1.15104967766
+  }
+}

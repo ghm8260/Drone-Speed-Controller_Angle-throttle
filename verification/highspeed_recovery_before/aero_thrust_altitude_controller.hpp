@@ -1,0 +1,258 @@
+#pragma once
+#include "thrust_altitude_controller.hpp"
+#include <stdexcept>
+
+// T022 SITL feedforward model. Uses velocity relative to configured NED wind.
+// Collective -> omega -> CT(J) matches the selected tracking scheduler.
+// This is a symmetric four-rotor approximation, not a real-aircraft identification.
+namespace thrust_altitude {
+using Matrix3 = std::array<Vector3,3>;
+inline Matrix3 rotation(const Quaternion &q) {
+    const double w=q[0],x=q[1],y=q[2],z=q[3];
+    return {{{1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y)},
+             {2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)},
+             {2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)}}};
+}
+inline Vector3 rotate(const Matrix3 &m,const Vector3 &v,bool transpose=false) {
+    Vector3 out{};
+    for(int i=0;i<3;++i) for(int j=0;j<3;++j) out[i]+=(transpose?m[j][i]:m[i][j])*v[j];
+    return out;
+}
+inline double length(const Vector3 &v) { return std::sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]); }
+struct AeroConfig {
+    double mass=5, gravity=9.798261091, scheduler_gravity=9.81, hover=.188;
+    double density=1.21, cda_xy=.19, cda_z=.0215, rotor_drag=8.06428e-5;
+    double motor_constant=.00001781, prop_diameter=.23, max_omega=1915.85;
+    Vector3 wind_ned{};
+};
+struct Forces {
+    Vector3 aero_ned{}, total_ned{}; // exclude gravity; NED down positive
+    double ct_ratio=1, advance_ratio=0, thrust=0;
+};
+inline Forces forces(const AeroConfig &c,const Quaternion &q,double u,const Vector3 &velocity) {
+    const auto R=rotation(q);
+    Vector3 air{}; for(int i=0;i<3;++i) air[i]=velocity[i]-c.wind_ned[i];
+    const auto vb=rotate(R,air,true);
+    const double omega=std::min(c.max_omega,std::sqrt(std::max(0.,u)*c.mass*c.scheduler_gravity/(4*c.hover*c.motor_constant)));
+    const double axial=std::max(0.,-vb[2]);
+    constexpr std::array<double,22> js{0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1,1.1,1.2,1.3,1.4,1.5,1.6,1.75,1.9,2.2,3,5};
+    constexpr std::array<double,22> cs{1,.974,.946,.917,.886,.853,.819,.781,.740,.695,.645,.587,.517,.427,.283,.202,.150,.110,.090,.080,.080,.080};
+    Forces f;
+    if(axial>.5 && omega/(2*pi)>=1) {
+        f.advance_ratio=axial/(omega/(2*pi)*c.prop_diameter);
+        f.ct_ratio=0; // the scheduler's actual table-end behavior
+        for(size_t i=0;i+1<js.size();++i) if(f.advance_ratio<js[i+1]) {
+            f.ct_ratio=cs[i]+(cs[i+1]-cs[i])*(f.advance_ratio-js[i])/(js[i+1]-js[i]); break;
+        }
+    }
+    const double effective_omega=omega*std::sqrt(f.ct_ratio);
+    const double xy=std::hypot(vb[0],vb[1]), k=.5*c.density;
+    Vector3 fb{-k*c.cda_xy*xy*vb[0]-4*c.rotor_drag*effective_omega*vb[0],
+               -k*c.cda_xy*xy*vb[1]-4*c.rotor_drag*effective_omega*vb[1],
+               -k*c.cda_z*std::abs(vb[2])*vb[2]};
+    f.aero_ned=rotate(R,fb);
+    f.thrust=4*c.motor_constant*effective_omega*effective_omega;
+    for(int i=0;i<3;++i) f.total_ned[i]=f.aero_ned[i]-R[i][2]*f.thrust;
+    return f;
+}
+struct FlightState : State { Vector3 velocity_ned{}; };
+struct FlightConfig {
+    Config vertical;
+    AeroConfig aero;
+    double recovery_deceleration=2, recovery_acceleration_limit=4, recovery_velocity_p=.6, recovery_timeout=45;
+    double recovery_speed=.5, recovery_vup=.2, recovery_height=.3;
+    double recovery_stop_time=3; // taper braking below deceleration * this time
+    double recovery_tilt=radians(5), recovery_dwell=2;
+};
+struct FlightOutput : Output {
+    double aero_up_N=0, ct_ratio=1, force_error_mps2=0, requested_pitch_rad=0;
+    bool acceleration_limited=false, equilibrium_limited=false, handover_ready=false;
+};
+class AeroController {
+public:
+    explicit AeroController(FlightConfig c):c_(c) {}
+    bool reset(const FlightState &s,double u) {
+        initialized_=false;
+        const auto &a=c_.aero; const auto &b=c_.vertical;
+        // Reuse legacy validation for its unchanged vertical gains and bounds.
+        Controller validation(b);
+        const double positive[]={a.mass,a.gravity,a.scheduler_gravity,a.hover,a.density,a.motor_constant,a.prop_diameter,a.max_omega,
+          c_.recovery_deceleration,c_.recovery_acceleration_limit,c_.recovery_velocity_p,c_.recovery_timeout,c_.recovery_speed,c_.recovery_vup,
+          c_.recovery_height,c_.recovery_tilt,c_.recovery_dwell,c_.recovery_stop_time};
+        for(double x:positive) if(!std::isfinite(x)||x<=0) return false;
+        for(double x:{a.cda_xy,a.cda_z,a.rotor_drag}) if(!std::isfinite(x)||x<0) return false;
+        for(double x:a.wind_ned) if(!std::isfinite(x)) return false;
+        if(!validation.reset(s,u)||!valid(s)) return false;
+        q_=normalized(s.q_body_to_ned);entry_=q_;u_=u;last_=s.time_s;
+        integral_=progress_=settled_=0;seen_=false;recovering_=false;faulted_=false;holding_=false;initialized_=true;
+        return true;
+    }
+    void beginRecovery(const FlightState &s) {
+        if(!recovering_) { recovering_=true; recovery_start_=s.time_s; settled_=0; recovery_velocity_=s.velocity_ned; recovery_velocity_[2]=0; }
+    }
+    FlightOutput step(const FlightState &s,const Request &r) {
+        FlightOutput out;
+        auto fail=[&](Error e){faulted_=true;out.phase=Phase::Fault;out.error=e;
+          out.q_d.fill(std::numeric_limits<double>::quiet_NaN());out.thrust_body.fill(std::numeric_limits<double>::quiet_NaN());return out;};
+        if(!initialized_||faulted_||!valid(s)||!std::isfinite(r.height_m)||!std::isfinite(r.yaw_rad)||
+           !std::isfinite(r.thrust_body[2])||r.thrust_body[0]!=0||r.thrust_body[1]!=0||
+           -r.thrust_body[2]<c_.vertical.thrust_min||-r.thrust_body[2]>c_.vertical.thrust_max) return fail(Error::Input);
+        const auto &b=c_.vertical;const double dt=s.time_s-last_;
+        if(!(dt>0&&dt<=b.max_step_s)) return fail(Error::ClockOrStaleState);
+        last_=s.time_s;
+        if(verticalProjection(s.q_body_to_ned)<std::cos(b.measured_tilt_max_rad)) return fail(Error::AttitudeEnvelope);
+        const double target=-r.thrust_body[2], height_error=r.height_m-s.height_m;
+        if(!seen_||std::abs(target-last_target_)>1e-8||std::abs(std::remainder(r.yaw_rad-last_yaw_,2*pi))>1e-8) {
+            seen_=true;entry_=q_;progress_=settled_=0;start_=s.time_s;holding_=false;last_target_=target;last_yaw_=r.yaw_rad;
+        }
+        if(recovering_ && s.time_s-recovery_start_>c_.recovery_timeout) return fail(Error::TransitionTimeout);
+        if(!recovering_&&!holding_&&s.time_s-start_>b.transition_timeout_s) return fail(Error::TransitionTimeout);
+        const double vsp=clamp(b.height_p*height_error,-b.vertical_speed_limit_mps,b.vertical_speed_limit_mps);
+        const double ve=vsp-s.vertical_speed_mps, raw_acc=b.vertical_speed_p*ve+integral_;
+        const double acc=clamp(raw_acc,-b.acceleration_limit_mps2,b.acceleration_limit_mps2);
+        bool feasible=true;
+        Quaternion goal;
+        if(recovering_) {
+            const double speed=std::hypot(recovery_velocity_[0],recovery_velocity_[1]);
+            // Match feedforward to the actual reference derivative. At low speed
+            // decay the reference exponentially instead of braking at a constant
+            // 2 m/s^2 until zero: attitude lag otherwise carries braking past stop.
+            const double decay=std::min(c_.recovery_deceleration,
+                                        speed/c_.recovery_stop_time);
+            const double scale=std::max(0.,speed-decay*dt)/std::max(speed,1e-9);
+            for(int i=0;i<2;++i) {
+                recovery_feedforward_[i]=(scale-1)*recovery_velocity_[i]/dt;
+                recovery_velocity_[i]*=scale;
+            }
+            goal=recoveryGoal(s,r.yaw_rad,acc,feasible);
+        }
+        else goal=equilibrium(s,target,r.yaw_rad,acc,feasible);
+        const double tracking=distance(q_,s.q_body_to_ned);
+        const bool progress_ok=feasible&&tracking<=b.progress_tracking_rad&&
+          std::abs(height_error)<=b.progress_height_error_m&&std::abs(s.vertical_speed_mps)<=b.progress_vertical_speed_mps;
+        if(!recovering_&&progress_ok) progress_=std::min(b.transition_duration_s,progress_+dt);
+        const double fraction=progress_/b.transition_duration_s;
+        const double smooth=fraction*fraction*fraction*(10+fraction*(-15+6*fraction));
+        const auto desired=(!recovering_&&fraction<1)?slerp(entry_,goal,smooth):goal;
+        const double angle=distance(q_,desired);
+        q_=slerp(q_,desired,angle>1e-12?std::min(1.,b.attitude_rate_rad_s*dt/angle):1.);
+        bool compensation_feasible=true;
+        const double compensation=collective(s.q_body_to_ned,s.velocity_ned,acc,compensation_feasible);
+        // Retain altitude authority if tracking/model error invalidates fixed-thrust flight.
+        if(holding_&&!progress_ok) { holding_=false;settled_=0;start_=s.time_s; }
+        const bool qualified=feasible&&distance(goal,s.q_body_to_ned)<=b.settle_tracking_rad&&
+          std::abs(height_error)<=b.settle_height_error_m&&std::abs(s.vertical_speed_mps)<=b.settle_vertical_speed_mps&&
+          std::abs(compensation-target)<=b.settle_thrust_error&&std::abs(u_-target)<=b.settle_thrust_error;
+        if(!recovering_&&!holding_&&fraction>=1) {
+            settled_=qualified?settled_+dt:0;
+            if(settled_>=b.settle_duration_s) holding_=true;
+        }
+        const double desired_u=(!recovering_&&holding_)?target:compensation;
+        u_=approach(u_,desired_u,b.thrust_slew_per_s*dt);
+        const auto f=forces(c_.aero,s.q_body_to_ned,u_,s.velocity_ned);
+        const double achieved=-f.total_ned[2]/c_.aero.mass-c_.aero.gravity;
+        const bool act_limited=!compensation_feasible||std::abs(u_-desired_u)>1e-6||(!recovering_&&!feasible);
+        if((raw_acc-acc)*ve<=0 && !(act_limited&&(acc-achieved)*ve>0))
+            integral_=clamp(integral_+b.vertical_speed_i*ve*dt,-b.integral_limit_mps2,b.integral_limit_mps2);
+        if(recovering_) {
+            const bool ready=std::hypot(s.velocity_ned[0],s.velocity_ned[1])<c_.recovery_speed&&
+              std::abs(s.vertical_speed_mps)<c_.recovery_vup&&std::abs(height_error)<c_.recovery_height&&
+              verticalProjection(s.q_body_to_ned)>std::cos(c_.recovery_tilt)&&
+              distance(q_,s.q_body_to_ned)<b.settle_tracking_rad&&std::abs(u_-b.hover_thrust)<.025;
+            settled_=ready?settled_+dt:0;out.handover_ready=settled_>=c_.recovery_dwell;
+        }
+        out.valid=true;out.phase=recovering_?Phase::Recovering:(holding_?Phase::Holding:(fraction<1?Phase::Transition:Phase::Settling));
+        out.q_d=q_;out.thrust_body={0,0,-u_};out.vertical_speed_sp=vsp;out.acceleration_up_sp=acc;
+        out.compensated_collective=compensation;out.transition_fraction=fraction;
+        out.progress_paused=!recovering_&&!progress_ok;out.acceleration_limited=std::abs(raw_acc-acc)>1e-8;
+        out.equilibrium_limited=!feasible;out.angle_or_thrust_limited=act_limited;
+        out.aero_up_N=-f.aero_ned[2];out.ct_ratio=f.ct_ratio;out.force_error_mps2=acc-achieved;
+        out.requested_pitch_rad=std::asin(clamp(2*(goal[0]*goal[2]-goal[3]*goal[1]),-1.,1.));
+        return out;
+    }
+private:
+    bool valid(const FlightState &s) const {
+        if(!s.estimate_valid||!std::isfinite(s.time_s)||!std::isfinite(s.sample_time_s)||
+           !std::isfinite(s.height_m)||!std::isfinite(s.vertical_speed_mps)||
+           s.sample_time_s>s.time_s||s.time_s-s.sample_time_s>c_.vertical.max_sample_age_s) return false;
+        for(double x:s.q_body_to_ned) if(!std::isfinite(x)) return false;
+        for(double x:s.velocity_ned) if(!std::isfinite(x)) return false;
+        return std::abs(dot(s.q_body_to_ned,s.q_body_to_ned)-1)<.02;
+    }
+    double acceleration(const Quaternion &q,double u,const Vector3 &v) const {
+        return -forces(c_.aero,q,u,v).total_ned[2]/c_.aero.mass-c_.aero.gravity;
+    }
+    double collective(const Quaternion &q,const Vector3 &v,double acc,bool &feasible) const {
+        double lo=c_.vertical.thrust_min,hi=c_.vertical.thrust_max;
+        const double alo=acceleration(q,lo,v),ahi=acceleration(q,hi,v);
+        feasible=alo<=acc&&acc<=ahi;
+        if(!feasible) return std::abs(alo-acc)<std::abs(ahi-acc)?lo:hi;
+        for(int i=0;i<30;++i) { double mid=(lo+hi)/2; if(acceleration(q,mid,v)<acc) lo=mid;else hi=mid; }
+        return (lo+hi)/2;
+    }
+    Quaternion equilibrium(const FlightState &s,double u,double yaw,double acc,bool &feasible) const {
+        // Scan avoids assuming monotone pitch response when aerodynamic lift is present.
+        double previous=0,fp=acceleration(attitude(0,yaw),u,s.velocity_ned)-acc;
+        double best=0,error=std::abs(fp),chosen=0,distance_best=1e9;feasible=false;
+        const double current=std::asin(clamp(2*(q_[0]*q_[2]-q_[3]*q_[1]),-1.,1.));
+        for(int i=1;i<=70;++i) {
+            double pitch=-c_.vertical.tilt_max_rad*i/70, f=acceleration(attitude(pitch,yaw),u,s.velocity_ned)-acc;
+            if(std::abs(f)<error){error=std::abs(f);best=pitch;}
+            if(fp*f<=0) {
+                double lo=previous,hi=pitch,fl=fp;
+                for(int j=0;j<25;++j){double mid=(lo+hi)/2,fm=acceleration(attitude(mid,yaw),u,s.velocity_ned)-acc;
+                  if(fl*fm<=0)hi=mid;else{lo=mid;fl=fm;}}
+                const double root=(lo+hi)/2;
+                if(std::abs(root-current)<distance_best){chosen=root;distance_best=std::abs(root-current);feasible=true;}
+            }
+            previous=pitch;fp=f;
+        }
+        return attitude(feasible?chosen:best,yaw);
+    }
+    static Quaternion preserveYaw(const Quaternion &tilted,double yaw) {
+        const auto R=rotation(tilted);
+        const double x=std::cos(yaw)*R[0][2]+std::sin(yaw)*R[1][2];
+        const double y=-std::sin(yaw)*R[0][2]+std::cos(yaw)*R[1][2];
+        const double roll=-std::asin(clamp(y,-1.,1.)),pitch=std::atan2(x,R[2][2]);
+        const double cr=std::cos(roll/2),sr=std::sin(roll/2),cp=std::cos(pitch/2),sp=std::sin(pitch/2),cy=std::cos(yaw/2),sy=std::sin(yaw/2);
+        return {cr*cp*cy+sr*sp*sy,sr*cp*cy-cr*sp*sy,cr*sp*cy+sr*cp*sy,cr*cp*sy-sr*sp*cy};
+    }
+    Quaternion recoveryGoal(const FlightState &s,double yaw,double acc,bool &feasible) const {
+        const double speed=std::hypot(s.velocity_ned[0],s.velocity_ned[1]);
+        const double heading=speed>c_.recovery_speed?std::atan2(s.velocity_ned[1],s.velocity_ned[0]):yaw;
+        const double forward=s.velocity_ned[0]*std::cos(heading)+s.velocity_ned[1]*std::sin(heading);
+        const double ref=recovery_velocity_[0]*std::cos(heading)+recovery_velocity_[1]*std::sin(heading);
+        const double feedforward=recovery_feedforward_[0]*std::cos(heading)+
+                                 recovery_feedforward_[1]*std::sin(heading);
+        const double desired_acc=clamp(feedforward+c_.recovery_velocity_p*(ref-forward),
+                                      -c_.recovery_acceleration_limit,c_.recovery_acceleration_limit);
+        auto eval=[&](double pitch,bool &feasible) {
+            const auto q=attitude(pitch,heading);
+            const double u=collective(q,s.velocity_ned,acc,feasible);
+            const auto f=forces(c_.aero,q,u,s.velocity_ned);
+            return (f.total_ned[0]*std::cos(heading)+f.total_ned[1]*std::sin(heading))/c_.aero.mass-desired_acc;
+        };
+        double best=0,error=1e9,chosen=0,distance_best=1e9;
+        double previous=-c_.vertical.tilt_max_rad,fp=0;bool previous_ok=false,found=false;
+        for(int i=0;i<=100;++i) {
+            const double pitch=-c_.vertical.tilt_max_rad+2*c_.vertical.tilt_max_rad*i/100;
+            bool ok=true;const double f=eval(pitch,ok);
+            if(ok&&std::abs(f)<error){best=pitch;error=std::abs(f);}
+            if(ok&&previous_ok&&fp*f<=0) {
+                double lo=previous,hi=pitch,fl=fp;
+                for(int j=0;j<20;++j){double mid=(lo+hi)/2;bool possible=true;const double fm=eval(mid,possible);
+                    if(fl*fm<=0)hi=mid;else{lo=mid;fl=fm;}}
+                const double root=(lo+hi)/2,dist=distance(q_,preserveYaw(attitude(root,heading),yaw));
+                if(dist<distance_best){chosen=root;distance_best=dist;found=true;}
+            }
+            previous=pitch;fp=f;previous_ok=ok;
+        }
+        feasible=found||error<.05;
+        return preserveYaw(attitude(found?chosen:best,heading),yaw);
+    }
+    Vector3 recovery_velocity_{},recovery_feedforward_{};
+    FlightConfig c_;Quaternion q_{1,0,0,0},entry_{1,0,0,0};
+    double u_=0,last_=0,integral_=0,progress_=0,settled_=0,start_=0,recovery_start_=0,last_target_=0,last_yaw_=0;
+    bool initialized_=false,seen_=false,recovering_=false,faulted_=false,holding_=false;
+};
+} // namespace thrust_altitude

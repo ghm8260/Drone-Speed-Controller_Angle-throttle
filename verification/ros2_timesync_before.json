@@ -1,0 +1,54 @@
+{
+  "passed": false,
+  "scope": "synthetic ROS 2 peers only; no PX4, no Gazebo",
+  "checks": [
+    {
+      "name": "service_available",
+      "passed": true
+    },
+    {
+      "name": "no_output_at_start",
+      "passed": true
+    },
+    {
+      "name": "reject_missing_feedback",
+      "passed": true
+    },
+    {
+      "name": "idle_receives_without_sending",
+      "passed": true
+    },
+    {
+      "name": "reject_landed_entry",
+      "passed": true
+    },
+    {
+      "name": "accept_stable_airborne_hold",
+      "passed": true
+    },
+    {
+      "name": "priming_heartbeat_without_attitude",
+      "passed": true
+    },
+    {
+      "name": "offboard_mode_request",
+      "passed": true
+    },
+    {
+      "name": "active_attitude_output_with_1hz_land_and_2hz_status",
+      "passed": true
+    },
+    {
+      "name": "finite_normalized_outputs",
+      "passed": true
+    },
+    {
+      "name": "initial_thrust_matches_profile",
+      "passed": true
+    },
+    {
+      "name": "clock_jump_backward_keeps_offboard",
+      "passed": false
+    }
+  ]
+}

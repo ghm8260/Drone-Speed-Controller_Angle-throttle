@@ -1,0 +1,85 @@
+{
+  "time_utc": "2026-12-04T12:58:45.920254+00:00",
+  "changed_parameters": {
+    "target_collective": {
+      "before": 0.25,
+      "after": 0.3
+    }
+  },
+  "selection_reason": "30% retains feasible vertical equilibrium under nominal and +/-20% aero scenarios within unchanged 70 deg limit; 35% reaches limit in +20% case",
+  "scope": "offline model predictions; actual 30% Gazebo trial pending",
+  "running_controller_replaced": false,
+  "config_sha256": "710f5a3c4682b9b1a9a8f158961195c1b1fd38f49906d8c4234dfc8fefd437e2",
+  "core_sha256": "df8e34fcc52213a0283e5ef2e012f8bba49538971d153297f1a44f645883e5c5",
+  "selected_model_results": [
+    {
+      "target": "0.3",
+      "drag_scale": "1",
+      "attitude_lag_s": "0.25",
+      "pass": "1",
+      "max_height_error_m": "0.086484191",
+      "max_vup_mps": "0.076570012",
+      "max_speed_kmh": "170.66126",
+      "max_tilt_deg": "66.746037",
+      "first_fixed_thrust_s": "10.99",
+      "recovery_start_s": "30",
+      "handover_s": "58.06",
+      "equilibrium_limited_s": "0",
+      "progress": "1",
+      "fault": "0",
+      "reason": "trial duration"
+    },
+    {
+      "target": "0.3",
+      "drag_scale": "1.2",
+      "attitude_lag_s": "0.25",
+      "pass": "1",
+      "max_height_error_m": "0.3410072",
+      "max_vup_mps": "0.14231731",
+      "max_speed_kmh": "163.54365",
+      "max_tilt_deg": "67.962699",
+      "first_fixed_thrust_s": "16.62",
+      "recovery_start_s": "30",
+      "handover_s": "57.08",
+      "equilibrium_limited_s": "0",
+      "progress": "1",
+      "fault": "0",
+      "reason": "trial duration"
+    },
+    {
+      "target": "0.3",
+      "drag_scale": "0.8",
+      "attitude_lag_s": "0.25",
+      "pass": "1",
+      "max_height_error_m": "0.50145298",
+      "max_vup_mps": "0.1064397",
+      "max_speed_kmh": "179.02583",
+      "max_tilt_deg": "65.108361",
+      "first_fixed_thrust_s": "19.46",
+      "recovery_start_s": "30",
+      "handover_s": "59.1",
+      "equilibrium_limited_s": "0",
+      "progress": "1",
+      "fault": "0",
+      "reason": "trial duration"
+    },
+    {
+      "target": "0.3",
+      "drag_scale": "1",
+      "attitude_lag_s": "0.5",
+      "pass": "1",
+      "max_height_error_m": "0.12540822",
+      "max_vup_mps": "0.10143469",
+      "max_speed_kmh": "170.65898",
+      "max_tilt_deg": "66.745504",
+      "first_fixed_thrust_s": "13.05",
+      "recovery_start_s": "30",
+      "handover_s": "58.79",
+      "equilibrium_limited_s": "0",
+      "progress": "1",
+      "fault": "0",
+      "reason": "trial duration"
+    }
+  ],
+  "model_profile_verified": true
+}

@@ -1,0 +1,68 @@
+# Support25 experiment: original SDF/propulsion; parallel air resistance preserved.
+# T022 tracking model SITL profile. Not a real-aircraft calibration.
+velocity_offboard:
+  ros__parameters:
+    # Local NED origin: height = -vehicle_local_position.z, NOT AMSL.
+    target_height_m: 20.0 # fallback only; ignored when capture_height_on_start=true
+    capture_height_on_start: true
+    speed_priority_enabled: true
+    speed_efficiency_gate: true
+    speed_prediction_horizon_s: 3.0
+    speed_minimum_gain_kmh: 1.0
+    forward_distance_limit_m: 1500.0
+    distance_braking_deceleration_mps2: 4.5
+    distance_response_time_s: 2.0
+    distance_margin_m: 50.0
+    speed_height_margin_m: 2.0
+    speed_vertical_limit_mps: 0.7
+    target_collective: 0.80     # collective target and ceiling80
+    capture_yaw_on_start: true
+    target_yaw_deg: 0.0        # used only when capture_yaw_on_start=false
+    initial_collective: 0.188 # model nominal hover; not measured preceding command
+    hover_thrust: 0.188
+    gravity: 9.798261091
+    transition_duration_s: 8.0 # coordinated high-thrust transition
+    transition_timeout_s: 40.0
+    thrust_max: 0.80
+    tilt_max_deg: 78.5 # selected 83% case; measured 80 deg envelope unchanged
+    measured_tilt_max_deg: 80.0
+    attitude_rate_deg_s: 20.0
+    thrust_slew_per_s: 0.15
+    feedback_timeout_s: 0.3
+    land_feedback_timeout_s: 1.5 # PX4 LandDetector: 1 Hz steady-state; separate from fast feedback
+    maximum_height_error_m: 10.0
+    maximum_vertical_speed_mps: 3.0
+    trial_duration_s: 40.0 # allow high-thrust transition and steady flight before recovery
+    initial_height_error_m: 0.5
+    initial_speed_mps: 0.5
+    initial_tilt_deg: 10.0
+
+    # Aerodynamic controller revision: selected T022, calm-air SITL.
+    vertical_speed_i: 0.4
+    aero_perpendicular_force_scale: 0.25
+    aero_mass_kg: 5.0
+    aero_scheduler_gravity: 9.81
+    aero_air_density: 1.21
+    aero_cda_xy: 0.19
+    aero_cda_z: 0.0215
+    aero_rotor_drag: 0.0000806428
+    aero_motor_constant: 0.00001781
+    aero_prop_diameter: 0.23
+    aero_max_omega: 1915.85
+    wind_north_mps: 0.0
+    wind_east_mps: 0.0
+    wind_down_mps: 0.0
+    recovery_height_trigger_m: 5.0
+    recovery_vertical_trigger_mps: 1.0
+    recovery_deceleration_mps2: 6.0
+    recovery_stop_time_s: 3.0 # taper reference deceleration below 6 m/s
+    horizontal_disturbance_tau_s: 0.7 # filtered measured-minus-model horizontal acceleration
+    horizontal_disturbance_limit_mps2: 6.0 # bounded compensation, applied during recovery
+    recovery_acceleration_limit_mps2: 8.0
+    recovery_velocity_p: 0.6
+    recovery_timeout_s: 70.0 # retained; corrected recovery tested below 50 s
+    recovery_speed_mps: 0.5
+    recovery_vertical_speed_mps: 0.2
+    recovery_height_error_m: 0.3
+    recovery_tilt_deg: 5.0
+    recovery_dwell_s: 2.0

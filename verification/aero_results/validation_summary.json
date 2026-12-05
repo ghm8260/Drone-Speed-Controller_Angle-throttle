@@ -1,0 +1,172 @@
+{
+  "scope": "log force prediction + offline plant + isolated ROS; new Gazebo flight pending",
+  "ros": {
+    "passed": true,
+    "scope": "synthetic ROS 2 peers only; no PX4, no Gazebo",
+    "checks": [
+      {
+        "name": "service_available",
+        "passed": true
+      },
+      {
+        "name": "no_output_at_start",
+        "passed": true
+      },
+      {
+        "name": "reject_missing_feedback",
+        "passed": true
+      },
+      {
+        "name": "idle_receives_without_sending",
+        "passed": true
+      },
+      {
+        "name": "reject_landed_entry",
+        "passed": true
+      },
+      {
+        "name": "accept_stable_airborne_hold",
+        "passed": true
+      },
+      {
+        "name": "priming_heartbeat_without_attitude",
+        "passed": true
+      },
+      {
+        "name": "offboard_mode_request",
+        "passed": true
+      },
+      {
+        "name": "active_attitude_output_with_1hz_land_and_2hz_status",
+        "passed": true
+      },
+      {
+        "name": "finite_normalized_outputs",
+        "passed": true
+      },
+      {
+        "name": "initial_thrust_matches_profile",
+        "passed": true
+      },
+      {
+        "name": "ekf_reset_stops_output",
+        "passed": true
+      },
+      {
+        "name": "ekf_reset_requests_hold",
+        "passed": true
+      },
+      {
+        "name": "explicit_restart",
+        "passed": true
+      },
+      {
+        "name": "restart_active",
+        "passed": true
+      },
+      {
+        "name": "honors_user_mode_override",
+        "passed": true
+      },
+      {
+        "name": "restart_for_land_watchdog",
+        "passed": true
+      },
+      {
+        "name": "missing_land_feedback_stops_output",
+        "passed": true
+      },
+      {
+        "name": "missing_land_feedback_requests_hold",
+        "passed": true
+      },
+      {
+        "name": "restart_for_watchdog",
+        "passed": true
+      },
+      {
+        "name": "feedback_timeout_stops_output",
+        "passed": true
+      },
+      {
+        "name": "no_arm_or_takeoff_commands",
+        "passed": true
+      },
+      {
+        "name": "operator_stop_is_idempotent",
+        "passed": true
+      },
+      {
+        "name": "restart_for_controlled_stop",
+        "passed": true
+      },
+      {
+        "name": "controlled_stop_accepted",
+        "passed": true
+      },
+      {
+        "name": "no_immediate_hold_on_normal_stop",
+        "passed": true
+      },
+      {
+        "name": "attitude_continues_during_braking",
+        "passed": true
+      },
+      {
+        "name": "hold_after_low_speed_dwell",
+        "passed": true
+      },
+      {
+        "name": "no_output_after_confirmed_hold",
+        "passed": true
+      },
+      {
+        "name": "restart_for_immediate_hold",
+        "passed": true
+      },
+      {
+        "name": "hold_now_service_available",
+        "passed": true
+      },
+      {
+        "name": "hold_now_accepted",
+        "passed": true
+      },
+      {
+        "name": "hold_now_bypasses_braking",
+        "passed": true
+      },
+      {
+        "name": "only_mode_commands_after_recovery_tests",
+        "passed": true
+      }
+    ]
+  },
+  "force_comparison": {
+    "scope": "prediction at recorded real SITL states, not a new flight",
+    "samples": 242,
+    "aero_up_error_N": {
+      "rmse": 0.01732006476867337,
+      "max_abs": 0.0433088435985125
+    },
+    "total_up_error_N": {
+      "rmse": 0.04244396398620946,
+      "max_abs": 0.11594709777300949
+    },
+    "ct_ratio_error": {
+      "rmse": 0.000300167665431999,
+      "max_abs": 0.0006497512404043393
+    }
+  },
+  "plant_results": "aero_nominal,max_height_error=0.0983918,max_vup=0.0846052,max_speed=41.4851,holding_s=10.99,hold_ready_s=55.1,recovery_height_error=0.00963483\naero_drag_plus20,max_height_error=0.339341,max_vup=0.11552,max_speed=39.7519,holding_s=16.85,hold_ready_s=54.24,recovery_height_error=0.339341\naero_drag_minus20,max_height_error=0.48739,max_vup=0.0963777,max_speed=43.5002,holding_s=19.88,hold_ready_s=56.04,recovery_height_error=0.48739\naero_attitude_lag,max_height_error=0.193321,max_vup=0.153197,max_speed=41.4817,holding_s=12.45,hold_ready_s=55.83,recovery_height_error=0.0108192\nAERO TESTS PASSED\n",
+  "sha256": {
+    "controller/aero_thrust_altitude_controller.hpp": "df8e34fcc52213a0283e5ef2e012f8bba49538971d153297f1a44f645883e5c5",
+    "ros2/velocity_offboard/src/node.cpp": "54ff93cb7a1d3d4f2a9e7125357d9bc3098849c1947193960af0d2771bc0e49a",
+    "ros2/velocity_offboard/config/t022.yaml": "ab5c3e7649f0513b905ea8beac4ff245431e58abd068f16dc3caff95686c3f65",
+    "sitl/install/velocity_offboard/lib/velocity_offboard/controller": "931655aa376634c1e7d2bffd2ccf83e9496191671f0ae516f2f3d43ab51c6833"
+  },
+  "live_flight_commands_sent": 0,
+  "simulink": "v1 reference; not equivalent to new AeroController",
+  "launcher_duplicate_guard_passed": true,
+  "run_model_profile_validation_passed": true
+}

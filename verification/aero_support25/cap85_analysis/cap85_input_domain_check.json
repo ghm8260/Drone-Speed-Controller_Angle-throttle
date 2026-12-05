@@ -1,0 +1,7 @@
+{
+  "four_motor_input_cases": 1296,
+  "max_mean": 0.8500000000000001,
+  "max_individual": 1.0,
+  "differential_preserved": true,
+  "scope": "numeric replay of existing scheduler redistribution, not live Gazebo test"
+}

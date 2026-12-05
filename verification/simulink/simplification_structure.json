@@ -1,0 +1,13 @@
+{
+  "main_stages": [
+    "Input_and_State",
+    "Altitude_Control",
+    "Attitude_and_Thrust_Target",
+    "Smooth_Transition_and_Output"
+  ],
+  "virtual_bus_fields": 22,
+  "root_inputs": 6,
+  "root_outputs": 5,
+  "algorithm": "copied unchanged from detailed model",
+  "source_model": "\\\\wsl.localhost\\ubuntu-22.04\\home\\ghm8260\\Px4_velocity\\simulink_src\\archive\\PX4_ThrustAltitude_Detailed.slx"
+}

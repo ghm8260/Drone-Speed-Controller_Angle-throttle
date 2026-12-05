@@ -1,0 +1,5 @@
+aero_nominal,max_height_error=0.0983918,max_vup=0.0846052,max_speed=41.4851,holding_s=10.99,hold_ready_s=57,recovery_height_error=0.00975753
+aero_drag_plus20,max_height_error=0.349483,max_vup=0.0715479,max_speed=39.7519,holding_s=16.85,hold_ready_s=56.26,recovery_height_error=0.349483
+aero_drag_minus20,max_height_error=0.454284,max_vup=0.0963777,max_speed=43.5002,holding_s=19.88,hold_ready_s=57.88,recovery_height_error=0.454284
+aero_attitude_lag,max_height_error=0.193321,max_vup=0.153197,max_speed=41.4817,holding_s=12.45,hold_ready_s=56.79,recovery_height_error=0.0108192
+AERO TESTS PASSED

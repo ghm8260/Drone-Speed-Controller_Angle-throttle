@@ -1,0 +1,6 @@
+{
+  "controller/aero_thrust_altitude_controller.hpp": "c00f76538326f57fc11b47a28e2eeb590b4b5c555f20975c564e6033cec458b8",
+  "ros2/velocity_offboard/config/t022.yaml": "82a0f0c34f29e03477e4a9dacc155ba65b13ceac627ab5bd7cd2b55010d08385",
+  "sitl/vendor/plugins/AnisotropicDrag.cc": "741573762c323edc4c187c60129c73d4455bed9d38fdc1d8f79471e18664a370",
+  "sitl/vendor/plugins/T022MulticopterMotorModel.cc": "ba4af508f2880de7263258aa0f1c8922ab7f646af1615869212fbdbde541803d"
+}

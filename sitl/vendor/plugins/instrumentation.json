@@ -1,0 +1,45 @@
+{
+  "upstream_version": "gz-sim8_8.14.0",
+  "url": "https://github.com/gazebosim/gz-sim/tree/gz-sim8_8.14.0/src/systems/multicopter_motor_model",
+  "upstream_sha256": {
+    "cc": "23d16ddd1058a38806b6e39103aa74c14fb99b2b94e888ed7fca1b0f57ca8435",
+    "hh": "6c8fad344d59c887984036534a010bf822774c8481302557a86ecdc74ec8f4aa"
+  },
+  "before": {
+    "simulation/plugins/AnisotropicDrag.cc": "a12c12989866b13a92e3e9c415dc3eb91a9e84089e689334f32cd2f62a485c1e",
+    "simulation/plugins/AnisotropicDrag.hh": "c7b650e73cb6328afce80addc2889c12a0a4800e4ad494295569b6e92f1cfbed",
+    "simulation/plugins/CMakeLists.txt": "aeab1218fa94aca6203d7582703c91b5f894adb5868c30dd7c1f20060de4c4bf",
+    "simulation/plugins/ThrottleSchedulerPX4.cc": "e7eb27bcec9d0df295f7625c0f69d3ed52945916aaf773e2f8f12c773ca24757",
+    "simulation/plugins/ThrottleSchedulerPX4.hh": "235bdede116b6354fa9940050ad7d4235fb9a72023301a5046bab5f373996491"
+  },
+  "scope": "Only T022_AUDIT blocks added to force/scheduler source; motor class renamed to avoid stock symbol collisions. No physical calculation changes. Normal startup diagnostics only: three gzerr streams changed to gzmsg, with comment correction. Original hashes remain unchanged; exact disclosed replacements are reversed for physics comparison.",
+  "before_normalized_lf": {
+    "simulation/plugins/AnisotropicDrag.cc": "a12c12989866b13a92e3e9c415dc3eb91a9e84089e689334f32cd2f62a485c1e",
+    "simulation/plugins/AnisotropicDrag.hh": "c7b650e73cb6328afce80addc2889c12a0a4800e4ad494295569b6e92f1cfbed",
+    "simulation/plugins/CMakeLists.txt": "53abb748b248def1702875af830467abf853c63aab76e03290da9ca7b4fb8a01",
+    "simulation/plugins/ThrottleSchedulerPX4.cc": "e7eb27bcec9d0df295f7625c0f69d3ed52945916aaf773e2f8f12c773ca24757",
+    "simulation/plugins/ThrottleSchedulerPX4.hh": "235bdede116b6354fa9940050ad7d4235fb9a72023301a5046bab5f373996491"
+  },
+  "log_severity_edits": {
+    "AnisotropicDrag.cc": [
+      {
+        "before": "gzerr << \"[진단] [AnisotropicDrag] cda=(\"",
+        "after": "gzmsg << \"[진단] [AnisotropicDrag] cda=(\""
+      }
+    ],
+    "ThrottleSchedulerPX4.cc": [
+      {
+        "before": "gzerr << \"[진단] [ThrottleSchedulerPX4] mass=\"",
+        "after": "gzmsg << \"[진단] [ThrottleSchedulerPX4] mass=\""
+      },
+      {
+        "before": "gzerr << \"[진단] [ThrottleSchedulerPX4] advance-ratio correction \"",
+        "after": "gzmsg << \"[진단] [ThrottleSchedulerPX4] advance-ratio correction \""
+      },
+      {
+        "before": "// PX4는 gz sim 을 --verbose=1 로 띄운다. 그 레벨에서는 gzerr 만 출력되므로\n  // 진단 줄은 gzerr 로 내보낸다. [Err] 로 찍히지만 오류가 아니라 상태 표시다.",
+        "after": "// 정상 설정 진단은 정보 수준으로 출력한다.\n  // 낮은 verbosity에서 숨겨져도 오류 수준으로 올리지 않는다."
+      }
+    ]
+  }
+}

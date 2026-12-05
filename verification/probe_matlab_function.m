@@ -1,0 +1,14 @@
+load_system('simulink');
+mdl='probe_controller_function';
+new_system(mdl);
+cleanup=onCleanup(@() close_system(mdl,0));
+add_block('simulink/Sources/Constant',[mdl '/Input'],'Value','2');
+add_block('simulink/User-Defined Functions/MATLAB Function',[mdl '/Kernel']);
+rt=sfroot;
+chart=rt.find('-isa','Stateflow.EMChart','Path',[mdl '/Kernel']);
+chart.Script=sprintf('function y=fcn(u)\n%%#codegen\ny=u*2;\nend\n');
+add_block('simulink/Sinks/Out1',[mdl '/Output']);
+add_line(mdl,'Input/1','Kernel/1'); add_line(mdl,'Kernel/1','Output/1');
+set_param(mdl,'Solver','FixedStepDiscrete','FixedStep','0.01','StopTime','0.02');
+sim(mdl);
+fprintf('MATLAB_FUNCTION_BLOCK_SIMULATION_OK\n');

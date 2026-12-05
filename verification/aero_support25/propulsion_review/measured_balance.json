@@ -1,0 +1,24 @@
+{
+  "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261205T104608410776Z",
+  "steady_window_sim_s": [
+    187.72377038667025,
+    194.72377038667025
+  ],
+  "ENU_thrust_N": [
+    99.72714268495415,
+    1.5356952514056024,
+    34.18968894197093
+  ],
+  "ENU_aero_N": [
+    -99.72704114341319,
+    -1.5369817742002598,
+    14.807950416687698
+  ],
+  "CT_ratio_mean": 0.5051408214694774,
+  "J_mean": 1.2131768650339139,
+  "tilt_mean_deg": 71.07872022955627,
+  "normalized_collective_raw_mean": 0.8000625875512554,
+  "normalized_collective_after_allocation_mean": 0.8,
+  "max_collective_removed": 6.261308316979353e-05,
+  "max_differential_change": 3.3306690738754696e-16
+}

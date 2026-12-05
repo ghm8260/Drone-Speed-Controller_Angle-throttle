@@ -1,0 +1,75 @@
+diff --git a/src/modules/ekf2/EKF/estimator_interface.cpp b/src/modules/ekf2/EKF/estimator_interface.cpp
+index 2a9404e035..27a6459a02 100644
+--- a/src/modules/ekf2/EKF/estimator_interface.cpp
++++ b/src/modules/ekf2/EKF/estimator_interface.cpp
+@@ -43,6 +43,7 @@
+ #include "estimator_interface.h"
+ 
+ #include <mathlib/mathlib.h>
++#include <cmath>
+ 
+ EstimatorInterface::~EstimatorInterface()
+ {
+@@ -104,8 +105,23 @@ void EstimatorInterface::setIMUData(const imuSample &imu_sample)
+ 		const float imu_min_dt = 0.5f * filter_update_period_s;
+ 		const float imu_max_dt = 2.0f * filter_update_period_s;
+ 
+-		imu_downsampled.delta_ang_dt = math::constrain(imu_downsampled.delta_ang_dt, imu_min_dt, imu_max_dt);
+-		imu_downsampled.delta_vel_dt = math::constrain(imu_downsampled.delta_vel_dt, imu_min_dt, imu_max_dt);
++		// imu_dt_consistency_v1: retain mean rates when limiting integration time.
++		// The output predictor has already consumed the original sample above.
++		// This bounded-step approximation does not reconstruct missing IMU data.
++		const float original_delta_ang_dt = imu_downsampled.delta_ang_dt;
++		const float original_delta_vel_dt = imu_downsampled.delta_vel_dt;
++		imu_downsampled.delta_ang_dt = math::constrain(original_delta_ang_dt, imu_min_dt, imu_max_dt);
++		imu_downsampled.delta_vel_dt = math::constrain(original_delta_vel_dt, imu_min_dt, imu_max_dt);
++
++		if (std::isfinite(original_delta_ang_dt) && (original_delta_ang_dt > 0.f)
++		    && ((original_delta_ang_dt < imu_min_dt) || (original_delta_ang_dt > imu_max_dt))) {
++			imu_downsampled.delta_ang *= imu_downsampled.delta_ang_dt / original_delta_ang_dt;
++		}
++
++		if (std::isfinite(original_delta_vel_dt) && (original_delta_vel_dt > 0.f)
++		    && ((original_delta_vel_dt < imu_min_dt) || (original_delta_vel_dt > imu_max_dt))) {
++			imu_downsampled.delta_vel *= imu_downsampled.delta_vel_dt / original_delta_vel_dt;
++		}
+ 
+ 		_imu_buffer.push(imu_downsampled);
+ 
+diff --git a/src/modules/simulation/gz_bridge/GZBridge.cpp b/src/modules/simulation/gz_bridge/GZBridge.cpp
+index 21279f04a8..dfc91c07ea 100644
+--- a/src/modules/simulation/gz_bridge/GZBridge.cpp
++++ b/src/modules/simulation/gz_bridge/GZBridge.cpp
+@@ -396,10 +396,11 @@ void GZBridge::magnetometerCallback(const gz::msgs::Magnetometer &msg)
+ 
+ 	_px4_mag.set_temperature(_temperature); // this will be static if no airspeed sensor is on the model.
+ 
+-	// FIXME: once we're on jetty or later
+-	// The magnetometer plugin publishes in units of gauss and in a weird left handed coordinate system
+-	// https://github.com/gazebosim/gz-sim/pull/2460
+-	_px4_mag.update(timestamp, -msg.field_tesla().y(), -msg.field_tesla().x(), msg.field_tesla().z());
++	// Paired with server.config: use_earth_frame_ned=false, use_units_gauss=true.
++	// Gazebo rotates a world ENU magnetic field into sensor FLU axes.
++	// PX4 expects body FRD in gauss: keep X, negate Y and Z.
++	// Harmonic's field_tesla field retains gauss units with this explicit option.
++	_px4_mag.update(timestamp, msg.field_tesla().x(), -msg.field_tesla().y(), -msg.field_tesla().z());
+ }
+ 
+ void GZBridge::airPressureCallback(const gz::msgs::FluidPressure &msg)
+diff --git a/src/modules/simulation/gz_bridge/server.config b/src/modules/simulation/gz_bridge/server.config
+index b1f88198f6..296928eedd 100644
+--- a/src/modules/simulation/gz_bridge/server.config
++++ b/src/modules/simulation/gz_bridge/server.config
+@@ -10,7 +10,11 @@
+     <plugin entity_name="*" entity_type="world" filename="gz-sim-apply-link-wrench-system" name="gz::sim::systems::ApplyLinkWrench"/>
+     <plugin entity_name="*" entity_type="world" filename="gz-sim-wind-effects-system" name="gz::sim::systems::WindEffects"/>
+     <plugin entity_name="*" entity_type="world" filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+-    <plugin entity_name="*" entity_type="world" filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
++    <!-- Paired with GZBridge::magnetometerCallback: world ENU, sensor FLU, gauss. -->
++    <plugin entity_name="*" entity_type="world" filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer">
++      <use_units_gauss>true</use_units_gauss>
++      <use_earth_frame_ned>false</use_earth_frame_ned>
++    </plugin>
+     <plugin entity_name="*" entity_type="world" filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+       <render_engine>ogre2</render_engine>
+     </plugin>

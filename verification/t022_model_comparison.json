@@ -1,0 +1,255 @@
+{
+  "px4_copy": {
+    "path": "/home/ghm8260/PX4-Autopilot/Tools/simulation/gz/models/T022/model.sdf",
+    "sha256": "a60a77695a8763921b2695b7d34e7d5f44e8894d8e356b522beb49f11f4a380c",
+    "total_link_mass_kg": 4.999999999999999,
+    "plugins": [
+      {
+        "filename": "gz-sim-multicopter-motor-model-system",
+        "name": "gz::sim::systems::MulticopterMotorModel",
+        "parameters": {
+          "jointName": "prop_0_joint",
+          "linkName": "prop_0",
+          "turningDirection": "ccw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1915.85",
+          "motorConstant": "0.00001246",
+          "momentConstant": "0.0035",
+          "commandSubTopic": "command/motor_speed_scheduled",
+          "motorNumber": "0",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        }
+      },
+      {
+        "filename": "gz-sim-multicopter-motor-model-system",
+        "name": "gz::sim::systems::MulticopterMotorModel",
+        "parameters": {
+          "jointName": "prop_1_joint",
+          "linkName": "prop_1",
+          "turningDirection": "ccw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1915.85",
+          "motorConstant": "0.00001246",
+          "momentConstant": "0.0035",
+          "commandSubTopic": "command/motor_speed_scheduled",
+          "motorNumber": "1",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        }
+      },
+      {
+        "filename": "gz-sim-multicopter-motor-model-system",
+        "name": "gz::sim::systems::MulticopterMotorModel",
+        "parameters": {
+          "jointName": "prop_2_joint",
+          "linkName": "prop_2",
+          "turningDirection": "cw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1915.85",
+          "motorConstant": "0.00001246",
+          "momentConstant": "0.0035",
+          "commandSubTopic": "command/motor_speed_scheduled",
+          "motorNumber": "2",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        }
+      },
+      {
+        "filename": "gz-sim-multicopter-motor-model-system",
+        "name": "gz::sim::systems::MulticopterMotorModel",
+        "parameters": {
+          "jointName": "prop_3_joint",
+          "linkName": "prop_3",
+          "turningDirection": "cw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1915.85",
+          "motorConstant": "0.00001246",
+          "momentConstant": "0.0035",
+          "commandSubTopic": "command/motor_speed_scheduled",
+          "motorNumber": "3",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        }
+      },
+      {
+        "filename": "libAnisotropicDrag.so",
+        "name": "custom_drag::AnisotropicDrag",
+        "parameters": {
+          "link_name": "base_link",
+          "cda_x": "0.23",
+          "cda_y": "0.23",
+          "cda_z": "0.113",
+          "air_density": "1.225"
+        }
+      },
+      {
+        "filename": "libThrottleSchedulerPX4.so",
+        "name": "throttle_scheduler_px4::ThrottleSchedulerPX4",
+        "parameters": {
+          "link_name": "base_link",
+          "mass": "5.0",
+          "gravity": "9.81",
+          "num_motors": "4",
+          "max_rot_velocity": "1915.85",
+          "min_rot_velocity": "0.0",
+          "motor_constant": "0.00001246",
+          "hover_pitch_deg": "0.0",
+          "max_tilt_comp_deg": "65.0",
+          "feedforward_gain": "0.0",
+          "collective_headroom_ratio": "1.0",
+          "slew_rate_limit": "4000.0",
+          "input_topic": "command/motor_speed",
+          "output_topic": "command/motor_speed_scheduled",
+          "enable_thrust_curve_correction": "true",
+          "thrust_model_factor": "0.4",
+          "hover_thrust": "0.268",
+          "actuator_min": "0.0",
+          "actuator_max": "1.0"
+        }
+      }
+    ]
+  },
+  "tracking_copy": {
+    "path": "/home/ghm8260/tracking/project/simulation/t022/model.sdf",
+    "sha256": "2ba58ed701bfabcde84528214b5badee26f2319dad8bc43f6a09b266dfe7bc08",
+    "total_link_mass_kg": 4.999999999999999,
+    "plugins": [
+      {
+        "filename": "libT022MulticopterMotorModel.so",
+        "name": "gz::sim::systems::T022MulticopterMotorModel",
+        "parameters": {
+          "jointName": "prop_0_joint",
+          "linkName": "prop_0",
+          "turningDirection": "ccw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1915.85",
+          "motorConstant": "0.00001781",
+          "momentConstant": "0.0194",
+          "commandSubTopic": "command/motor_speed_scheduled",
+          "motorNumber": "0",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        }
+      },
+      {
+        "filename": "libT022MulticopterMotorModel.so",
+        "name": "gz::sim::systems::T022MulticopterMotorModel",
+        "parameters": {
+          "jointName": "prop_1_joint",
+          "linkName": "prop_1",
+          "turningDirection": "ccw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1915.85",
+          "motorConstant": "0.00001781",
+          "momentConstant": "0.0194",
+          "commandSubTopic": "command/motor_speed_scheduled",
+          "motorNumber": "1",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        }
+      },
+      {
+        "filename": "libT022MulticopterMotorModel.so",
+        "name": "gz::sim::systems::T022MulticopterMotorModel",
+        "parameters": {
+          "jointName": "prop_2_joint",
+          "linkName": "prop_2",
+          "turningDirection": "cw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1915.85",
+          "motorConstant": "0.00001781",
+          "momentConstant": "0.0194",
+          "commandSubTopic": "command/motor_speed_scheduled",
+          "motorNumber": "2",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        }
+      },
+      {
+        "filename": "libT022MulticopterMotorModel.so",
+        "name": "gz::sim::systems::T022MulticopterMotorModel",
+        "parameters": {
+          "jointName": "prop_3_joint",
+          "linkName": "prop_3",
+          "turningDirection": "cw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1915.85",
+          "motorConstant": "0.00001781",
+          "momentConstant": "0.0194",
+          "commandSubTopic": "command/motor_speed_scheduled",
+          "motorNumber": "3",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        }
+      },
+      {
+        "filename": "libAnisotropicDrag.so",
+        "name": "custom_drag::AnisotropicDrag",
+        "parameters": {
+          "link_name": "base_link",
+          "cda_x": "0.19",
+          "cda_y": "0.19",
+          "cda_z": "0.0215",
+          "air_density": "1.21",
+          "cp_x": "0.002",
+          "cp_y": "0.025",
+          "cp_z": "-0.048"
+        }
+      },
+      {
+        "filename": "libThrottleSchedulerPX4.so",
+        "name": "throttle_scheduler_px4::ThrottleSchedulerPX4",
+        "parameters": {
+          "link_name": "base_link",
+          "mass": "5.0",
+          "gravity": "9.81",
+          "num_motors": "4",
+          "max_rot_velocity": "1915.85",
+          "min_rot_velocity": "0.0",
+          "motor_constant": "0.00001781",
+          "hover_pitch_deg": "0.0",
+          "max_tilt_comp_deg": "80",
+          "feedforward_gain": "0.0",
+          "collective_headroom_ratio": "0.9",
+          "slew_rate_limit": "8000.0",
+          "enable_advance_ratio_correction": "true",
+          "prop_diameter": "0.23",
+          "zero_thrust_advance_ratio": "1.6",
+          "ct_j_table": "0:1.000 0.1:0.974 0.2:0.946 0.3:0.917 0.4:0.886 0.5:0.853 0.6:0.819 0.7:0.781 0.8:0.740 0.9:0.695 1:0.645 1.1:0.587 1.2:0.517 1.3:0.427 1.4:0.283 1.5:0.202 1.6:0.150 1.75:0.110 1.9:0.090 2.2:0.080 3:0.080 5:0.080",
+          "input_topic": "command/motor_speed",
+          "output_topic": "command/motor_speed_scheduled",
+          "enable_thrust_curve_correction": "true",
+          "thrust_model_factor": "0.0",
+          "hover_thrust": "0.188",
+          "actuator_min": "0.0",
+          "actuator_max": "1.0"
+        }
+      }
+    ]
+  }
+}

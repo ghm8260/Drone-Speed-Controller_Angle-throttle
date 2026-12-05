@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "scope": "live read-only subscriptions; no arming, mode or setpoint publishing",
+  "observation_seconds": 12.003880491000018,
+  "counts": {
+    "attitude": 600,
+    "local_position": 599,
+    "vehicle_status": 23
+  },
+  "controller_status_samples": 12,
+  "controller_feedback_all_one": true,
+  "controller_states": [
+    "stage=0 feedback=1 nav=4 h=20.0961 vz_up=-0.00729121 speed=0.0248827 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.08 vz_up=0.0116364 speed=0.0169949 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.0866 vz_up=0.0127231 speed=0.0246296 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.0902 vz_up=0.00269994 speed=0.0194741 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.08 vz_up=0.0100388 speed=0.0154768 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.0882 vz_up=0.00670837 speed=0.0182751 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.0804 vz_up=0.00915414 speed=0.0176428 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.0932 vz_up=0.00521262 speed=0.0148094 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.0899 vz_up=0.00123394 speed=0.0121685 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.0878 vz_up=0.00254441 speed=0.0126641 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.0895 vz_up=0.00670527 speed=0.0185553 phase=0 u=-0 progress=0 limited=0 reason=",
+    "stage=0 feedback=1 nav=4 h=20.1064 vz_up=-0.00965714 speed=0.0193819 phase=0 u=-0 progress=0 limited=0 reason="
+  ],
+  "nav_states": [
+    4
+  ],
+  "source_age_s": {
+    "attitude": {
+      "min": 0.03402972221374512,
+      "max": 0.03824758529663086
+    },
+    "local_position": {
+      "min": 0.03434872627258301,
+      "max": 0.04258012771606445
+    }
+  }
+}

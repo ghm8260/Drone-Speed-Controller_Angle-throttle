@@ -1,0 +1,558 @@
+{
+  "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261205T104608410776Z",
+  "ulog": "/home/ghm8260/Px4_velocity/sitl/runs/20261205T104608410776Z/log/2026-12-05/10_46_30.ulg",
+  "reference_height_m": 39.8892,
+  "px4_start_s": 170.112,
+  "px4_end_s": 213.98399999999998,
+  "offboard_duration_s": 43.871999999999986,
+  "recovery_start_from_entry_s": 25.61177038667026,
+  "recovery_duration_s": 18.260229613329727,
+  "priority_first_observed_s": 12.201478628037705,
+  "priority_activation_interval_s": [
+    11.201897001588293,
+    12.201478628037705
+  ],
+  "priority_rows": 14,
+  "reference_values_active": [
+    39.8892
+  ],
+  "events": [
+    {
+      "sim": 13.410928298652925,
+      "t": -156.70107170134708,
+      "line": "[INFO] [1796467599.992419239] [velocity_offboard]: SITL controller ready, output DISABLED. height_mode=capture_on_enable u=0.800 forward_limit=2000.0 m. QGC choose height and stable Hold, then ~/enable."
+    },
+    {
+      "sim": 26.269394437838724,
+      "t": -143.84260556216128,
+      "line": "[INFO] [1796467612.873504498] [velocity_offboard]: Operator enable request: true"
+    },
+    {
+      "sim": 168.09782926487847,
+      "t": -2.0141707351215246,
+      "line": "[INFO] [1796467754.732407371] [velocity_offboard]: Operator enable request: true"
+    },
+    {
+      "sim": 168.0979394893321,
+      "t": -2.014060510667889,
+      "line": "[INFO] [1796467754.732519184] [velocity_offboard]: Captured height reference 39.889 m; recovery +/-5.0 m, stop +/-10.0 m"
+    },
+    {
+      "sim": 170.1015685005158,
+      "t": -0.010431499484184314,
+      "line": "[INFO] [1796467756.740322127] [velocity_offboard]: Mode ACK result=0 (verify actual nav_state too)"
+    },
+    {
+      "sim": 195.72377038667025,
+      "t": 25.61177038667026,
+      "line": "[WARN] [1796467782.362556059] [velocity_offboard]: Controlled recovery: planned braking distance reached; braking before Hold."
+    },
+    {
+      "sim": 213.96436617196676,
+      "t": 43.852366171966764,
+      "line": "[INFO] [1796467800.602965637] [velocity_offboard]: Low-speed level dwell complete; requesting Hold."
+    },
+    {
+      "sim": 213.97279569230682,
+      "t": 43.86079569230682,
+      "line": "[INFO] [1796467800.611395920] [velocity_offboard]: Mode ACK result=0 (verify actual nav_state too)"
+    },
+    {
+      "sim": 214.16392926698265,
+      "t": 44.051929266982654,
+      "line": "[WARN] [1796467800.802545733] [velocity_offboard]: Disabled: Hold/mode change confirmed. Confirm Hold in QGC; no zero-thrust command sent."
+    }
+  ],
+  "segments": {
+    "active": {
+      "duration_s": 25.61177038667026,
+      "height_m": {
+        "min": 39.025936126708984,
+        "max": 39.964107513427734,
+        "mean": 39.825782775878906
+      },
+      "height_error_m": {
+        "min": -0.8632621765136719,
+        "max": 0.07490921020507812,
+        "mean": -0.06341418623924255
+      },
+      "vertical_up_mps": {
+        "min": -0.6366966962814331,
+        "max": 0.4751953184604645,
+        "mean": -0.004363766871392727
+      },
+      "speed_kmh": {
+        "min": 0.01790774241089821,
+        "max": 289.28448486328125,
+        "mean": 211.33871459960938
+      },
+      "forward_mps": {
+        "min": -0.007907640134805188,
+        "max": 80.35680058927386,
+        "mean": 58.70414039915278
+      },
+      "tilt_deg": {
+        "min": 0.18557487428188324,
+        "max": 71.77803039550781,
+        "mean": 59.631343841552734
+      }
+    },
+    "priority_observed": {
+      "duration_s": 13.410291758632553,
+      "height_m": {
+        "min": 39.883968353271484,
+        "max": 39.964107513427734,
+        "mean": 39.91771697998047
+      },
+      "height_error_m": {
+        "min": -0.005229949951171875,
+        "max": 0.07490921020507812,
+        "mean": 0.0285180676728487
+      },
+      "vertical_up_mps": {
+        "min": -0.03631284087896347,
+        "max": 0.04912329092621803,
+        "mean": -0.0024437145330011845
+      },
+      "speed_kmh": {
+        "min": 286.3411865234375,
+        "max": 289.28448486328125,
+        "mean": 289.052734375
+      },
+      "forward_mps": {
+        "min": 79.53918718934676,
+        "max": 80.35680058927386,
+        "mean": 80.29242743718287
+      },
+      "tilt_deg": {
+        "min": 70.96351623535156,
+        "max": 71.09562683105469,
+        "mean": 71.04436492919922
+      }
+    },
+    "recovery": {
+      "duration_s": 18.260229613329727,
+      "height_m": {
+        "min": 39.86079788208008,
+        "max": 40.220096588134766,
+        "mean": 39.91563034057617
+      },
+      "height_error_m": {
+        "min": -0.028400421142578125,
+        "max": 0.3308982849121094,
+        "mean": 0.02642950601875782
+      },
+      "vertical_up_mps": {
+        "min": -0.34315282106399536,
+        "max": 0.5161041617393494,
+        "mean": -0.008822007104754448
+      },
+      "speed_kmh": {
+        "min": 0.8998819589614868,
+        "max": 289.28076171875,
+        "mean": 68.44120788574219
+      },
+      "forward_mps": {
+        "min": 0.24975485995381988,
+        "max": 80.35576437317803,
+        "mean": 19.011337235940395
+      },
+      "tilt_deg": {
+        "min": 0.04845663905143738,
+        "max": 71.07109069824219,
+        "mean": 17.68107795715332
+      }
+    },
+    "post_hold": {
+      "duration_s": 5.648000999999994,
+      "height_m": {
+        "min": 39.87479782104492,
+        "max": 39.886417388916016,
+        "mean": 39.880184173583984
+      },
+      "height_error_m": {
+        "min": -0.014400482177734375,
+        "max": -0.002780914306640625,
+        "mean": -0.009013633243739605
+      },
+      "vertical_up_mps": {
+        "min": -0.008454058319330215,
+        "max": 0.009322001598775387,
+        "mean": -0.0010578098008409142
+      },
+      "speed_kmh": {
+        "min": 0.056515756994485855,
+        "max": 0.8970745205879211,
+        "mean": 0.1585134118795395
+      },
+      "forward_mps": {
+        "min": -0.03966203640738477,
+        "max": 0.24897604141669177,
+        "mean": 0.024912470103052486
+      },
+      "tilt_deg": {
+        "min": 0.01978234015405178,
+        "max": 2.7335174083709717,
+        "mean": 0.4267081320285797
+      }
+    }
+  },
+  "peak": {
+    "speed_mps": 80.35680389404297,
+    "speed_kmh": 289.28448486328125,
+    "t_from_entry_s": 21.135999999999996,
+    "height_m": 39.93728256225586,
+    "vup_mps": -0.014651070348918438,
+    "reached_300": false
+  },
+  "height_use": {
+    "minimum_height_m": 39.025936126708984,
+    "maximum_drop_m": 0.8632621765136719,
+    "time_of_minimum_s": 7.927999999999997,
+    "margin_to_5m_m": 4.136737823486328
+  },
+  "transition": {
+    "first_80_s": 11.716000000000008,
+    "collective_offboard": {
+      "min": 0.18704648315906525,
+      "max": 0.800000011920929,
+      "mean": 0.47685474157333374
+    },
+    "max_sampled_predicted_excursion": 0.113492,
+    "maximum_priority_vertical_disturbance": 0.0597162,
+    "equilibrium_limited_rows": 0
+  },
+  "at_hold": {
+    "height_m": 39.878353118896484,
+    "height_error_m": -0.010845184326171875,
+    "speed_mps": 0.2491873800754547,
+    "vup_mps": 0.0017058870289474726,
+    "forward_mps": 0.24897604141669177,
+    "tilt_deg": 0.43069303035736084
+  },
+  "post_hold_observed_s": 5.647999999999996,
+  "recovery_reverse": {
+    "any": false,
+    "min_forward_mps": 0.24975485995381988,
+    "last5s_min_forward_mps": 0.24975485995381988,
+    "max_backward_position_excursion_m": 0.0
+  },
+  "post_hold_reverse": {
+    "min_forward_mps": -0.03966203640738477,
+    "max_backward_position_excursion_m": 0.044221379660029925,
+    "integrated_negative_speed_m": 0.04374184151204911
+  },
+  "post_hold_nav_states": [
+    4
+  ],
+  "post_hold_arming_states": [
+    2
+  ],
+  "controller_fault_or_stale_offboard": [],
+  "source_clock_jumps_offboard": 0.0,
+  "ulog_dropouts": [],
+  "px4_failsafe_offboard": false,
+  "ulog_messages_during_offboard": [],
+  "nav_transitions": [
+    [
+      4.084,
+      4
+    ],
+    [
+      102.332,
+      17
+    ],
+    [
+      131.22799999999998,
+      4
+    ],
+    [
+      170.112,
+      14
+    ],
+    [
+      213.98399999999998,
+      4
+    ]
+  ],
+  "failure_detector_status": {
+    "fd_pitch": false,
+    "fd_roll": false,
+    "fd_alt": false,
+    "fd_imbalanced_prop": false,
+    "fd_motor": false
+  },
+  "failsafe_flags": {
+    "attitude_invalid": false,
+    "local_altitude_invalid": false,
+    "local_position_invalid": false,
+    "local_velocity_invalid": false,
+    "offboard_control_signal_lost": false,
+    "fd_critical_failure": false
+  },
+  "snapshot_hashes_valid": true,
+  "experiment": {
+    "name": "support25",
+    "perpendicular_force_scale": 0.25,
+    "parallel_air_resistance": "unchanged at the same local air velocity/state",
+    "original_t022_sdf_sha256": "2ba58ed701bfabcde84528214b5badee26f2319dad8bc43f6a09b266dfe7bc08",
+    "propulsion_scheduler": "original CT(J)/motor mapping; collective-only cap80 overlay",
+    "target_collective": 0.8,
+    "collective_limit": 0.8,
+    "scheduler_collective_limit": 0.8,
+    "capture_height_on_start": true,
+    "speed_priority": true,
+    "height_recovery_m": 5.0,
+    "height_stop_m": 10.0,
+    "forward_distance_limit_m": 2000.0,
+    "distance_origin": "position and heading captured on accepted Offboard enable",
+    "efficiency_gate": true,
+    "transition_s": 8.0,
+    "recovery_deceleration_mps2": 12.0,
+    "distance_braking_deceleration_mps2": 10.5,
+    "controller_force_scale": 0.25,
+    "pitch_detector_limit_deg": 80,
+    "pitch_detector_trigger_s": 0.3,
+    "scope": "offline preparation only; no flight, synthetic force sensitivity overlay",
+    "distance_tracking_guard": true,
+    "planned_brake_distance_m": 1500.0,
+    "recovery_thrust_slew_per_s": 0.6,
+    "recovery_attitude_rate_deg_s": 60.0,
+    "recovery_tracking_time_s": 0.35,
+    "recovery_lead_max": 2.0
+  },
+  "gazebo": {
+    "max_horizontal_kmh": 289.3098540512955,
+    "speed_rms_error_vs_ekf_mps": 0.02636288210949871,
+    "vertical_displacement_active_m": 0.03165462860316298,
+    "recovery_min_forward_mps": 0.24463778641658174,
+    "post_hold_min_forward_mps": -0.04015496812422015,
+    "common_post_hold_s": 5.647999999999996,
+    "recording_end_s": 221.148,
+    "recording_after_ulog_s": 1.5160000000000196,
+    "integrated_distance_at_hold_m": 1851.7258120094803,
+    "max_integrated_distance_common_m": 1851.9518063709534,
+    "post_hold_integrated_backwards_m": 0.04510175961195275,
+    "integrated_distance_note": "Rotor-mean velocity integrated estimate, not simulator ground-truth pose; EKF/enable-frame distance is the controller boundary metric."
+  },
+  "scheduler": {
+    "collective_max": 0.8000000000000003,
+    "ct_ratio_active": {
+      "min": 0.5048351969772443,
+      "max": 1.0,
+      "mean": 0.6456519699997426
+    }
+  },
+  "allocation": {
+    "not_achieved_torque": 0,
+    "not_achieved_thrust": 0,
+    "saturation_rows": 0
+  },
+  "height_recovered_from_entry_s": 27.055999999999983,
+  "height_recovered_after_recovery_s": 1.4442296133297248,
+  "sampled_command_rates": {
+    "max_collective_per_s": 0.6975061618365781,
+    "max_quaternion_deg_s_float32_sensitive": 69.18720727042357
+  },
+  "tracking_guard": {
+    "enabled": true,
+    "sampled_max_estimated_lag_s": 0.452248,
+    "threshold_s": 0.5,
+    "sampled_max_extra_distance_m": 0.0,
+    "sampled_brake_stop_time_values_s": [
+      3.0
+    ],
+    "extra_distance_active_rows": 0,
+    "effective_lag_at_brake_s": 0.35,
+    "lead_gain_at_brake": 1.2921371428571429,
+    "scope": "1 Hz diagnostics; planned route includes baseline low-speed braking tail"
+  },
+  "route": {
+    "limit_m": 2000.0,
+    "origin_capture_s": 168.0979394893321,
+    "recovery_distance_m": 1501.3799290511108,
+    "recovery_speed_kmh": 289.2808167518921,
+    "remaining_at_recovery_m": 498.6200709488892,
+    "braking_term_m": 307.4786557195831,
+    "response_term_m": 40.17789121554056,
+    "margin_term_m": 50.0,
+    "predicted_stop_m": 444.9065469351237,
+    "actual_distance_recovery_to_hold_m": 346.13663492814817,
+    "hold_distance_m": 1847.516563979259,
+    "max_distance_through_observed_hold_window_m": 1847.7104408128173,
+    "remaining_at_hold_m": 152.483436020741,
+    "stop_under_0_1mps_for_1s_distance_m": 1847.6047550324156,
+    "stop_under_0_1mps_for_1s_after_entry_s": 44.42400000000001,
+    "peak_whole_offboard_kmh": 289.28448486328125,
+    "peak_whole_offboard_at_s": 21.135999999999996,
+    "recovery_reason": "[WARN] [1796467782.362556059] [velocity_offboard]: Controlled recovery: planned braking distance reached; braking before Hold.",
+    "descent_allowed_rows": 0,
+    "diagnostic_distance_reconstruction_max_error_m": 1.7520139704356552,
+    "post_hold_window_observed_s": 5.647999999999996,
+    "post_hold_30s_complete": false,
+    "post_hold_window_height_error_m": {
+      "min": -0.014400482177734375,
+      "max": -0.002780914306640625,
+      "mean": -0.009013633243739605
+    },
+    "post_hold_window_speed_mps": {
+      "min": 0.01569882221519947,
+      "max": 0.2491873800754547,
+      "mean": 0.04403150454163551
+    },
+    "low_speed_tail_term_m": 47.25,
+    "extra_tracking_margin_at_recovery_m": 0.0
+  },
+  "previous_flight_comparison": {
+    "previous_run": "20261205T100537988376Z",
+    "peak_speed_gain_kmh": 0.078094482421875,
+    "recovery_start_delay_s": 9.92658551652977,
+    "braking_start_distance_gain_m": 797.9219003915159,
+    "hold_distance_gain_m": 546.5993246484124,
+    "stop_distance_gain_m": 546.5934563308731,
+    "previous_reference_height_m": 39.9226,
+    "current_reference_height_m": 39.8892,
+    "note": "Separate observed flights with different captured heights; small speed difference is not a replicated controlled A/B result."
+  },
+  "planned_distance_m": 1500.0,
+  "attitude_thrust_by_segment": {
+    "acceleration": {
+      "collective": {
+        "min": 0.1876349151134491,
+        "max": 0.800000011920929,
+        "mean": 0.6518522500991821
+      },
+      "max_sampled_collective_slew_per_s": 0.18833267192056286,
+      "max_sampled_q_command_deg_s": 20.965731752687475,
+      "tracking_error_deg": {
+        "min": 0.0006870199344739149,
+        "max": 4.967154070056529,
+        "mean": 0.8867375136863884
+      },
+      "actual_tilt_deg": {
+        "min": 0.18557487428188324,
+        "max": 71.77803039550781,
+        "mean": 59.98599624633789
+      }
+    },
+    "braking": {
+      "collective": {
+        "min": 0.18704648315906525,
+        "max": 0.800000011920929,
+        "mean": 0.2346564084291458
+      },
+      "max_sampled_collective_slew_per_s": 0.6975061618365781,
+      "max_sampled_q_command_deg_s": 69.18720727042357,
+      "tracking_error_deg": {
+        "min": 0.004875846802387152,
+        "max": 8.254561187743946,
+        "mean": 1.9694298320404795
+      },
+      "actual_tilt_deg": {
+        "min": 0.04845663905143738,
+        "max": 71.07109069824219,
+        "mean": 17.821924209594727
+      }
+    }
+  },
+  "motor_commands": {
+    "acceleration": {
+      "each_motor": {
+        "0": {
+          "min": 0.1872296780347824,
+          "max": 0.7788742184638977,
+          "mean": 0.63408362865448
+        },
+        "1": {
+          "min": 0.18777939677238464,
+          "max": 0.8251267075538635,
+          "mean": 0.6642483472824097
+        },
+        "2": {
+          "min": 0.18711864948272705,
+          "max": 0.7910581231117249,
+          "mean": 0.6430462002754211
+        },
+        "3": {
+          "min": 0.18784406781196594,
+          "max": 0.8092751502990723,
+          "mean": 0.6531415581703186
+        }
+      },
+      "allocator_saturation_rows": 0,
+      "torque_not_achieved_rows": 0,
+      "thrust_not_achieved_rows": 0
+    },
+    "braking": {
+      "each_motor": {
+        "0": {
+          "min": 0.16348256170749664,
+          "max": 0.7921701073646545,
+          "mean": 0.2245575189590454
+        },
+        "1": {
+          "min": 0.18551094830036163,
+          "max": 0.8249391317367554,
+          "mean": 0.24648207426071167
+        },
+        "2": {
+          "min": 0.17172230780124664,
+          "max": 0.8048635125160217,
+          "mean": 0.22728374600410461
+        },
+        "3": {
+          "min": 0.18241655826568604,
+          "max": 0.8092350959777832,
+          "mean": 0.2414056360721588
+        }
+      },
+      "allocator_saturation_rows": 0,
+      "torque_not_achieved_rows": 0,
+      "thrust_not_achieved_rows": 0
+    },
+    "post_hold": {
+      "each_motor": {
+        "0": {
+          "min": 0.18241307139396667,
+          "max": 0.1902303248643875,
+          "mean": 0.18774405121803284
+        },
+        "1": {
+          "min": 0.1859847754240036,
+          "max": 0.19216251373291016,
+          "mean": 0.18768511712551117
+        },
+        "2": {
+          "min": 0.18260499835014343,
+          "max": 0.19024889171123505,
+          "mean": 0.18774166703224182
+        },
+        "3": {
+          "min": 0.185978963971138,
+          "max": 0.19197922945022583,
+          "mean": 0.18769632279872894
+        }
+      },
+      "allocator_saturation_rows": 0,
+      "torque_not_achieved_rows": 0,
+      "thrust_not_achieved_rows": 0
+    }
+  },
+  "observed_endpoint": {
+    "ulog_last_s": 219.63199999999998,
+    "common_end_s": 219.63199999999998,
+    "last_ulog_speed_mps": 0.01789560541510582,
+    "last_ulog_height_error_m": -0.012485504150390625
+  },
+  "braking_collective_samples": {
+    "0": 0.800000011920929,
+    "0.5": 0.5791117447561246,
+    "1": 0.3496496206122996,
+    "2": 0.41731095401332496,
+    "3": 0.27463108511534234,
+    "5": 0.20138869631388834,
+    "10": 0.18915244554787577,
+    "18": 0.18783299670632655
+  },
+  "rate_measurement_note": "Setpoint differences use PX4 receive/simulation timestamps; limiter uses companion monotonic callback dt, so instantaneous sampled rates are not a direct limiter violation test."
+}

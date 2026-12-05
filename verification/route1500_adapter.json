@@ -1,0 +1,330 @@
+{
+  "passed": true,
+  "scope": "synthetic ROS 2 peers only; no PX4, no Gazebo",
+  "checks": [
+    {
+      "name": "service_available",
+      "passed": true
+    },
+    {
+      "name": "no_output_at_start",
+      "passed": true
+    },
+    {
+      "name": "reject_missing_feedback",
+      "passed": true
+    },
+    {
+      "name": "idle_receives_without_sending",
+      "passed": true
+    },
+    {
+      "name": "reject_landed_entry",
+      "passed": true
+    },
+    {
+      "name": "capture_60m_stable_hold",
+      "passed": true
+    },
+    {
+      "name": "priming_heartbeat_without_attitude",
+      "passed": true
+    },
+    {
+      "name": "offboard_mode_request",
+      "passed": true
+    },
+    {
+      "name": "active_attitude_output_with_1hz_land_and_2hz_status",
+      "passed": true
+    },
+    {
+      "name": "finite_normalized_outputs",
+      "passed": true
+    },
+    {
+      "name": "initial_thrust_matches_profile",
+      "passed": true
+    },
+    {
+      "name": "clock_jump_backward_keeps_offboard",
+      "passed": true
+    },
+    {
+      "name": "clock_jump_backward_continues_output",
+      "passed": true
+    },
+    {
+      "name": "clock_jump_forward_keeps_offboard",
+      "passed": true
+    },
+    {
+      "name": "clock_jump_forward_continues_output",
+      "passed": true
+    },
+    {
+      "name": "ekf_reset_stops_output",
+      "passed": true
+    },
+    {
+      "name": "ekf_reset_requests_hold",
+      "passed": true
+    },
+    {
+      "name": "explicit_restart",
+      "passed": true
+    },
+    {
+      "name": "restart_active",
+      "passed": true
+    },
+    {
+      "name": "honors_user_mode_override",
+      "passed": true
+    },
+    {
+      "name": "restart_for_land_watchdog",
+      "passed": true
+    },
+    {
+      "name": "missing_land_feedback_stops_output",
+      "passed": true
+    },
+    {
+      "name": "missing_land_feedback_requests_hold",
+      "passed": true
+    },
+    {
+      "name": "restart_for_watchdog",
+      "passed": true
+    },
+    {
+      "name": "feedback_timeout_stops_output",
+      "passed": true
+    },
+    {
+      "name": "no_arm_or_takeoff_commands",
+      "passed": true
+    },
+    {
+      "name": "operator_stop_is_idempotent",
+      "passed": true
+    },
+    {
+      "name": "restart_for_controlled_stop",
+      "passed": true
+    },
+    {
+      "name": "controlled_stop_accepted",
+      "passed": true
+    },
+    {
+      "name": "recovery_backward_jump_keeps_offboard",
+      "passed": true
+    },
+    {
+      "name": "recovery_forward_jump_keeps_offboard",
+      "passed": true
+    },
+    {
+      "name": "no_immediate_hold_on_normal_stop",
+      "passed": true
+    },
+    {
+      "name": "attitude_continues_during_braking",
+      "passed": true
+    },
+    {
+      "name": "hold_after_low_speed_dwell",
+      "passed": true
+    },
+    {
+      "name": "no_output_after_confirmed_hold",
+      "passed": true
+    },
+    {
+      "name": "restart_for_immediate_hold",
+      "passed": true
+    },
+    {
+      "name": "hold_now_service_available",
+      "passed": true
+    },
+    {
+      "name": "hold_now_accepted",
+      "passed": true
+    },
+    {
+      "name": "hold_now_bypasses_braking",
+      "passed": true
+    },
+    {
+      "name": "restart_for_frozen_source",
+      "passed": true
+    },
+    {
+      "name": "frozen_source_stops_despite_fresh_receive",
+      "passed": true
+    },
+    {
+      "name": "restart_for_invalid_source_clock",
+      "passed": true
+    },
+    {
+      "name": "invalid_source_age_still_stops",
+      "passed": true
+    },
+    {
+      "name": "only_mode_commands_after_recovery_tests",
+      "passed": true
+    },
+    {
+      "name": "clock_discontinuities_logged",
+      "passed": true
+    },
+    {
+      "name": "no_clock_fault_on_valid_resync",
+      "passed": true
+    },
+    {
+      "name": "normal_hold_dwell_logged",
+      "passed": true
+    },
+    {
+      "name": "normal_hold_confirmation_logged",
+      "passed": true
+    },
+    {
+      "name": "recapture_120.0",
+      "passed": true
+    },
+    {
+      "name": "new_height_offboard_120.0",
+      "passed": true
+    },
+    {
+      "name": "recapture_35.0",
+      "passed": true
+    },
+    {
+      "name": "new_height_offboard_35.0",
+      "passed": true
+    },
+    {
+      "name": "entry_boundary_5.0",
+      "passed": true
+    },
+    {
+      "name": "five_m_brakes_without_immediate_hold_5.0",
+      "passed": true
+    },
+    {
+      "name": "entry_boundary_-5.0",
+      "passed": true
+    },
+    {
+      "name": "five_m_brakes_without_immediate_hold_-5.0",
+      "passed": true
+    },
+    {
+      "name": "entry_boundary_10.0",
+      "passed": true
+    },
+    {
+      "name": "ten_m_requests_hold_10.0",
+      "passed": true
+    },
+    {
+      "name": "ten_m_stops_output_10.0",
+      "passed": true
+    },
+    {
+      "name": "entry_boundary_-10.0",
+      "passed": true
+    },
+    {
+      "name": "ten_m_requests_hold_-10.0",
+      "passed": true
+    },
+    {
+      "name": "ten_m_stops_output_-10.0",
+      "passed": true
+    },
+    {
+      "name": "entry_for_priming_drift",
+      "passed": true
+    },
+    {
+      "name": "captured_reference_not_following_priming_drift",
+      "passed": true
+    },
+    {
+      "name": "both_five_m_cases_logged",
+      "passed": true
+    },
+    {
+      "name": "both_ten_m_cases_logged",
+      "passed": true
+    },
+    {
+      "name": "no_arm_takeoff_in_height_tests",
+      "passed": true
+    },
+    {
+      "name": "entry_distance_budget",
+      "passed": true
+    },
+    {
+      "name": "distance_budget_brakes",
+      "passed": true
+    },
+    {
+      "name": "entry_distance_boundary",
+      "passed": true
+    },
+    {
+      "name": "distance_boundary_requests_hold",
+      "passed": true
+    },
+    {
+      "name": "distance_boundary_stops_output",
+      "passed": true
+    },
+    {
+      "name": "entry_planned_braking",
+      "passed": true
+    },
+    {
+      "name": "planned_point_continues_offboard_braking",
+      "passed": true
+    },
+    {
+      "name": "planned_point_low_speed_hold",
+      "passed": true
+    },
+    {
+      "name": "planned_point_output_stops_after_hold",
+      "passed": true
+    },
+    {
+      "name": "entry_xy_reset",
+      "passed": true
+    },
+    {
+      "name": "xy_reset_stops_distance_control",
+      "passed": true
+    },
+    {
+      "name": "distance_budget_logged",
+      "passed": true
+    },
+    {
+      "name": "distance_boundary_logged",
+      "passed": true
+    },
+    {
+      "name": "planned_point_logged",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+speed=289.3 level_pitch=-71.07295197 thrust_x=99.72899121 aero_x=-99.75094946 ax=-0.004391650155 ct=0.5051149275 J=1.213205636 best_pitch_any_vertical=-78.5 best_ax=1.831612662 resulting_up_acc=-4.983523609 collective_for_level=0.8000710096
+speed=300 level_pitch=-70.60343106 thrust_x=92.12855596 aero_x=-108.5167339 ax=-3.277635595 ct=0.4679503023 J=1.254499664 best_pitch_any_vertical=-77.9 best_ax=-1.219750424 resulting_up_acc=-4.94976336 collective_for_level=0.8535377499
+speed=325 level_pitch=-69.09025097 thrust_x=70.35934633 aero_x=-132.8197113 ax=-12.49207298 ct=0.3608584913 J=1.345931603 best_pitch_any_vertical=-78.5 best_ax=-10.46043523 resulting_up_acc=-6.458845815 collective_for_level=0.9876234637
+speed=350 level_pitch=-67.63213842 thrust_x=49.16730429 aero_x=-161.035984 ax=-22.37373594 ct=0.2547278217 J=1.434903924 best_pitch_any_vertical=-78.5 best_ax=-17.21999927 resulting_up_acc=-7.037359064 collective_for_level=above_1
+u=0.8 equilibrium_kmh=289.2854699
+u=0.85 equilibrium_kmh=299.3062589
+u=1 equilibrium_kmh=327.1933624
+pre_CT_rad_s=1711.684111 pre_CT_rpm=16345.37924

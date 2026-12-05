@@ -1,0 +1,25 @@
+diff --git a/worlds/default.sdf b/worlds/default.sdf
+index 584b51f..84b93df 100644
+--- a/worlds/default.sdf
++++ b/worlds/default.sdf
+@@ -83,12 +83,19 @@
+         <falloff>0</falloff>
+       </spot>
+     </light>
+-    <spherical_coordinates>
++    <!-- <spherical_coordinates>
+       <surface_model>EARTH_WGS84</surface_model>
+       <world_frame_orientation>ENU</world_frame_orientation>
+       <latitude_deg>47.397971057728974</latitude_deg>
+       <longitude_deg> 8.546163739800146</longitude_deg>
+       <elevation>0</elevation>
++    </spherical_coordinates> -->
++    <spherical_coordinates>
++      <surface_model>EARTH_WGS84</surface_model>
++      <latitude_deg>36.082034992263914</latitude_deg>
++      <longitude_deg>128.11978766586486</longitude_deg>
++      <elevation>50.0</elevation>
++      <heading_deg>0</heading_deg>
+     </spherical_coordinates>
+   </world>
+ </sdf>

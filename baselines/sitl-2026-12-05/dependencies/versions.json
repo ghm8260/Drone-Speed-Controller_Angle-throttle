@@ -1,0 +1,15 @@
+{
+  "px4_head": "f051a9d4e75fb0abf2babc309a977c814f44fb37",
+  "px4_describe": "v1.18.0-beta1-217-gf051a9d4e7",
+  "gz_submodule_head": "bb0b9cf974acf4f1bcb5f5fcf80b88841562dea9",
+  "agent_head": "57d086216d01ec43121845d385894a25987f8a2c",
+  "px4_runtime_patch_paths": [
+    "src/modules/ekf2/EKF/estimator_interface.cpp",
+    "src/modules/simulation/gz_bridge/GZBridge.cpp",
+    "src/modules/simulation/gz_bridge/server.config"
+  ],
+  "source_run": "/home/ghm8260/Px4_velocity/sitl/runs/20261205T104608410776Z",
+  "packages": "libgz-sim8:amd64\t8.14.0-1~jammy\nlibgz-sim8-dev:amd64\t8.14.0-1~jammy\nros-humble-ros-base\t0.10.0-1jammy.20260915.225919\n",
+  "px4_binary_sha256": "7f75187ddf9f5883c845ba1fe819ed3d9a0c2606d6004e23faaac04e0b36c380",
+  "agent_binary_sha256": "320be47422fab1166ab2dde7ab0278d36ee934d99d722560fb8bb5d48cb534af"
+}

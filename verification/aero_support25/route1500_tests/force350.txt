@@ -1,0 +1,2 @@
+350kmh level: pitch=-67.63213842 net_horizontal_N=-111.8686797 ax=-22.37373594
+350kmh generous tilt/vertical scan: ax=-17.13527781 pitch=-78.5 down=-3 aup=-8.296492556

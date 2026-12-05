@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "parameters_read_back": 112,
+  "read_only": true,
+  "missing_rejected": true,
+  "unknown_rejected": true,
+  "domain": 89,
+  "flight_commands_sent": false
+}

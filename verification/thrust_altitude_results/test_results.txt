@@ -1,0 +1,12 @@
+input_validation,14_checks,PASS
+scenario,max_height_error_m,max_vertical_speed_mps,first_hold_s,final_height_error_m,final_collective,final_phase
+nominal,0.0510648,0.0240658,11,-0.00132835,0.8,3
+attitude_lag,0.0487695,0.0437111,13.2,0.00137579,0.8,3
+frozen_attitude,0,0,-1,0,0.5,4
+height_step,0.99142,0.615075,11,-0.00317986,0.8,3
+collective_decrease,0.0510648,0.0240658,11,0.00207173,0.65,3
+hover_model_mismatch,0.241999,0.141526,11,0.00953942,0.8,3
+infeasible_tilt_limit,0.00688599,0.00321902,-1,-0.00236891,0.532089,4
+insufficient_collective,0,0,-1,0,0.5,4
+tilted_entry_east,0.0286001,0.0120926,11,-0.000867204,0.8,3
+ALL TESTS PASSED

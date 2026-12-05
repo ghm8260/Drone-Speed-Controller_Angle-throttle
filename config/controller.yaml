@@ -1,0 +1,136 @@
+# 사용자 설정의 단일 원본. 수정 후 python3 sitl/prepare.py prepare 실행.
+# 읽기 전용 시작 파라미터: 실행 중 ros2 param set은 지원하지 않음.
+velocity_offboard:
+  ros__parameters:
+
+    # 운용 목표 — enable 위치/기수 방향 기준: 1500m 감속 시작, 2000m 절대 경계
+    forward_distance_limit_m: 2000.0
+    planned_brake_distance_m: 1500.0
+    target_collective: 0.8
+    thrust_max: 0.8
+    capture_height_on_start: true
+    target_height_m: 20.0
+    capture_yaw_on_start: true
+    target_yaw_deg: 0.0
+    initial_collective: 0.188
+
+    # 고도/수직속도 보호와 시작 조건
+    recovery_height_trigger_m: 5.0
+    maximum_height_error_m: 10.0
+    recovery_vertical_trigger_mps: 1.0
+    maximum_vertical_speed_mps: 3.0
+    initial_height_error_m: 0.5
+    initial_speed_mps: 0.5
+    initial_tilt_deg: 10.0
+    trial_duration_s: 40.0
+
+    # 거리 기반 감속 — 계획점 전이라도 정지 예산 부족/고도 보호 시 조기 감속
+    distance_braking_deceleration_mps2: 10.5
+    distance_response_time_s: 0.5
+    distance_margin_m: 50.0
+    # 자세 추종 지연이 크면 거리 여유와 저속 감속 시간을 자동으로 늘림
+    distance_tracking_guard: true
+    distance_nominal_tracking_lag_s: 0.5
+    distance_tracking_lag_gain: 4.0
+    distance_tracking_rate_min_deg_s: 2.0
+    distance_tracking_error_min_deg: 0.5
+    distance_tracking_lag_cap_s: 2.5
+    recovery_stop_time_lag_gain: 4.0
+
+    # 추력/자세 전환
+    transition_duration_s: 8.0
+    transition_timeout_s: 40.0
+    attitude_rate_deg_s: 20.0
+    thrust_slew_per_s: 0.15
+    tilt_max_deg: 78.5
+    measured_tilt_max_deg: 80.0
+    thrust_min: 0.05
+    settle_duration_s: 1.0
+    progress_tracking_deg: 6.0
+    progress_height_error_m: 1.0
+    progress_vertical_speed_mps: 0.6
+    settle_tracking_deg: 1.5
+    settle_height_error_m: 0.25
+    settle_vertical_speed_mps: 0.15
+    settle_thrust_error: 0.015
+
+    # 고도 제어기
+    height_p: 0.7
+    vertical_speed_p: 2.0
+    vertical_speed_i: 0.4
+    vertical_speed_limit_mps: 1.5
+    acceleration_limit_mps2: 2.5
+    integral_limit_mps2: 1.5
+    vertical_disturbance_limit_mps2: 1.5
+
+    # 속도 우선/효율 예측
+    speed_priority_enabled: true
+    speed_efficiency_gate: true
+    speed_prediction_horizon_s: 3.0
+    speed_minimum_gain_kmh: 1.0
+    speed_height_margin_m: 2.0
+    speed_vertical_limit_mps: 0.7
+    speed_response_time_s: 1.5
+    speed_boundary_p: 0.4
+    speed_boundary_d: 1.2
+    speed_recovery_acceleration_mps2: 0.5
+    speed_recovery_delay_s: 2.0
+    speed_prediction_period_s: 0.2
+    speed_prediction_step_s: 0.1
+    speed_prediction_attitude_tau_s: 0.5
+    speed_prediction_vertical_limit_mps: 1.0
+    speed_gain_release_ratio: 0.5
+
+    # 감속 및 Hold 인계
+    # 감속 전용: 실제 자세 기준 수직 추력 보상 + 제한된 자세 지연 선행 보상
+    recovery_thrust_slew_per_s: 0.6
+    recovery_attitude_rate_deg_s: 60.0
+    recovery_tracking_time_s: 0.35
+    recovery_lead_max: 2.0
+    recovery_deceleration_mps2: 12.0
+    recovery_stop_time_s: 3.0
+    horizontal_disturbance_tau_s: 0.7
+    horizontal_disturbance_limit_mps2: 6.0
+    recovery_acceleration_limit_mps2: 14.0
+    recovery_velocity_p: 0.6
+    recovery_timeout_s: 70.0
+    recovery_speed_mps: 0.5
+    recovery_vertical_speed_mps: 0.2
+    recovery_height_error_m: 0.3
+    recovery_tilt_deg: 5.0
+    recovery_dwell_s: 2.0
+    recovery_height_slew_mps: 0.4
+    recovery_vertical_slew_mps2: 0.5
+    recovery_thrust_tolerance: 0.025
+
+    # DDS/상태 전환/실행 주기 (초)
+    feedback_timeout_s: 0.3
+    land_feedback_timeout_s: 1.5
+    status_feedback_timeout_s: 0.8
+    source_future_tolerance_s: 0.1
+    feedback_coherence_tolerance_s: 0.1
+    feedback_quaternion_norm_tolerance: 0.05
+    offboard_priming_s: 2.0
+    mode_confirmation_timeout_s: 3.0
+    control_period_s: 0.01
+    diagnostic_period_s: 1.0
+    source_clock_warning_s: 0.05
+    max_sample_age_s: 0.1
+    max_step_s: 0.05
+
+    # T022 모델 일치용 — 실제 동역학 수정용이 아님, 공력25% 유지
+    hover_thrust: 0.188
+    gravity: 9.798261091
+    aero_perpendicular_force_scale: 0.25
+    aero_mass_kg: 5.0
+    aero_scheduler_gravity: 9.81
+    aero_air_density: 1.21
+    aero_cda_xy: 0.19
+    aero_cda_z: 0.0215
+    aero_rotor_drag: 8.06428e-05
+    aero_motor_constant: 1.781e-05
+    aero_prop_diameter: 0.23
+    aero_max_omega: 1915.85
+    wind_north_mps: 0.0
+    wind_east_mps: 0.0
+    wind_down_mps: 0.0

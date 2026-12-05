@@ -1,0 +1,17 @@
+{
+  "bounds": {
+    "roll": {
+      "positive_increment_Nm": 2.018477097725961,
+      "negative_increment_Nm": -2.3103945476130567
+    },
+    "pitch": {
+      "positive_increment_Nm": 2.6677753497042076,
+      "negative_increment_Nm": -2.018477097725961
+    },
+    "yaw": {
+      "positive_increment_Nm": 0.2856196622602746,
+      "negative_increment_Nm": -0.32692672664984174
+    }
+  },
+  "assumptions": "Conservative simultaneous per-motor maxima from steady 86% log; symmetric geometry; one axis at a time; CT ratio frozen; no motor lag, gust, aerodynamic moment change or electrical limit. Not a measured maneuver test."
+}

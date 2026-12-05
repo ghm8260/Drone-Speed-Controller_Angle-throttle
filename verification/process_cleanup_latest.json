@@ -1,0 +1,10 @@
+{
+  "time_utc": "2026-12-04T12:45:10.387861+00:00",
+  "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261204T124302294339Z",
+  "stopped_agent_pid": 59693,
+  "stopped_stalled_reader_pid": 54650,
+  "reader_required_sigkill": true,
+  "manifest_verified": true,
+  "remaining_sim_processes": [],
+  "old_logs_deleted": false
+}

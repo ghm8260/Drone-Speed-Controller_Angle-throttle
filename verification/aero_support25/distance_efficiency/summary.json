@@ -1,0 +1,32 @@
+{
+  "scope": "offline translational/attitude/motor model; no actual PX4 Hold acknowledgement",
+  "passed": true,
+  "conditions": 21,
+  "max_handover_distance_m": 1331.08061,
+  "max_height_error_m": 0.957060484,
+  "max_step_ms_on_host": 4.26503,
+  "nominal_comparison": [
+    {
+      "lag_s": 0.25,
+      "old_speed_kmh": 289.100914,
+      "new_speed_kmh": 289.252338,
+      "old_handover_distance_m": 1163.97008,
+      "new_handover_distance_m": 1293.8443,
+      "distance_gain_m": 129.87421999999992,
+      "speed_gain_kmh": 0.15142400000002,
+      "extra_acceleration_time_s": 1.6100000000000012
+    },
+    {
+      "lag_s": 0.5,
+      "old_speed_kmh": 289.019285,
+      "new_speed_kmh": 289.241717,
+      "old_handover_distance_m": 1192.7087,
+      "new_handover_distance_m": 1322.96561,
+      "distance_gain_m": 130.25691000000006,
+      "speed_gain_kmh": 0.22243199999996932,
+      "extra_acceleration_time_s": 1.6099999999999994
+    }
+  ],
+  "fixed_budget_stress_failures": 6,
+  "actual_new_gazebo_flight": false
+}

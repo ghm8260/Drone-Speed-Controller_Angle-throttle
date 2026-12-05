@@ -1,0 +1,16 @@
+{
+  "scope": "prediction at recorded real SITL states, not a new flight",
+  "samples": 242,
+  "aero_up_error_N": {
+    "rmse": 0.01732006476867337,
+    "max_abs": 0.0433088435985125
+  },
+  "total_up_error_N": {
+    "rmse": 0.04244396398620946,
+    "max_abs": 0.11594709777300949
+  },
+  "ct_ratio_error": {
+    "rmse": 0.000300167665431999,
+    "max_abs": 0.0006497512404043393
+  }
+}

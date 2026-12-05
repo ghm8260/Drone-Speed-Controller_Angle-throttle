@@ -1,0 +1,28 @@
+{
+  "topics": {
+    "vehicle_attitude": {
+      "count": 399,
+      "max_receive_gap_s": 0.02128378899942618,
+      "max_source_age_s": 0.047721147537231445
+    },
+    "vehicle_local_position": {
+      "count": 398,
+      "max_receive_gap_s": 0.02128397999877052,
+      "max_source_age_s": 0.052641868591308594
+    },
+    "vehicle_status": {
+      "count": 16,
+      "max_receive_gap_s": 0.5058163159992546,
+      "max_source_age_s": 0.5210573673248291
+    },
+    "vehicle_land_detected": {
+      "count": 8,
+      "max_receive_gap_s": 1.0006462010005635,
+      "max_source_age_s": 1.014092206954956
+    }
+  },
+  "original_watchdog_failures": [
+    "vehicle_land_detected"
+  ],
+  "scope": "read-only live SITL"
+}

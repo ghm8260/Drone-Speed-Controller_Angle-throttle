@@ -1,0 +1,43 @@
+{
+  "validation": "offline core/YAML plus separate synthetic ROS2 adapter; no new Gazebo/PX4 flight",
+  "case_count": 24,
+  "passed": true,
+  "nominal_model_peak_kmh": [
+    289.28547,
+    289.381491
+  ],
+  "nominal_model_handover_distance_m": [
+    1852.2657,
+    1919.81152
+  ],
+  "all_cases_handover_distance_m": [
+    1841.38318,
+    1922.64182
+  ],
+  "max_absolute_height_error_m": 0.957060484,
+  "max_final_absolute_height_error_m": 0.0525731295,
+  "final_speed_mps": [
+    0.24253732,
+    0.255339061
+  ],
+  "final_vup_mps": [
+    -0.00418636132,
+    0.0101492105
+  ],
+  "min_forward_speed_mps": 0.0,
+  "planned_brake_distance_m": [
+    1500.00722,
+    1501.42719
+  ],
+  "min_stopping_budget_slack_m": 47.8770338,
+  "max_compute_ms_observed": 6.84006,
+  "synthetic_adapter_checks": 81,
+  "files": {
+    "config/controller.yaml": "adf8cfcf675f27ca646cca9eecd37d2ae52713153bb5f2e7a3fbfd0004f2480a",
+    "verification/aero_support25/controller/aero_thrust_altitude_controller.hpp": "546e504774c8b7f4a7fbe5de2e41f453490f3e369fb71a67917f971ece7e1a10",
+    "verification/aero_support25/ros2/velocity_offboard/src/node.cpp": "57414579c584bc571a8d08ac85169bd15215eca4f04726d5912b05eed2c71c7f",
+    "verification/aero_support25/install/velocity_offboard/lib/velocity_offboard/controller": "8f1f64bd8233d398d9f75334e705208b52ae167c6d968f4126263a17ca3ede4c",
+    "verification/aero_support25/braking_transition/production_matrix.cpp": "1f47711369c88d39e44496e93ef0810857196141b416fde4ea54d1cb7d018aa6",
+    "verification/aero_support25/braking_transition/generated_profile.hpp": "41263dcecceb45bbc3f643bd1849a00f927d9e523b6a3700d6bb949209646461"
+  }
+}

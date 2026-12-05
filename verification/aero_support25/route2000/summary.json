@@ -1,0 +1,95 @@
+{
+  "scope": "offline review only; no new Gazebo flight; current production configuration unchanged",
+  "requested_plan": {
+    "accelerate_until_m": 1500,
+    "stop_before_m": 2000,
+    "collective": 0.8,
+    "aero_support": 0.25
+  },
+  "status": "not_validated_for_deployment",
+  "baseline_6mps2_nominal_passed": 0,
+  "baseline_cases": 3,
+  "candidate_12mps2_stress_passed": 14,
+  "candidate_cases": 21,
+  "force_equilibria": [
+    {
+      "kmh": "289.3",
+      "pitch_deg": "-71.07295197",
+      "thrust_N": "105.4293072",
+      "horizontal_thrust_N": "99.72899121",
+      "horizontal_aero_N": "-99.75094946",
+      "net_N": "-0.02195825077",
+      "ax": "-0.004391650155",
+      "ct_ratio": "0.5051149275",
+      "J": "1.213205636",
+      "up_aero_N": "14.79383287",
+      "all_drag_scale_for_equilibrium": "0.9997588433",
+      "ideal_thrust_gain_for_equilibrium": "1.000183243"
+    },
+    {
+      "kmh": "300",
+      "pitch_deg": "-70.60343106",
+      "thrust_N": "97.67218012",
+      "horizontal_thrust_N": "92.12855596",
+      "horizontal_aero_N": "-108.5167339",
+      "net_N": "-16.38817798",
+      "ax": "-3.277635595",
+      "ct_ratio": "0.4679503023",
+      "J": "1.254499664",
+      "up_aero_N": "16.55392046",
+      "all_drag_scale_for_equilibrium": "0.8345576099",
+      "ideal_thrust_gain_for_equilibrium": "1.149750125"
+    },
+    {
+      "kmh": "325",
+      "pitch_deg": "-69.09025097",
+      "thrust_N": "75.31961275",
+      "horizontal_thrust_N": "70.35934633",
+      "horizontal_aero_N": "-132.8197113",
+      "net_N": "-62.46036492",
+      "ax": "-12.49207298",
+      "ct_ratio": "0.3608584913",
+      "J": "1.345931603",
+      "up_aero_N": "22.10996528",
+      "all_drag_scale_for_equilibrium": "0.5168156953",
+      "ideal_thrust_gain_for_equilibrium": "1.887919507"
+    },
+    {
+      "kmh": "350",
+      "pitch_deg": "-67.63213842",
+      "thrust_N": "53.1676581",
+      "horizontal_thrust_N": "49.16730429",
+      "horizontal_aero_N": "-161.035984",
+      "net_N": "-111.8686797",
+      "ax": "-22.37373594",
+      "ct_ratio": "0.2547278217",
+      "J": "1.434903924",
+      "up_aero_N": "28.75826178",
+      "all_drag_scale_for_equilibrium": "0.2948264374",
+      "ideal_thrust_gain_for_equilibrium": "3.200739418"
+    }
+  ],
+  "steady_motor_max_each": [
+    0.7769443392753601,
+    0.8249350190162659,
+    0.7894835472106934,
+    0.8091914057731628
+  ],
+  "steady_ct_ratio": {
+    "min": 0.5051223842094655,
+    "mean": 0.5057697333136288,
+    "max": 0.5068969013340068
+  },
+  "steady_horizontal_thrust_N": {
+    "min": 99.74879262286078,
+    "mean": 99.87561632482995,
+    "max": 100.10699389669703
+  },
+  "steady_horizontal_drag_N": {
+    "min": -99.65066338176354,
+    "mean": -99.53338767117437,
+    "max": -99.30086414033458
+  },
+  "current_source_config_distance_m": 1500,
+  "new_route_applied": false
+}

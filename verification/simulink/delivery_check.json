@@ -1,0 +1,9 @@
+{
+  "model": "C:\\Users\\ninano-131\\Documents\\PX4_velocity\\PX4_ThrustAltitude_Offboard.slx",
+  "cold_open_and_run": true,
+  "total_blocks": 204,
+  "matlab_function_blocks": 5,
+  "goto_blocks": 0,
+  "from_blocks": 0,
+  "matlab_version": "24.1.0.3050227 (R2024a) Update 8"
+}

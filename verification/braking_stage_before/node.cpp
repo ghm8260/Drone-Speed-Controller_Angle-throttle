@@ -1,0 +1,313 @@
+#include "aero_thrust_altitude_controller.hpp"
+#include <rclcpp/rclcpp.hpp>
+#include <px4_msgs/msg/offboard_control_mode.hpp>
+#include <px4_msgs/msg/vehicle_attitude.hpp>
+#include <px4_msgs/msg/vehicle_attitude_setpoint.hpp>
+#include <px4_msgs/msg/vehicle_local_position.hpp>
+#include <px4_msgs/msg/vehicle_status.hpp>
+#include <px4_msgs/msg/vehicle_land_detected.hpp>
+#include <px4_msgs/msg/vehicle_command.hpp>
+#include <px4_msgs/msg/vehicle_command_ack.hpp>
+#include <std_srvs/srv/set_bool.hpp>
+#include <std_srvs/srv/trigger.hpp>
+#include <std_msgs/msg/string.hpp>
+#include <chrono>
+#include <memory>
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+
+namespace ta = thrust_altitude;
+namespace pm = px4_msgs::msg;
+using Clock = std::chrono::steady_clock;
+static double steady() { return std::chrono::duration<double>(Clock::now().time_since_epoch()).count(); }
+template<class M> std::string topic(const std::string &base) {
+    if constexpr (M::MESSAGE_VERSION > 0) { return base + "_v" + std::to_string(M::MESSAGE_VERSION); }
+    return base;
+}
+
+// SITL transport prototype. No arming/takeoff commands and no automatic retries.
+class Node : public rclcpp::Node {
+public:
+    Node() : rclcpp::Node("velocity_offboard") {
+        ta::Config c;
+#define PARAM(name) c.name = number(#name, c.name)
+        PARAM(gravity); PARAM(hover_thrust); PARAM(thrust_min); PARAM(thrust_max);
+        PARAM(thrust_slew_per_s); PARAM(transition_duration_s); PARAM(transition_timeout_s);
+        PARAM(settle_duration_s); PARAM(progress_height_error_m); PARAM(progress_vertical_speed_mps);
+        PARAM(settle_height_error_m); PARAM(settle_vertical_speed_mps); PARAM(settle_thrust_error);
+        PARAM(height_p); PARAM(vertical_speed_p); PARAM(vertical_speed_i);
+        PARAM(vertical_speed_limit_mps); PARAM(acceleration_limit_mps2); PARAM(integral_limit_mps2);
+        PARAM(max_sample_age_s); PARAM(max_step_s);
+#undef PARAM
+        c.tilt_max_rad = ta::radians(number("tilt_max_deg", 70));
+        c.measured_tilt_max_rad = ta::radians(number("measured_tilt_max_deg", 80));
+        c.attitude_rate_rad_s = ta::radians(number("attitude_rate_deg_s", 15));
+        c.progress_tracking_rad = ta::radians(number("progress_tracking_deg", 6));
+        c.settle_tracking_rad = ta::radians(number("settle_tracking_deg", 1.5));
+        ta::FlightConfig fc; fc.vertical=c;
+        fc.aero.hover=c.hover_thrust; fc.aero.gravity=c.gravity;
+        fc.aero.mass=number("aero_mass_kg",5);
+        fc.aero.scheduler_gravity=number("aero_scheduler_gravity",9.81);
+        fc.aero.density=number("aero_air_density",1.21);
+        fc.aero.cda_xy=number("aero_cda_xy",.19);fc.aero.cda_z=number("aero_cda_z",.0215);
+        fc.aero.rotor_drag=number("aero_rotor_drag",8.06428e-5);
+        fc.aero.motor_constant=number("aero_motor_constant",.00001781);
+        fc.aero.prop_diameter=number("aero_prop_diameter",.23);fc.aero.max_omega=number("aero_max_omega",1915.85);
+        fc.aero.wind_ned={number("wind_north_mps",0),number("wind_east_mps",0),number("wind_down_mps",0)};
+        fc.recovery_deceleration=number("recovery_deceleration_mps2",2);
+        fc.recovery_acceleration_limit=number("recovery_acceleration_limit_mps2",4);
+        fc.recovery_velocity_p=number("recovery_velocity_p",.6);
+        fc.recovery_timeout=number("recovery_timeout_s",45);
+        fc.recovery_speed=number("recovery_speed_mps",.5);
+        fc.recovery_vup=number("recovery_vertical_speed_mps",.2);
+        fc.recovery_height=number("recovery_height_error_m",.3);
+        fc.recovery_tilt=ta::radians(number("recovery_tilt_deg",5));
+        fc.recovery_dwell=number("recovery_dwell_s",2);
+        controller_ = std::make_unique<ta::AeroController>(fc);
+        request_.height_m = number("target_height_m", 20);
+        request_.thrust_body = {0,0,-number("target_collective", .25)};
+        request_.yaw_rad = ta::radians(number("target_yaw_deg", 0));
+        capture_yaw_ = parameter<bool>("capture_yaw_on_start", true);
+        initial_u_ = number("initial_collective", .188);
+        timeout_ = number("feedback_timeout_s", .3);
+        // LandDetector publishes on changes or at 1 Hz; DDS rate_limit is only a ceiling.
+        land_timeout_ = number("land_feedback_timeout_s", 1.5);
+        height_limit_ = number("maximum_height_error_m", 3);
+        vertical_limit_ = number("maximum_vertical_speed_mps", 3);
+        duration_ = number("trial_duration_s", 30);
+        soft_height_=number("recovery_height_trigger_m",1.5);
+        soft_vertical_=number("recovery_vertical_trigger_mps",1.0);
+        entry_h_ = number("initial_height_error_m", .5);
+        entry_v_ = number("initial_speed_mps", .5);
+        entry_tilt_ = ta::radians(number("initial_tilt_deg", 10));
+        if (!(soft_height_>0 && soft_height_<height_limit_ && soft_vertical_>0 && soft_vertical_<vertical_limit_ && timeout_>0 && land_timeout_>0 && duration_>0 && height_limit_>0 && vertical_limit_>0 && entry_h_>0 && entry_v_>0)) {
+            throw std::runtime_error("Invalid supervisor limits");
+        }
+        // Read-only parameters: change configuration only with the controller stopped.
+        auto qos = rclcpp::SensorDataQoS().keep_last(1);
+        att_sub_ = create_subscription<pm::VehicleAttitude>(topic<pm::VehicleAttitude>("/fmu/out/vehicle_attitude"), qos,
+            [this](pm::VehicleAttitude::UniquePtr m) { att_=*m; att_rx_=steady(); });
+        pos_sub_ = create_subscription<pm::VehicleLocalPosition>(topic<pm::VehicleLocalPosition>("/fmu/out/vehicle_local_position"), qos,
+            [this](pm::VehicleLocalPosition::UniquePtr m) { pos_=*m; pos_rx_=steady(); });
+        status_sub_ = create_subscription<pm::VehicleStatus>(topic<pm::VehicleStatus>("/fmu/out/vehicle_status"), qos,
+            [this](pm::VehicleStatus::UniquePtr m) { status_=*m; status_rx_=steady(); });
+        land_sub_ = create_subscription<pm::VehicleLandDetected>(topic<pm::VehicleLandDetected>("/fmu/out/vehicle_land_detected"), qos,
+            [this](pm::VehicleLandDetected::UniquePtr m) { land_=*m; land_rx_=steady(); });
+        ack_sub_ = create_subscription<pm::VehicleCommandAck>(topic<pm::VehicleCommandAck>("/fmu/out/vehicle_command_ack"), qos,
+            [this](pm::VehicleCommandAck::UniquePtr m) {
+                if (m->command == pm::VehicleCommand::VEHICLE_CMD_DO_SET_MODE && m->target_component == 191) {
+                    RCLCPP_INFO(get_logger(), "Mode ACK result=%u (verify actual nav_state too)", m->result);
+                    if (stage_ == Stage::AwaitMode && m->result != pm::VehicleCommandAck::VEHICLE_CMD_RESULT_ACCEPTED &&
+                        m->result != pm::VehicleCommandAck::VEHICLE_CMD_RESULT_IN_PROGRESS) stop("Offboard rejected");
+                }
+            });
+        heartbeat_ = create_publisher<pm::OffboardControlMode>("/fmu/in/offboard_control_mode", 1);
+        attitude_ = create_publisher<pm::VehicleAttitudeSetpoint>(topic<pm::VehicleAttitudeSetpoint>("/fmu/in/vehicle_attitude_setpoint"), 1);
+        command_ = create_publisher<pm::VehicleCommand>(topic<pm::VehicleCommand>("/fmu/in/vehicle_command"), 1);
+        diagnostics_ = create_publisher<std_msgs::msg::String>("~/status", 10);
+        service_ = create_service<std_srvs::srv::SetBool>("~/enable",
+            [this](const std_srvs::srv::SetBool::Request::SharedPtr req, std_srvs::srv::SetBool::Response::SharedPtr res) {
+                RCLCPP_INFO(get_logger(), "Operator enable request: %s", req->data ? "true" : "false");
+                if (!req->data) {
+                    requestRecovery("operator stop");res->success=true;
+                    res->message=stage_==Stage::Recover?"Controlled braking active; Hold follows low-speed level dwell. QGC Hold or ~/hold_now bypasses braking.":"Output stopped or handover pending; verify QGC.";
+                    return;
+                }
+                if (stage_ != Stage::Idle) { res->message="Already enabled"; return; }
+                std::string why;
+                if (!ready(why) || !entryReady()) { res->message="Entry rejected: " + (why.empty()?std::string("need airborne stable Hold near target height"):why); return; }
+                auto s = state();
+                if (!controller_->reset(s, initial_u_)) { res->message="Controller reset/configuration rejected"; return; }
+                if (capture_yaw_) request_.yaw_rad = std::atan2(2*(att_.q[0]*att_.q[3]+att_.q[1]*att_.q[2]), 1-2*(att_.q[2]*att_.q[2]+att_.q[3]*att_.q[3]));
+                reset_z_=pos_.z_reset_counter; reset_vz_=pos_.vz_reset_counter;
+                reset_q_=att_.quat_reset_counter; reset_heading_=pos_.heading_reset_counter;
+                stage_=Stage::Priming; stage_start_=steady();stop_reason_.clear();
+                res->success=true; res->message="Priming heartbeat for 2 s; then requesting Offboard. No arm/takeoff.";
+            });
+        hold_now_ = create_service<std_srvs::srv::Trigger>("~/hold_now",
+            [this](const std_srvs::srv::Trigger::Request::SharedPtr, std_srvs::srv::Trigger::Response::SharedPtr res) {
+                stop("operator immediate Hold");res->success=true;
+                res->message="Hold requested if owned; output stopped. Verify actual QGC mode.";
+            });
+        timer_ = create_wall_timer(std::chrono::milliseconds(10), [this] { tick(); });
+        RCLCPP_INFO(get_logger(), "SITL controller ready, output DISABLED. h=%.2f u=%.3f. QGC takeoff and Hold, then ~/enable.", request_.height_m, -request_.thrust_body[2]);
+    }
+private:
+    enum class Stage { Idle, Priming, AwaitMode, Active, Recover, AwaitHold };
+    template<class T> T parameter(const std::string &name, T value) {
+        rcl_interfaces::msg::ParameterDescriptor desc; desc.read_only=true;
+        return declare_parameter<T>(name, value, desc);
+    }
+    double number(const std::string &name, double value) {
+        double v=parameter<double>(name,value);
+        if (!std::isfinite(v)) throw std::runtime_error("Nonfinite parameter: "+name);
+        return v;
+    }
+    uint64_t stamp() { return static_cast<uint64_t>(now().nanoseconds()/1000); }
+    bool sourceFresh(uint64_t us, double limit) {
+        const double age=now().seconds()-static_cast<double>(us)*1e-6;
+        return us>0 && age>=-.1 && age<=limit;
+    }
+    bool ready(std::string &why) {
+        double t=steady();
+        auto fresh = [&](const char *name, double received, uint64_t source, double limit) {
+            if (received<=0 || t-received>limit || !sourceFresh(source,limit)) {
+                std::ostringstream detail;
+                detail<<"feedback stale: "<<name<<" rx_age="<<(t-received)
+                      <<" source_age="<<(now().seconds()-static_cast<double>(source)*1e-6)
+                      <<" limit="<<limit;
+                why=detail.str(); return false;
+            }
+            return true;
+        };
+        if (!fresh("vehicle_local_position",pos_rx_,pos_.timestamp_sample,timeout_) ||
+            !fresh("vehicle_attitude",att_rx_,att_.timestamp_sample,timeout_) ||
+            !fresh("vehicle_status",status_rx_,status_.timestamp,.8) ||
+            !fresh("vehicle_land_detected",land_rx_,land_.timestamp,land_timeout_)) return false;
+        if (!pos_.z_valid || !pos_.v_z_valid || !pos_.xy_valid || !pos_.v_xy_valid || status_.failsafe ||
+            !std::isfinite(pos_.z) || !std::isfinite(pos_.vz) || !std::isfinite(pos_.vx) || !std::isfinite(pos_.vy)) {
+            why="invalid estimate/failsafe"; return false;
+        }
+        double n=0;
+        for (auto v:att_.q) { if (!std::isfinite(v)) { why="invalid quaternion"; return false; } n+=v*v; }
+        if (std::abs(n-1)>.05 || std::abs(static_cast<double>(att_.timestamp_sample)-static_cast<double>(pos_.timestamp_sample))>100000) {
+            why="attitude/position not coherent"; return false;
+        }
+        return true;
+    }
+    bool airborne() const { return status_.arming_state==pm::VehicleStatus::ARMING_STATE_ARMED && !land_.landed; }
+    bool entryReady() const {
+        return airborne() && status_.nav_state==pm::VehicleStatus::NAVIGATION_STATE_AUTO_LOITER &&
+            std::abs(request_.height_m+pos_.z)<=entry_h_ && std::abs(pos_.vz)<=entry_v_ &&
+            std::hypot(pos_.vx,pos_.vy)<=entry_v_ &&
+            1-2*(att_.q[1]*att_.q[1]+att_.q[2]*att_.q[2])>=std::cos(entry_tilt_);
+    }
+    ta::FlightState state() {
+        ta::FlightState s;
+        // DDS source timestamps include the XRCE Agent time offset, which can
+        // jump during resynchronization. Never integrate using that clock.
+        // Use the monotonic reception instant of the newest position sample;
+        // keep the source-age, receive-age and coherence guards in ready().
+        s.time_s=pos_rx_;
+        s.sample_time_s=std::min(pos_rx_,att_rx_);
+        s.height_m=-pos_.z; s.vertical_speed_mps=-pos_.vz;
+        s.velocity_ned={pos_.vx,pos_.vy,pos_.vz};
+        std::copy(att_.q.begin(),att_.q.end(),s.q_body_to_ned.begin());
+        return s;
+    }
+    void mode(bool offboard) {
+        pm::VehicleCommand m{}; m.timestamp=stamp();
+        m.command=pm::VehicleCommand::VEHICLE_CMD_DO_SET_MODE;
+        m.param1=1; m.param2=offboard?6:4; m.param3=offboard?0:3;
+        m.target_system=status_.system_id; m.target_component=status_.component_id;
+        m.source_system=status_.system_id; m.source_component=191; m.from_external=true;
+        command_->publish(m);
+    }
+    void requestRecovery(const std::string &reason) {
+        if(stage_==Stage::Recover || stage_==Stage::AwaitHold) return;
+        std::string why;
+        if(stage_==Stage::Active && ready(why) && airborne() && status_.nav_state==pm::VehicleStatus::NAVIGATION_STATE_OFFBOARD) {
+            controller_->beginRecovery(state());stage_=Stage::Recover;stop_reason_=reason;
+            RCLCPP_WARN(get_logger(),"Controlled recovery: %s; braking before Hold.",reason.c_str());
+        } else stop(reason);
+    }
+    void stop(const std::string &reason) {
+        const bool owned=stage_==Stage::Active || stage_==Stage::AwaitMode || stage_==Stage::Recover || stage_==Stage::AwaitHold;
+        if (owned && steady()-status_rx_<.8 && status_.nav_state==pm::VehicleStatus::NAVIGATION_STATE_OFFBOARD) mode(false);
+        stage_=Stage::Idle;stop_reason_=reason;out_={};
+        RCLCPP_WARN(get_logger(), "Disabled: %s. Confirm Hold in QGC; no zero-thrust command sent.", reason.c_str());
+    }
+    void tick() {
+        std::string why;
+        const bool fresh=ready(why);
+        if (steady()-last_diag_>=1) {
+            last_diag_=steady(); std::ostringstream s;
+            s<<"stage="<<static_cast<int>(stage_)<<" feedback="<<fresh<<" nav="<<unsigned(status_.nav_state)
+             <<" h="<<-pos_.z<<" vz_up="<<-pos_.vz<<" speed="<<std::hypot(pos_.vx,pos_.vy)
+             <<" phase="<<static_cast<int>(out_.phase)<<" u="<<-out_.thrust_body[2]
+             <<" progress="<<out_.transition_fraction<<" limited="<<out_.angle_or_thrust_limited
+             <<" acc_limited="<<out_.acceleration_limited<<" eq_limited="<<out_.equilibrium_limited
+             <<" paused="<<out_.progress_paused<<" aero_up_N="<<out_.aero_up_N<<" ct_ratio="<<out_.ct_ratio
+             <<" acc_sp="<<out_.acceleration_up_sp<<" predicted_acc_error="<<out_.force_error_mps2
+             <<" pitch_goal_deg="<<out_.requested_pitch_rad*180/ta::pi
+             <<" command_active="<<(out_.valid&&(stage_==Stage::Active||stage_==Stage::Recover||stage_==Stage::AwaitHold))
+             <<" source_clock_jumps="<<source_clock_jumps_<<" reason="<<why<<" stop_reason="<<stop_reason_;
+            std_msgs::msg::String m; m.data=s.str(); diagnostics_->publish(m); RCLCPP_INFO(get_logger(), "%s",m.data.c_str());
+        }
+        if (stage_==Stage::Idle) return;
+        if (!fresh || !airborne()) { stop(fresh?"not airborne":why); return; }
+        if (pos_.z_reset_counter!=reset_z_ || pos_.vz_reset_counter!=reset_vz_ || att_.quat_reset_counter!=reset_q_ || pos_.heading_reset_counter!=reset_heading_) { stop("EKF reset"); return; }
+        if (std::abs(request_.height_m+pos_.z)>height_limit_ || std::abs(pos_.vz)>vertical_limit_) { stop("height/vertical-speed envelope"); return; }
+        if (stage_==Stage::Priming) {
+            if (!entryReady()) { stop("stable Hold entry lost"); return; }
+            if (steady()-stage_start_>=2) { mode(true); stage_=Stage::AwaitMode; stage_start_=steady(); }
+        } else if (stage_==Stage::AwaitMode) {
+            if (status_.nav_state==pm::VehicleStatus::NAVIGATION_STATE_OFFBOARD) {
+                if (!controller_->reset(state(),initial_u_)) { stop("reset failed"); return; }
+                stage_=Stage::Active; stage_start_=steady(); last_sample_=pos_.timestamp_sample; last_control_time_=pos_rx_;
+                out_={}; out_.q_d=state().q_body_to_ned; out_.thrust_body={0,0,-initial_u_}; out_.valid=true;
+            } else if (status_.nav_state!=pm::VehicleStatus::NAVIGATION_STATE_AUTO_LOITER || steady()-stage_start_>3) { stop("Offboard not confirmed"); return; }
+        } else if (stage_==Stage::Active || stage_==Stage::Recover) {
+            if (status_.nav_state!=pm::VehicleStatus::NAVIGATION_STATE_OFFBOARD) { stop("PX4/QGC mode changed"); return; }
+            if(stage_==Stage::Active) {
+                if(steady()-stage_start_>=duration_) requestRecovery("trial duration reached");
+                else if(std::abs(request_.height_m+pos_.z)>soft_height_ || std::abs(pos_.vz)>soft_vertical_)
+                    requestRecovery("early height/vertical-speed recovery");
+            }
+            if (pos_.timestamp_sample!=last_sample_) {
+                const double control_dt=pos_rx_-last_control_time_;
+                const double source_dt=(static_cast<double>(pos_.timestamp_sample)-static_cast<double>(last_sample_))*1e-6;
+                if (std::abs(source_dt-control_dt)>.05) {
+                    ++source_clock_jumps_;
+                    RCLCPP_WARN(get_logger(),"DDS sample clock discontinuity: source_dt=%.6f steady_dt=%.6f; using steady clock",source_dt,control_dt);
+                }
+                out_=controller_->step(state(),request_);
+                last_sample_=pos_.timestamp_sample; last_control_time_=pos_rx_;
+                if (!out_.valid) {
+                    std::ostringstream detail;
+                    detail<<"controller fault "<<static_cast<int>(out_.error)
+                          <<" steady_dt="<<control_dt<<" source_dt="<<source_dt;
+                    stop(detail.str()); return;
+                }
+                if(stage_==Stage::Recover && out_.handover_ready) {
+                    mode(false);stage_=Stage::AwaitHold;stage_start_=steady();
+                    RCLCPP_INFO(get_logger(),"Low-speed level dwell complete; requesting Hold.");
+                }
+            }
+        } else if(stage_==Stage::AwaitHold) {
+            if(status_.nav_state!=pm::VehicleStatus::NAVIGATION_STATE_OFFBOARD) { stop("Hold/mode change confirmed");return; }
+            if(steady()-stage_start_>3) { stop("Hold handover timeout");return; }
+        }
+        pm::OffboardControlMode h{}; h.timestamp=stamp(); h.attitude=true; heartbeat_->publish(h);
+        // Do not compete with the PX4 position controller while it owns Hold.
+        if ((stage_==Stage::Active || stage_==Stage::Recover || stage_==Stage::AwaitHold) && out_.valid) {
+            pm::VehicleAttitudeSetpoint a{}; a.timestamp=stamp();
+            std::copy(out_.q_d.begin(),out_.q_d.end(),a.q_d.begin());
+            std::copy(out_.thrust_body.begin(),out_.thrust_body.end(),a.thrust_body.begin()); attitude_->publish(a);
+        }
+    }
+    std::unique_ptr<ta::AeroController> controller_; ta::Request request_; ta::FlightOutput out_{};
+    std::string stop_reason_; double soft_height_=1.5,soft_vertical_=1.;
+    pm::VehicleAttitude att_{}; pm::VehicleLocalPosition pos_{}; pm::VehicleStatus status_{}; pm::VehicleLandDetected land_{};
+    Stage stage_=Stage::Idle; double stage_start_=0,last_diag_=0,att_rx_=0,pos_rx_=0,status_rx_=0,land_rx_=0;
+    double initial_u_,timeout_,land_timeout_,height_limit_,vertical_limit_,duration_,entry_h_,entry_v_,entry_tilt_; bool capture_yaw_;
+    uint8_t reset_z_=0,reset_vz_=0,reset_q_=0,reset_heading_=0; uint64_t last_sample_=0,source_clock_jumps_=0; double last_control_time_=0;
+    rclcpp::Subscription<pm::VehicleAttitude>::SharedPtr att_sub_;
+    rclcpp::Subscription<pm::VehicleLocalPosition>::SharedPtr pos_sub_;
+    rclcpp::Subscription<pm::VehicleStatus>::SharedPtr status_sub_;
+    rclcpp::Subscription<pm::VehicleLandDetected>::SharedPtr land_sub_;
+    rclcpp::Subscription<pm::VehicleCommandAck>::SharedPtr ack_sub_;
+    rclcpp::Publisher<pm::OffboardControlMode>::SharedPtr heartbeat_;
+    rclcpp::Publisher<pm::VehicleAttitudeSetpoint>::SharedPtr attitude_;
+    rclcpp::Publisher<pm::VehicleCommand>::SharedPtr command_;
+    rclcpp::Publisher<std_msgs::msg::String>::SharedPtr diagnostics_;
+    rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr hold_now_;
+    rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr service_; rclcpp::TimerBase::SharedPtr timer_;
+};
+int main(int argc,char **argv) {
+    rclcpp::init(argc,argv);
+    try { rclcpp::spin(std::make_shared<Node>()); }
+    catch (const std::exception &e) { std::cerr<<e.what()<<'\n'; rclcpp::shutdown(); return 1; }
+    rclcpp::shutdown(); return 0;
+}

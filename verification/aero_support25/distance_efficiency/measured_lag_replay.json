@@ -1,0 +1,8 @@
+{
+  "scope": "retrospective ULog timestamp approximation, not new closed-loop flight",
+  "eligible_samples": 796,
+  "estimated_lag_max_s": 0.44922718637508596,
+  "estimated_lag_median_s": 0.264776663810366,
+  "capped_lag_s": 0.44922718637508596,
+  "extra_response_s": 0.0
+}

@@ -1,0 +1,42 @@
+{
+  "VehicleAttitude": {
+    "version": 0,
+    "source": "/home/ghm8260/PX4-Autopilot/msg/versioned/VehicleAttitude.msg",
+    "sha256": "d23f153b574daad31f21f767bc6e2781bcd486bb9e56c605b8b6fd10814b1c74"
+  },
+  "VehicleLocalPosition": {
+    "version": 1,
+    "source": "/home/ghm8260/PX4-Autopilot/msg/versioned/VehicleLocalPosition.msg",
+    "sha256": "4a24c882529ffaa71d834f0ef75e9cbacbe179db72b9227a13bca35205ccdd53"
+  },
+  "VehicleStatus": {
+    "version": 4,
+    "source": "/home/ghm8260/PX4-Autopilot/msg/versioned/VehicleStatus.msg",
+    "sha256": "35984922aa55b55caae393a907ecd1e42a31a2fb94c0cb09a0846d97d69d3e79"
+  },
+  "VehicleLandDetected": {
+    "version": 0,
+    "source": "/home/ghm8260/PX4-Autopilot/msg/versioned/VehicleLandDetected.msg",
+    "sha256": "479ef4ed2bdf80acd4fe1d5cca988ee3dfe49e703494339eb7b62a01f00632f8"
+  },
+  "VehicleAttitudeSetpoint": {
+    "version": 1,
+    "source": "/home/ghm8260/PX4-Autopilot/msg/versioned/VehicleAttitudeSetpoint.msg",
+    "sha256": "80eeb96b9e66942ef6af451142fc756d18a0ce891ff6c274cb26486b3bf5109d"
+  },
+  "OffboardControlMode": {
+    "version": 0,
+    "source": "/home/ghm8260/PX4-Autopilot/msg/OffboardControlMode.msg",
+    "sha256": "8bd6fa373300e5bd35ade9d34ba0e1f470b880bf5d5b2f5c9316957bbe2a40e7"
+  },
+  "VehicleCommand": {
+    "version": 0,
+    "source": "/home/ghm8260/PX4-Autopilot/msg/versioned/VehicleCommand.msg",
+    "sha256": "10da26372edcd4dc6e3f111d0e1a22f7786b51d746dff102c776581a6802af80"
+  },
+  "VehicleCommandAck": {
+    "version": 1,
+    "source": "/home/ghm8260/PX4-Autopilot/msg/versioned/VehicleCommandAck.msg",
+    "sha256": "185833dab85d5e9682ac230afc8ef193c2d48ab43804af52bea2fdc4d959a782"
+  }
+}

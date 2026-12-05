@@ -1,0 +1,666 @@
+[
+  {
+    "run": "20261204T155036319138Z",
+    "target": 0.83,
+    "parameters": {
+      "CA_METHOD": 2,
+      "MC_AIRMODE": 0,
+      "THR_MDL_FAC": 0.0
+    },
+    "segments": {
+      "active": {
+        "motor_command_min_each": [
+          0.18727903068065643,
+          0.18683373928070068,
+          0.18732750415802002,
+          0.18683721125125885
+        ],
+        "motor_command_max_each": [
+          0.8077786564826965,
+          0.8555490970611572,
+          0.82058185338974,
+          0.8393447995185852
+        ],
+        "minimum_upper_command_headroom_each": [
+          0.19222134351730347,
+          0.14445090293884277,
+          0.17941814661026,
+          0.1606552004814148
+        ],
+        "max_differential_from_mean_each": [
+          0.023922443389892578,
+          0.02554917335510254,
+          0.010943949222564697,
+          0.009344875812530518
+        ],
+        "allocator_saturated_rows": 0,
+        "allocator_torque_not_achieved_rows": 0,
+        "allocator_thrust_not_achieved_rows": 0,
+        "allocator_max_unallocated_torque": [
+          5.122274160385132e-08,
+          5.960464477539063e-08,
+          6.717164069414139e-08
+        ],
+        "scheduler_old_cap": 0.9,
+        "scheduler_cap_reached_rows": 0,
+        "scheduler_collective_change_max_abs": 3.3306690738754696e-16,
+        "scheduler_differential_change_max_abs": 4.440892098500626e-16,
+        "ct_ratio": {
+          "min": 0.4994124584212521,
+          "mean": 0.6788762087818647,
+          "max": 1.0
+        },
+        "advance_ratio": {
+          "min": 0.0,
+          "mean": 0.816674037337277,
+          "max": 1.2195417128652755
+        },
+        "preJ_mean_rpm": {
+          "min": 7909.750141671689,
+          "mean": 13601.876818411305,
+          "max": 16648.78024090773
+        },
+        "postJ_effective_mean_rpm": {
+          "min": 7909.750141671689,
+          "mean": 10610.056183808836,
+          "max": 12275.167104471546
+        },
+        "j_scaling_error_rad_s": 0.0,
+        "scheduler_slew_change_max_rad_s": 0.0,
+        "static_reference_thrust_N": {
+          "min": 48.87724077438864,
+          "mean": 155.5749183325303,
+          "max": 216.56747393791352
+        },
+        "actual_rotor_thrust_N": {
+          "min": 48.87974434444881,
+          "mean": 90.07852750803852,
+          "max": 117.72508668668245
+        },
+        "horizontal_thrust_N": {
+          "min": 0.10401641373003424,
+          "mean": 74.38357155063274,
+          "max": 111.60264902354294
+        },
+        "horizontal_drag_N": {
+          "min": -102.72274915435975,
+          "mean": -64.13331950046052,
+          "max": 0.0002147526594424287
+        },
+        "horizontal_net_N": {
+          "min": -0.06018143610271009,
+          "mean": 10.250252050172216,
+          "max": 48.01899839615911
+        },
+        "vertical_thrust_up_N": {
+          "min": 34.19753187870198,
+          "mean": 39.46238501816108,
+          "max": 49.45423915510098
+        },
+        "vertical_aero_up_N": {
+          "min": -0.003735219282336381,
+          "mean": 9.524827248958468,
+          "max": 14.75566428439046
+        },
+        "rate_error_rms_deg_s": [
+          0.123527930623671,
+          0.4439818511340135,
+          0.04330643606661726
+        ],
+        "rate_error_max_abs_deg_s": [
+          0.32568431973826467,
+          1.440181918671099,
+          0.29654548276101056
+        ]
+      },
+      "steady": {
+        "motor_command_min_each": [
+          0.8060774803161621,
+          0.8552083969116211,
+          0.8190573453903198,
+          0.8390775322914124
+        ],
+        "motor_command_max_each": [
+          0.8063737154006958,
+          0.8555130958557129,
+          0.8193516731262207,
+          0.8393447995185852
+        ],
+        "minimum_upper_command_headroom_each": [
+          0.1936262845993042,
+          0.1444869041442871,
+          0.1806483268737793,
+          0.1606552004814148
+        ],
+        "max_differential_from_mean_each": [
+          0.023922443389892578,
+          0.025513172149658203,
+          0.010942578315734863,
+          0.009344875812530518
+        ],
+        "allocator_saturated_rows": 0,
+        "allocator_torque_not_achieved_rows": 0,
+        "allocator_thrust_not_achieved_rows": 0,
+        "allocator_max_unallocated_torque": [
+          4.284083843231201e-08,
+          5.960464477539063e-08,
+          6.263144314289093e-08
+        ],
+        "scheduler_old_cap": 0.9,
+        "scheduler_cap_reached_rows": 0,
+        "scheduler_collective_change_max_abs": 2.220446049250313e-16,
+        "scheduler_differential_change_max_abs": 3.3306690738754696e-16,
+        "ct_ratio": {
+          "min": 0.4994124584212521,
+          "mean": 0.4997092623571229,
+          "max": 0.4999366446081312
+        },
+        "advance_ratio": {
+          "min": 1.218959283768743,
+          "mean": 1.219211930714308,
+          "max": 1.2195417128652755
+        },
+        "preJ_mean_rpm": {
+          "min": 16648.606113062506,
+          "mean": 16648.62111570487,
+          "max": 16648.636316738382
+        },
+        "postJ_effective_mean_rpm": {
+          "min": 11765.438195710482,
+          "mean": 11768.929590372567,
+          "max": 11771.608405711022
+        },
+        "j_scaling_error_rad_s": 0.0,
+        "scheduler_slew_change_max_rad_s": 0.0,
+        "static_reference_thrust_N": {
+          "min": 216.56745731413605,
+          "mean": 216.56746647568454,
+          "max": 216.56747393791352
+        },
+        "actual_rotor_thrust_N": {
+          "min": 108.15765179006712,
+          "mean": 108.22225954116321,
+          "max": 108.27123597658665
+        },
+        "horizontal_thrust_N": {
+          "min": 102.60436905932129,
+          "mean": 102.64353226214854,
+          "max": 102.67127848591839
+        },
+        "horizontal_drag_N": {
+          "min": -102.72274915435975,
+          "mean": -102.64399755343918,
+          "max": -102.53808251458157
+        },
+        "horizontal_net_N": {
+          "min": -0.06018143610271009,
+          "mean": -0.0004652912906481241,
+          "max": 0.07395119718296472
+        },
+        "vertical_thrust_up_N": {
+          "min": 34.19753187870198,
+          "mean": 34.29784715373316,
+          "max": 34.37742477263416
+        },
+        "vertical_aero_up_N": {
+          "min": 14.602612103932115,
+          "mean": 14.683083419779775,
+          "max": 14.75566428439046
+        },
+        "rate_error_rms_deg_s": [
+          0.011557088169667794,
+          0.019754554126066342,
+          0.010518448202649246
+        ],
+        "rate_error_max_abs_deg_s": [
+          0.03430975775342647,
+          0.05612351766764932,
+          0.03013098932227449
+        ]
+      },
+      "recovery": {
+        "motor_command_min_each": [
+          0.18789082765579224,
+          0.18359076976776123,
+          0.18791083991527557,
+          0.18162944912910461
+        ],
+        "motor_command_max_each": [
+          0.8076733350753784,
+          0.8520684242248535,
+          0.8204166293144226,
+          0.835967481136322
+        ],
+        "minimum_upper_command_headroom_each": [
+          0.19232666492462158,
+          0.14793157577514648,
+          0.1795833706855774,
+          0.16403251886367798
+        ],
+        "max_differential_from_mean_each": [
+          0.02840864658355713,
+          0.030348777770996094,
+          0.015376746654510498,
+          0.013415992259979248
+        ],
+        "allocator_saturated_rows": 0,
+        "allocator_torque_not_achieved_rows": 0,
+        "allocator_thrust_not_achieved_rows": 0,
+        "allocator_max_unallocated_torque": [
+          5.21540641784668e-08,
+          4.842877388000488e-08,
+          4.2316969484090805e-08
+        ],
+        "scheduler_old_cap": 0.9,
+        "scheduler_cap_reached_rows": 0,
+        "scheduler_collective_change_max_abs": 3.3306690738754696e-16,
+        "scheduler_differential_change_max_abs": 3.3306690738754696e-16,
+        "ct_ratio": {
+          "min": 0.4760092022548158,
+          "mean": 0.76984897815852,
+          "max": 1.0
+        },
+        "advance_ratio": {
+          "min": 0.0,
+          "mean": 0.632991322339775,
+          "max": 1.2455453308279825
+        },
+        "preJ_mean_rpm": {
+          "min": 7909.180983239305,
+          "mean": 10522.994525646458,
+          "max": 16644.97851556989
+        },
+        "postJ_effective_mean_rpm": {
+          "min": 7908.495011586501,
+          "mean": 8886.260370841104,
+          "max": 11766.083766456568
+        },
+        "j_scaling_error_rad_s": 0.0,
+        "scheduler_slew_change_max_rad_s": 0.0,
+        "static_reference_thrust_N": {
+          "min": 48.877417402023774,
+          "mean": 91.85669172707004,
+          "max": 216.47143006384147
+        },
+        "actual_rotor_thrust_N": {
+          "min": 48.88445619894684,
+          "mean": 62.57516959996558,
+          "max": 108.25333273843903
+        },
+        "horizontal_thrust_N": {
+          "min": -4.911559320971116,
+          "mean": 39.931532074787015,
+          "max": 102.66012648541448
+        },
+        "horizontal_drag_N": {
+          "min": -104.55962494716523,
+          "mean": -48.60361419798478,
+          "max": -0.07389944896309603
+        },
+        "horizontal_net_N": {
+          "min": -14.182545477855195,
+          "mean": -8.672082123197772,
+          "max": -0.05652497647782137
+        },
+        "vertical_thrust_up_N": {
+          "min": 32.07884307674328,
+          "mean": 39.63093992787487,
+          "max": 49.14558960534296
+        },
+        "vertical_aero_up_N": {
+          "min": -0.13054084777740615,
+          "mean": 9.362268631362491,
+          "max": 16.621503962523704
+        },
+        "rate_error_rms_deg_s": [
+          0.07053073335308448,
+          0.3453482443067251,
+          0.02002821368006751
+        ],
+        "rate_error_max_abs_deg_s": [
+          0.16973247538117134,
+          1.9626409308205595,
+          0.0703889658354433
+        ]
+      }
+    },
+    "cap85_input_replay": {
+      "max_mean": 0.8300649357864983,
+      "max_motor_command": 0.8556428985910302,
+      "differential_preservation_error": 0.0,
+      "scope": "Recorded inputs replay only; not new closed-loop flight or disturbance robustness proof."
+    }
+  },
+  {
+    "run": "20261204T161103545414Z",
+    "target": 0.86,
+    "parameters": {
+      "CA_METHOD": 2,
+      "MC_AIRMODE": 0,
+      "THR_MDL_FAC": 0.0
+    },
+    "segments": {
+      "active": {
+        "motor_command_min_each": [
+          0.18408280611038208,
+          0.18400275707244873,
+          0.1839660406112671,
+          0.1841321587562561
+        ],
+        "motor_command_max_each": [
+          0.8374178409576416,
+          0.8859643936157227,
+          0.8501895666122437,
+          0.869489312171936
+        ],
+        "minimum_upper_command_headroom_each": [
+          0.1625821590423584,
+          0.11403560638427734,
+          0.14981043338775635,
+          0.13051068782806396
+        ],
+        "max_differential_from_mean_each": [
+          0.02435004711151123,
+          0.025964438915252686,
+          0.011060476303100586,
+          0.00948941707611084
+        ],
+        "allocator_saturated_rows": 0,
+        "allocator_torque_not_achieved_rows": 0,
+        "allocator_thrust_not_achieved_rows": 0,
+        "allocator_max_unallocated_torque": [
+          5.8673322200775146e-08,
+          5.587935447692871e-08,
+          7.427297532558441e-08
+        ],
+        "scheduler_old_cap": 0.9,
+        "scheduler_cap_reached_rows": 0,
+        "scheduler_collective_change_max_abs": 2.220446049250313e-16,
+        "scheduler_differential_change_max_abs": 3.3306690738754696e-16,
+        "ct_ratio": {
+          "min": 0.49439829198609814,
+          "mean": 0.6756755023097524,
+          "max": 1.0
+        },
+        "advance_ratio": {
+          "min": 0.0,
+          "mean": 0.8210834356973041,
+          "max": 1.2251130089043354
+        },
+        "preJ_mean_rpm": {
+          "min": 7839.567317535933,
+          "mean": 13784.66704251844,
+          "max": 16947.015036784833
+        },
+        "postJ_effective_mean_rpm": {
+          "min": 7839.567317535933,
+          "mean": 10706.898622359777,
+          "max": 12494.820966170648
+        },
+        "j_scaling_error_rad_s": 0.0,
+        "scheduler_slew_change_max_rad_s": 0.0,
+        "static_reference_thrust_N": {
+          "min": 48.01373112388815,
+          "mean": 160.26665997496042,
+          "max": 224.39522422444765
+        },
+        "actual_rotor_thrust_N": {
+          "min": 48.069988870539234,
+          "mean": 91.87916085760806,
+          "max": 121.97157725218995
+        },
+        "horizontal_thrust_N": {
+          "min": 0.10336995331437303,
+          "mean": 76.28679623289139,
+          "max": 115.67668864677675
+        },
+        "horizontal_drag_N": {
+          "min": -105.73816055861373,
+          "mean": -65.82928565486814,
+          "max": -0.0021935525695953115
+        },
+        "horizontal_net_N": {
+          "min": -0.11162193376108055,
+          "mean": 10.457510578023236,
+          "max": 48.859948939589806
+        },
+        "vertical_thrust_up_N": {
+          "min": 34.298338356415755,
+          "mean": 39.53545241430548,
+          "max": 49.18806674592276
+        },
+        "vertical_aero_up_N": {
+          "min": -0.0007811000481312191,
+          "mean": 9.454497131729863,
+          "max": 14.65478082482788
+        },
+        "rate_error_rms_deg_s": [
+          0.12646052315303327,
+          0.4443649032408812,
+          0.04493863966165217
+        ],
+        "rate_error_max_abs_deg_s": [
+          0.3380437744920378,
+          1.4325074140660083,
+          0.24522055184736094
+        ]
+      },
+      "steady": {
+        "motor_command_min_each": [
+          0.8356499075889587,
+          0.8856010437011719,
+          0.8489865064620972,
+          0.8691396117210388
+        ],
+        "motor_command_max_each": [
+          0.8360552787780762,
+          0.8859643936157227,
+          0.8492817282676697,
+          0.8694722652435303
+        ],
+        "minimum_upper_command_headroom_each": [
+          0.16394472122192383,
+          0.11403560638427734,
+          0.15071827173233032,
+          0.13052773475646973
+        ],
+        "max_differential_from_mean_each": [
+          0.02435004711151123,
+          0.025964438915252686,
+          0.011013448238372803,
+          0.009472310543060303
+        ],
+        "allocator_saturated_rows": 0,
+        "allocator_torque_not_achieved_rows": 0,
+        "allocator_thrust_not_achieved_rows": 0,
+        "allocator_max_unallocated_torque": [
+          5.8673322200775146e-08,
+          4.284083843231201e-08,
+          6.26896508038044e-08
+        ],
+        "scheduler_old_cap": 0.9,
+        "scheduler_cap_reached_rows": 0,
+        "scheduler_collective_change_max_abs": 2.220446049250313e-16,
+        "scheduler_differential_change_max_abs": 3.3306690738754696e-16,
+        "ct_ratio": {
+          "min": 0.49439829198609814,
+          "mean": 0.4948399252543757,
+          "max": 0.4953633247444581
+        },
+        "advance_ratio": {
+          "min": 1.2240407502839354,
+          "mean": 1.224622305272916,
+          "max": 1.2251130089043354
+        },
+        "preJ_mean_rpm": {
+          "min": 16946.85075002943,
+          "mean": 16946.8728794526,
+          "max": 16946.887444184656
+        },
+        "postJ_effective_mean_rpm": {
+          "min": 11915.936090697296,
+          "mean": 11921.25355852815,
+          "max": 11927.548597555246
+        },
+        "j_scaling_error_rad_s": 0.0,
+        "scheduler_slew_change_max_rad_s": 0.0,
+        "static_reference_thrust_N": {
+          "min": 224.3952076006702,
+          "mean": 224.3952152014307,
+          "max": 224.39522422444762
+        },
+        "actual_rotor_thrust_N": {
+          "min": 110.9418672840169,
+          "mean": 111.04119323300466,
+          "max": 111.15860572668409
+        },
+        "horizontal_thrust_N": {
+          "min": 105.50694983849826,
+          "mean": 105.56724748861039,
+          "max": 105.63490103889248
+        },
+        "horizontal_drag_N": {
+          "min": -105.73816055861373,
+          "mean": -105.56685928361068,
+          "max": -105.44319024289773
+        },
+        "horizontal_net_N": {
+          "min": -0.11162193376108055,
+          "mean": 0.00038820499972428985,
+          "max": 0.0886876855145442
+        },
+        "vertical_thrust_up_N": {
+          "min": 34.298338356415755,
+          "mean": 34.433960534308,
+          "max": 34.60525080827185
+        },
+        "vertical_aero_up_N": {
+          "min": 14.462360328508108,
+          "mean": 14.55397786770407,
+          "max": 14.65478082482788
+        },
+        "rate_error_rms_deg_s": [
+          0.01085495358628702,
+          0.029347554266370715,
+          0.011924145152866605
+        ],
+        "rate_error_max_abs_deg_s": [
+          0.040069689631033585,
+          0.07910433479647581,
+          0.03329502776453661
+        ]
+      },
+      "recovery": {
+        "motor_command_min_each": [
+          0.18800762295722961,
+          0.1839439421892166,
+          0.1880158931016922,
+          0.18209263682365417
+        ],
+        "motor_command_max_each": [
+          0.8379533886909485,
+          0.8826853632926941,
+          0.8512133955955505,
+          0.8662312626838684
+        ],
+        "minimum_upper_command_headroom_each": [
+          0.1620466113090515,
+          0.11731463670730591,
+          0.14878660440444946,
+          0.1337687373161316
+        ],
+        "max_differential_from_mean_each": [
+          0.028779029846191406,
+          0.030692338943481445,
+          0.01531994342803955,
+          0.013421297073364258
+        ],
+        "allocator_saturated_rows": 0,
+        "allocator_torque_not_achieved_rows": 0,
+        "allocator_thrust_not_achieved_rows": 0,
+        "allocator_max_unallocated_torque": [
+          4.190951585769653e-08,
+          4.284083843231201e-08,
+          5.4249539971351624e-08
+        ],
+        "scheduler_old_cap": 0.9,
+        "scheduler_cap_reached_rows": 0,
+        "scheduler_collective_change_max_abs": 2.220446049250313e-16,
+        "scheduler_differential_change_max_abs": 3.3306690738754696e-16,
+        "ct_ratio": {
+          "min": 0.4712035536810442,
+          "mean": 0.7646470586211306,
+          "max": 1.0
+        },
+        "advance_ratio": {
+          "min": 0.0,
+          "mean": 0.643996870712786,
+          "max": 1.2508849403543953
+        },
+        "preJ_mean_rpm": {
+          "min": 7912.772652399376,
+          "mean": 10628.852885542454,
+          "max": 16948.875536448257
+        },
+        "postJ_effective_mean_rpm": {
+          "min": 7912.693495215243,
+          "mean": 8931.163973461864,
+          "max": 11927.049867631618
+        },
+        "j_scaling_error_rad_s": 0.0,
+        "scheduler_slew_change_max_rad_s": 0.0,
+        "static_reference_thrust_N": {
+          "min": 48.92155768703109,
+          "mean": 93.99446270828913,
+          "max": 224.4478177002755
+        },
+        "actual_rotor_thrust_N": {
+          "min": 48.932017083938135,
+          "mean": 63.27152601031049,
+          "max": 111.1528717789447
+        },
+        "horizontal_thrust_N": {
+          "min": -4.929998901791406,
+          "mean": 40.94472773870245,
+          "max": 105.65074654190653
+        },
+        "horizontal_drag_N": {
+          "min": -107.42102905903141,
+          "mean": -49.65295765570871,
+          "max": -0.07272122944572196
+        },
+        "horizontal_net_N": {
+          "min": -14.178575001858253,
+          "mean": -8.70822991700626,
+          "max": -0.023478038377525042
+        },
+        "vertical_thrust_up_N": {
+          "min": 32.26041072703827,
+          "mean": 39.51188468495981,
+          "max": 49.14621463669306
+        },
+        "vertical_aero_up_N": {
+          "min": -0.1340782654269173,
+          "mean": 9.480855881448534,
+          "max": 16.642329676764884
+        },
+        "rate_error_rms_deg_s": [
+          0.0711256998301856,
+          0.32502208404056127,
+          0.020243398157758188
+        ],
+        "rate_error_max_abs_deg_s": [
+          0.16671522597510496,
+          1.8486782907039712,
+          0.0684742172394848
+        ]
+      }
+    },
+    "cap85_input_replay": {
+      "max_mean": 0.8500000000000002,
+      "max_motor_command": 0.8771223292288671,
+      "differential_preservation_error": 2.220446049250313e-16,
+      "scope": "Recorded inputs replay only; not new closed-loop flight or disturbance robustness proof."
+    }
+  }
+]

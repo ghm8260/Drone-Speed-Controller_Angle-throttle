@@ -1,0 +1,188 @@
+--- before/controller/aero_thrust_altitude_controller.hpp
++++ after/controller/aero_thrust_altitude_controller.hpp
+@@ -61,10 +61,12 @@
+     AeroConfig aero;
+     double recovery_deceleration=2, recovery_acceleration_limit=4, recovery_velocity_p=.6, recovery_timeout=45;
+     double recovery_speed=.5, recovery_vup=.2, recovery_height=.3;
++    double horizontal_disturbance_tau=.7, horizontal_disturbance_limit=6;
+     double recovery_stop_time=3; // taper braking below deceleration * this time
+     double recovery_tilt=radians(5), recovery_dwell=2;
+ };
+ struct FlightOutput : Output {
++    double horizontal_disturbance_mps2=0;
+     double aero_up_N=0, ct_ratio=1, force_error_mps2=0, requested_pitch_rad=0;
+     bool acceleration_limited=false, equilibrium_limited=false, handover_ready=false;
+ };
+@@ -78,12 +80,15 @@
+         Controller validation(b);
+         const double positive[]={a.mass,a.gravity,a.scheduler_gravity,a.hover,a.density,a.motor_constant,a.prop_diameter,a.max_omega,
+           c_.recovery_deceleration,c_.recovery_acceleration_limit,c_.recovery_velocity_p,c_.recovery_timeout,c_.recovery_speed,c_.recovery_vup,
+-          c_.recovery_height,c_.recovery_tilt,c_.recovery_dwell,c_.recovery_stop_time};
++          c_.recovery_height,c_.recovery_tilt,c_.recovery_dwell,c_.recovery_stop_time,c_.horizontal_disturbance_tau,c_.horizontal_disturbance_limit};
+         for(double x:positive) if(!std::isfinite(x)||x<=0) return false;
+         for(double x:{a.cda_xy,a.cda_z,a.rotor_drag}) if(!std::isfinite(x)||x<0) return false;
+         for(double x:a.wind_ned) if(!std::isfinite(x)) return false;
+         if(!validation.reset(s,u)||!valid(s)) return false;
+         q_=normalized(s.q_body_to_ned);entry_=q_;u_=u;last_=s.time_s;
++        previous_velocity_=s.velocity_ned; horizontal_disturbance_={};
++        const auto initial_forces=forces(a,s.q_body_to_ned,u,s.velocity_ned);
++        for(int i=0;i<2;++i) previous_acceleration_[i]=initial_forces.total_ned[i]/a.mass;
+         integral_=progress_=settled_=0;seen_=false;recovering_=false;faulted_=false;holding_=false;initialized_=true;
+         return true;
+     }
+@@ -101,6 +106,17 @@
+         if(!(dt>0&&dt<=b.max_step_s)) return fail(Error::ClockOrStaleState);
+         last_=s.time_s;
+         if(verticalProjection(s.q_body_to_ned)<std::cos(b.measured_tilt_max_rad)) return fail(Error::AttitudeEnvelope);
++        // Estimate horizontal force-model error from measured velocity changes.
++        // Bounded low-pass residual avoids integrating the velocity error into
++        // a large braking bias when thrust/attitude are limited.
++        Vector3 residual{};
++        for(int i=0;i<2;++i)
++            residual[i]=(s.velocity_ned[i]-previous_velocity_[i])/dt-previous_acceleration_[i];
++        const double residual_norm=std::hypot(residual[0],residual[1]);
++        const double residual_scale=std::min(1.,c_.horizontal_disturbance_limit/std::max(residual_norm,1e-9));
++        const double alpha=-std::expm1(-dt/c_.horizontal_disturbance_tau);
++        for(int i=0;i<2;++i)
++            horizontal_disturbance_[i]+=alpha*(residual[i]*residual_scale-horizontal_disturbance_[i]);
+         const double target=-r.thrust_body[2], height_error=r.height_m-s.height_m;
+         if(!seen_||std::abs(target-last_target_)>1e-8||std::abs(std::remainder(r.yaw_rad-last_yaw_,2*pi))>1e-8) {
+             seen_=true;entry_=q_;progress_=settled_=0;start_=s.time_s;holding_=false;last_target_=target;last_yaw_=r.yaw_rad;
+@@ -166,6 +182,9 @@
+         out.compensated_collective=compensation;out.transition_fraction=fraction;
+         out.progress_paused=!recovering_&&!progress_ok;out.acceleration_limited=std::abs(raw_acc-acc)>1e-8;
+         out.equilibrium_limited=!feasible;out.angle_or_thrust_limited=act_limited;
++        previous_velocity_=s.velocity_ned;
++        for(int i=0;i<2;++i) previous_acceleration_[i]=f.total_ned[i]/c_.aero.mass;
++        out.horizontal_disturbance_mps2=std::hypot(horizontal_disturbance_[0],horizontal_disturbance_[1]);
+         out.aero_up_N=-f.aero_ned[2];out.ct_ratio=f.ct_ratio;out.force_error_mps2=acc-achieved;
+         out.requested_pitch_rad=std::asin(clamp(2*(goal[0]*goal[2]-goal[3]*goal[1]),-1.,1.));
+         return out;
+@@ -224,33 +243,48 @@
+         const double ref=recovery_velocity_[0]*std::cos(heading)+recovery_velocity_[1]*std::sin(heading);
+         const double feedforward=recovery_feedforward_[0]*std::cos(heading)+
+                                  recovery_feedforward_[1]*std::sin(heading);
++        const double disturbance=horizontal_disturbance_[0]*std::cos(heading)+horizontal_disturbance_[1]*std::sin(heading);
+         const double desired_acc=clamp(feedforward+c_.recovery_velocity_p*(ref-forward),
+                                       -c_.recovery_acceleration_limit,c_.recovery_acceleration_limit);
+         auto eval=[&](double pitch,bool &feasible) {
+             const auto q=attitude(pitch,heading);
+             const double u=collective(q,s.velocity_ned,acc,feasible);
+             const auto f=forces(c_.aero,q,u,s.velocity_ned);
+-            return (f.total_ned[0]*std::cos(heading)+f.total_ned[1]*std::sin(heading))/c_.aero.mass-desired_acc;
++            return (f.total_ned[0]*std::cos(heading)+f.total_ned[1]*std::sin(heading))/c_.aero.mass+disturbance-desired_acc;
+         };
+-        double best=0,error=1e9,chosen=0,distance_best=1e9;
+-        double previous=-c_.vertical.tilt_max_rad,fp=0;bool previous_ok=false,found=false;
+-        for(int i=0;i<=100;++i) {
+-            const double pitch=-c_.vertical.tilt_max_rad+2*c_.vertical.tilt_max_rad*i/100;
+-            bool ok=true;const double f=eval(pitch,ok);
+-            if(ok&&std::abs(f)<error){best=pitch;error=std::abs(f);}
+-            if(ok&&previous_ok&&fp*f<=0) {
+-                double lo=previous,hi=pitch,fl=fp;
+-                for(int j=0;j<20;++j){double mid=(lo+hi)/2;bool possible=true;const double fm=eval(mid,possible);
+-                    if(fl*fm<=0)hi=mid;else{lo=mid;fl=fm;}}
+-                const double root=(lo+hi)/2,dist=distance(q_,preserveYaw(attitude(root,heading),yaw));
+-                if(dist<distance_best){chosen=root;distance_best=dist;found=true;}
++        double best=0,error=1e9,chosen=0,distance_best=1e9;bool found=false;
++        const auto scan=[&](int steps) {
++            double previous=-c_.vertical.tilt_max_rad,fp=0;bool previous_ok=false;
++            for(int i=0;i<=steps;++i) {
++                const double pitch=-c_.vertical.tilt_max_rad+2*c_.vertical.tilt_max_rad*i/steps;
++                bool ok=true;const double f=eval(pitch,ok);
++                if(ok&&std::abs(f)<error){best=pitch;error=std::abs(f);}
++                if(ok&&previous_ok&&fp*f<=0) {
++                    double lo=previous,hi=pitch,fl=fp;bool bracket_ok=true;
++                    for(int j=0;j<20;++j){
++                        const double mid=(lo+hi)/2;bool possible=true;const double fm=eval(mid,possible);
++                        if(!possible){bracket_ok=false;break;}
++                        if(fl*fm<=0)hi=mid;else{lo=mid;fl=fm;}
++                    }
++                    const double root=(lo+hi)/2;
++                    bool root_ok=true;const double residual=eval(root,root_ok);
++                    const double dist=distance(q_,preserveYaw(attitude(root,heading),yaw));
++                    if(bracket_ok&&root_ok&&std::abs(residual)<.01&&dist<distance_best){
++                        chosen=root;distance_best=dist;found=true;
++                    }
++                }
++                previous=pitch;fp=f;previous_ok=ok;
+             }
+-            previous=pitch;fp=f;previous_ok=ok;
+-        }
++        };
++        scan(100);
++        // Narrow feasible intervals at high speed can lie between coarse samples.
++        // Refine only when the coarse search failed, keeping the normal path cheap.
++        if(!found&&error>=.05) scan(400);
+         feasible=found||error<.05;
+         return preserveYaw(attitude(found?chosen:best,heading),yaw);
+     }
+     Vector3 recovery_velocity_{},recovery_feedforward_{};
++    Vector3 previous_velocity_{},previous_acceleration_{},horizontal_disturbance_{};
+     FlightConfig c_;Quaternion q_{1,0,0,0},entry_{1,0,0,0};
+     double u_=0,last_=0,integral_=0,progress_=0,settled_=0,start_=0,recovery_start_=0,last_target_=0,last_yaw_=0;
+     bool initialized_=false,seen_=false,recovering_=false,faulted_=false,holding_=false;
+--- before/ros2/velocity_offboard/src/node.cpp
++++ after/ros2/velocity_offboard/src/node.cpp
+@@ -65,6 +65,8 @@
+         fc.recovery_tilt=ta::radians(number("recovery_tilt_deg",5));
+         fc.recovery_dwell=number("recovery_dwell_s",2);
+         fc.recovery_stop_time=number("recovery_stop_time_s",3);
++        fc.horizontal_disturbance_tau=number("horizontal_disturbance_tau_s",.7);
++        fc.horizontal_disturbance_limit=number("horizontal_disturbance_limit_mps2",6);
+         controller_ = std::make_unique<ta::AeroController>(fc);
+         request_.height_m = number("target_height_m", 20);
+         request_.thrust_body = {0,0,-number("target_collective", .25)};
+@@ -229,7 +231,7 @@
+              <<" phase="<<static_cast<int>(out_.phase)<<" u="<<-out_.thrust_body[2]
+              <<" progress="<<out_.transition_fraction<<" limited="<<out_.angle_or_thrust_limited
+              <<" acc_limited="<<out_.acceleration_limited<<" eq_limited="<<out_.equilibrium_limited
+-             <<" paused="<<out_.progress_paused<<" aero_up_N="<<out_.aero_up_N<<" ct_ratio="<<out_.ct_ratio
++             <<" horizontal_disturbance="<<out_.horizontal_disturbance_mps2<<" paused="<<out_.progress_paused<<" aero_up_N="<<out_.aero_up_N<<" ct_ratio="<<out_.ct_ratio
+              <<" acc_sp="<<out_.acceleration_up_sp<<" predicted_acc_error="<<out_.force_error_mps2
+              <<" pitch_goal_deg="<<out_.requested_pitch_rad*180/ta::pi
+              <<" command_active="<<(out_.valid&&(stage_==Stage::Active||stage_==Stage::Recover||stage_==Stage::AwaitHold))
+--- before/ros2/velocity_offboard/config/t022.yaml
++++ after/ros2/velocity_offboard/config/t022.yaml
+@@ -3,16 +3,16 @@
+   ros__parameters:
+     # Local NED origin: height = -vehicle_local_position.z, NOT AMSL.
+     target_height_m: 20.0
+-    target_collective: 0.65     # thrust_body = [0, 0, -0.65]; selected next SITL stage
++    target_collective: 0.83     # thrust_body = [0, 0, -0.83]; nominal 300 km/h SITL stage
+     capture_yaw_on_start: true
+     target_yaw_deg: 0.0        # used only when capture_yaw_on_start=false
+     initial_collective: 0.188 # model nominal hover; not measured preceding command
+     hover_thrust: 0.188
+     gravity: 9.798261091
+-    transition_duration_s: 15.0 # slower coordinated attitude/thrust transition
++    transition_duration_s: 20.0 # coordinated high-thrust transition
+     transition_timeout_s: 40.0
+     thrust_max: 0.9
+-    tilt_max_deg: 77.0 # selected 65% case: tested maximum tilt about 76.1 deg
++    tilt_max_deg: 78.5 # selected 83% case; measured 80 deg envelope unchanged
+     measured_tilt_max_deg: 80.0
+     attitude_rate_deg_s: 15.0
+     thrust_slew_per_s: 0.10
+@@ -20,7 +20,7 @@
+     land_feedback_timeout_s: 1.5 # PX4 LandDetector: 1 Hz steady-state; separate from fast feedback
+     maximum_height_error_m: 3.0
+     maximum_vertical_speed_mps: 3.0
+-    trial_duration_s: 30.0
++    trial_duration_s: 40.0 # allow high-thrust transition and steady flight before recovery
+     initial_height_error_m: 0.5
+     initial_speed_mps: 0.5
+     initial_tilt_deg: 10.0
+@@ -43,9 +43,11 @@
+     recovery_vertical_trigger_mps: 1.0
+     recovery_deceleration_mps2: 2.0
+     recovery_stop_time_s: 3.0 # taper reference deceleration below 6 m/s
++    horizontal_disturbance_tau_s: 0.7 # filtered measured-minus-model horizontal acceleration
++    horizontal_disturbance_limit_mps2: 6.0 # bounded compensation, applied during recovery
+     recovery_acceleration_limit_mps2: 4.0
+     recovery_velocity_p: 0.6
+-    recovery_timeout_s: 70.0 # selected worst-case model handover takes about 64.4 s
++    recovery_timeout_s: 70.0 # retained; corrected recovery tested below 50 s
+     recovery_speed_mps: 0.5
+     recovery_vertical_speed_mps: 0.2
+     recovery_height_error_m: 0.3

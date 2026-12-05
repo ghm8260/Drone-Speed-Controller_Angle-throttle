@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>velocity_offboard</name><version>0.1.0</version>
+  <description>Thrust and altitude attitude Offboard SITL prototype</description>
+  <maintainer email="local@example.invalid">Local</maintainer><license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend><depend>px4_msgs</depend><depend>std_srvs</depend><depend>std_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

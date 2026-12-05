@@ -1,0 +1,23 @@
+{
+  "target_collective": 0.85,
+  "controller_max": 0.85,
+  "scheduler_collective_cap": 0.85,
+  "individual_motor_max": 1.0,
+  "support_scale": 0.25,
+  "physical_CT_and_motor_mapping": "unchanged",
+  "original_SDF": "unchanged",
+  "prepared_run": "/home/ghm8260/Px4_velocity/sitl/runs/20261204T163725825886Z",
+  "offline_control_cases_passed": 10,
+  "force_consistency_cases_passed": 144,
+  "scheduler_domain_cases_passed": 1296,
+  "above_cap_request_rejected": true,
+  "nominal_speed_kmh": 299.307616,
+  "max_height_error_m": 0.399999454,
+  "actual_cap85_flight_performed": false,
+  "existing_flights_analyzed": [
+    "20261204T155036319138Z",
+    "20261204T161103545414Z"
+  ],
+  "main_finding": "No allocation saturation/loss in recorded flights; steady speed limited by thrust reduced by CT(J) balancing drag.",
+  "caveat": "Raw motor headroom is not calibrated physical torque reserve; CT(J) validity for the real propeller remains unverified."
+}

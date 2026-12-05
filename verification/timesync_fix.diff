@@ -1,0 +1,178 @@
+--- before/ros2/velocity_offboard/src/node.cpp
++++ after/ros2/velocity_offboard/src/node.cpp
+@@ -185,10 +185,12 @@
+     }
+     ta::FlightState state() {
+         ta::FlightState s;
+-        // PX4 DDS timestamps are translated into Agent/ROS epoch. Dynamics use
+-        // sample time, watchdogs use independent steady receive time.
+-        s.time_s=static_cast<double>(pos_.timestamp_sample)*1e-6;
+-        s.sample_time_s=static_cast<double>(std::min(pos_.timestamp_sample,att_.timestamp_sample))*1e-6;
++        // DDS source timestamps include the XRCE Agent time offset, which can
++        // jump during resynchronization. Never integrate using that clock.
++        // Use the monotonic reception instant of the newest position sample;
++        // keep the source-age, receive-age and coherence guards in ready().
++        s.time_s=pos_rx_;
++        s.sample_time_s=std::min(pos_rx_,att_rx_);
+         s.height_m=-pos_.z; s.vertical_speed_mps=-pos_.vz;
+         s.velocity_ned={pos_.vx,pos_.vy,pos_.vz};
+         std::copy(att_.q.begin(),att_.q.end(),s.q_body_to_ned.begin());
+@@ -230,7 +232,7 @@
+              <<" acc_sp="<<out_.acceleration_up_sp<<" predicted_acc_error="<<out_.force_error_mps2
+              <<" pitch_goal_deg="<<out_.requested_pitch_rad*180/ta::pi
+              <<" command_active="<<(out_.valid&&(stage_==Stage::Active||stage_==Stage::Recover||stage_==Stage::AwaitHold))
+-             <<" reason="<<why<<" stop_reason="<<stop_reason_;
++             <<" source_clock_jumps="<<source_clock_jumps_<<" reason="<<why<<" stop_reason="<<stop_reason_;
+             std_msgs::msg::String m; m.data=s.str(); diagnostics_->publish(m); RCLCPP_INFO(get_logger(), "%s",m.data.c_str());
+         }
+         if (stage_==Stage::Idle) return;
+@@ -243,7 +245,7 @@
+         } else if (stage_==Stage::AwaitMode) {
+             if (status_.nav_state==pm::VehicleStatus::NAVIGATION_STATE_OFFBOARD) {
+                 if (!controller_->reset(state(),initial_u_)) { stop("reset failed"); return; }
+-                stage_=Stage::Active; stage_start_=steady(); last_sample_=pos_.timestamp_sample;
++                stage_=Stage::Active; stage_start_=steady(); last_sample_=pos_.timestamp_sample; last_control_time_=pos_rx_;
+                 out_={}; out_.q_d=state().q_body_to_ned; out_.thrust_body={0,0,-initial_u_}; out_.valid=true;
+             } else if (status_.nav_state!=pm::VehicleStatus::NAVIGATION_STATE_AUTO_LOITER || steady()-stage_start_>3) { stop("Offboard not confirmed"); return; }
+         } else if (stage_==Stage::Active || stage_==Stage::Recover) {
+@@ -254,8 +256,20 @@
+                     requestRecovery("early height/vertical-speed recovery");
+             }
+             if (pos_.timestamp_sample!=last_sample_) {
+-                out_=controller_->step(state(),request_); last_sample_=pos_.timestamp_sample;
+-                if (!out_.valid) { stop("controller fault "+std::to_string(static_cast<int>(out_.error))); return; }
++                const double control_dt=pos_rx_-last_control_time_;
++                const double source_dt=(static_cast<double>(pos_.timestamp_sample)-static_cast<double>(last_sample_))*1e-6;
++                if (std::abs(source_dt-control_dt)>.05) {
++                    ++source_clock_jumps_;
++                    RCLCPP_WARN(get_logger(),"DDS sample clock discontinuity: source_dt=%.6f steady_dt=%.6f; using steady clock",source_dt,control_dt);
++                }
++                out_=controller_->step(state(),request_);
++                last_sample_=pos_.timestamp_sample; last_control_time_=pos_rx_;
++                if (!out_.valid) {
++                    std::ostringstream detail;
++                    detail<<"controller fault "<<static_cast<int>(out_.error)
++                          <<" steady_dt="<<control_dt<<" source_dt="<<source_dt;
++                    stop(detail.str()); return;
++                }
+                 if(stage_==Stage::Recover && out_.handover_ready) {
+                     mode(false);stage_=Stage::AwaitHold;stage_start_=steady();
+                     RCLCPP_INFO(get_logger(),"Low-speed level dwell complete; requesting Hold.");
+@@ -278,7 +292,7 @@
+     pm::VehicleAttitude att_{}; pm::VehicleLocalPosition pos_{}; pm::VehicleStatus status_{}; pm::VehicleLandDetected land_{};
+     Stage stage_=Stage::Idle; double stage_start_=0,last_diag_=0,att_rx_=0,pos_rx_=0,status_rx_=0,land_rx_=0;
+     double initial_u_,timeout_,land_timeout_,height_limit_,vertical_limit_,duration_,entry_h_,entry_v_,entry_tilt_; bool capture_yaw_;
+-    uint8_t reset_z_=0,reset_vz_=0,reset_q_=0,reset_heading_=0; uint64_t last_sample_=0;
++    uint8_t reset_z_=0,reset_vz_=0,reset_q_=0,reset_heading_=0; uint64_t last_sample_=0,source_clock_jumps_=0; double last_control_time_=0;
+     rclcpp::Subscription<pm::VehicleAttitude>::SharedPtr att_sub_;
+     rclcpp::Subscription<pm::VehicleLocalPosition>::SharedPtr pos_sub_;
+     rclcpp::Subscription<pm::VehicleStatus>::SharedPtr status_sub_;
+--- before/ros2/velocity_offboard/config/t022.yaml
++++ after/ros2/velocity_offboard/config/t022.yaml
+@@ -3,7 +3,7 @@
+   ros__parameters:
+     # Local NED origin: height = -vehicle_local_position.z, NOT AMSL.
+     target_height_m: 20.0
+-    target_collective: 0.30     # thrust_body = [0, 0, -0.30]; next step after validated 0.25 SITL
++    target_collective: 0.50     # thrust_body = [0, 0, -0.50]; SITL 50% trial
+     capture_yaw_on_start: true
+     target_yaw_deg: 0.0        # used only when capture_yaw_on_start=false
+     initial_collective: 0.188 # model nominal hover; not measured preceding command
+@@ -12,7 +12,7 @@
+     transition_duration_s: 10.0
+     transition_timeout_s: 40.0
+     thrust_max: 0.9
+-    tilt_max_deg: 70.0
++    tilt_max_deg: 75.0 # required for fixed 50% in selected T022 model
+     measured_tilt_max_deg: 80.0
+     attitude_rate_deg_s: 15.0
+     thrust_slew_per_s: 0.10
+@@ -44,7 +44,7 @@
+     recovery_deceleration_mps2: 2.0
+     recovery_acceleration_limit_mps2: 4.0
+     recovery_velocity_p: 0.6
+-    recovery_timeout_s: 45.0
++    recovery_timeout_s: 55.0 # higher speed needs longer braking; other envelopes unchanged
+     recovery_speed_mps: 0.5
+     recovery_vertical_speed_mps: 0.2
+     recovery_height_error_m: 0.3
+--- before/verification/test_ros2_adapter.py
++++ after/verification/test_ros2_adapter.py
+@@ -53,21 +53,25 @@
+     last_published=[0.]*4
+     periods=[.02,.02,.5,1.]
+     land_enabled=True
++    source_shift_us=0
++    freeze_samples=False
+     def pump(seconds, feedback=True):
+         end=time.monotonic()+seconds
+         while time.monotonic()<end:
+             if feedback:
+-                stamp=node.get_clock().now().nanoseconds//1000
++                stamp=node.get_clock().now().nanoseconds//1000+source_shift_us
+                 current=time.monotonic()
+                 for i,(p,m) in enumerate(zip(pubs,messages)):
+                     if i==3 and not land_enabled: continue
+                     if current-last_published[i]<periods[i]: continue
+                     last_published[i]=current
+                     m.timestamp=stamp
+-                    if hasattr(m,'timestamp_sample'): m.timestamp_sample=stamp
++                    if hasattr(m,'timestamp_sample') and not freeze_samples: m.timestamp_sample=stamp
+                     p.publish(m)
+-            rclpy.spin_once(node,timeout_sec=.005)
+-            time.sleep(.015)
++            # Drain output callbacks: heartbeat + attitude arrive at 200 Hz.
++            # One callback per 15 ms left stale output queued across mode changes.
++            for _ in range(20): rclpy.spin_once(node,timeout_sec=0)
++            time.sleep(.005)
+     def enable(value, feedback=True):
+         req=SetBool.Request(); req.data=value
+         future=client.call_async(req)
+@@ -101,6 +105,13 @@
+         check('finite_normalized_outputs',all(all(math.isfinite(x) for x in [*m.q_d,*m.thrust_body]) and
+             abs(sum(x*x for x in m.q_d)-1)<1e-5 and -.9<=m.thrust_body[2]<0 and all(x==0 for x in m.thrust_body[:2]) for m in outputs))
+         check('initial_thrust_matches_profile',abs(outputs[0].thrust_body[2]+.188)<1e-6)
++        # Reproduce a ~238 ms XRCE offset correction in either direction.
++        # All samples remain within the original source freshness bounds.
++        for shift,label in [(-238000,'backward'),(0,'forward')]:
++            n=counts['att']; before=len(commands); source_shift_us=shift
++            last_published[:]=[0.]*4; pump(.25)
++            check('clock_jump_'+label+'_keeps_offboard',status.nav_state==VehicleStatus.NAVIGATION_STATE_OFFBOARD)
++            check('clock_jump_'+label+'_continues_output',counts['att']>n+5 and len(commands)==before)
+         pos.z_reset_counter+=1; pump(.5)
+         n=counts['att']; pump(.3)
+         check('ekf_reset_stops_output',n==counts['att'])
+@@ -128,8 +139,11 @@
+         check('restart_for_controlled_stop',enable(True).success); pump(3)
+         before_hold=sum(m.param2==4 for m in commands)
+         check('controlled_stop_accepted',enable(False).success)
+-        pump(.5)
+-        check('no_immediate_hold_on_normal_stop',sum(m.param2==4 for m in commands)==before_hold)
++        source_shift_us=-238000;last_published[:]=[0.]*4; pump(.25)
++        check('recovery_backward_jump_keeps_offboard',status.nav_state==VehicleStatus.NAVIGATION_STATE_OFFBOARD)
++        source_shift_us=0;last_published[:]=[0.]*4; pump(.25)
++        check('recovery_forward_jump_keeps_offboard',status.nav_state==VehicleStatus.NAVIGATION_STATE_OFFBOARD)
++        check('no_immediate_hold_on_normal_stop' ,sum(m.param2==4 for m in commands)==before_hold)
+         n=counts['att'];pump(.3)
+         check('attitude_continues_during_braking',counts['att']>n)
+         pump(3)
+@@ -144,7 +158,19 @@
+         check('hold_now_accepted',immediate.done() and immediate.result().success)
+         pump(.6)
+         check('hold_now_bypasses_braking',status.nav_state==VehicleStatus.NAVIGATION_STATE_AUTO_LOITER)
++        check('restart_for_frozen_source',enable(True).success);pump(3)
++        freeze_samples=True; pump(.7); n=counts['att']; pump(.3)
++        check('frozen_source_stops_despite_fresh_receive',counts['att']==n and status.nav_state==VehicleStatus.NAVIGATION_STATE_AUTO_LOITER)
++        freeze_samples=False;last_published[:]=[0.]*4; pump(.6)
++        check('restart_for_invalid_source_clock',enable(True).success);pump(3)
++        source_shift_us=-2000000;last_published[:]=[0.]*4;pump(.4);n=counts['att'];pump(.3)
++        check('invalid_source_age_still_stops',counts['att']==n and status.nav_state==VehicleStatus.NAVIGATION_STATE_AUTO_LOITER)
+         check('only_mode_commands_after_recovery_tests',all(m.command==VehicleCommand.VEHICLE_CMD_DO_SET_MODE for m in commands))
++        text=log_path.read_text()
++        check('clock_discontinuities_logged',text.count('DDS sample clock discontinuity:')>=4)
++        check('no_clock_fault_on_valid_resync', 'controller fault 3' not in text)
++        check('normal_hold_dwell_logged','Low-speed level dwell complete; requesting Hold.' in text)
++        check('normal_hold_confirmation_logged','Disabled: Hold/mode change confirmed.' in text)
+         report['passed']=True
+     finally:
+         process.terminate()

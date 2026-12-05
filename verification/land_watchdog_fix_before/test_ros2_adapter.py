@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Synthetic DDS peers on domain 87. No PX4/Gazebo/agent, no aircraft connection."""
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import time
+
+assert os.environ.get('ROS_DOMAIN_ID') == '87', 'Dedicated offline test domain required'
+import rclpy
+from rclpy.qos import qos_profile_sensor_data
+from px4_msgs.msg import (VehicleAttitude, VehicleLocalPosition, VehicleStatus,
+    VehicleLandDetected, VehicleCommand, VehicleAttitudeSetpoint, OffboardControlMode)
+from std_srvs.srv import SetBool
+
+ROOT = Path(__file__).resolve().parents[1]
+def topic(cls, name):
+    version = getattr(cls, 'MESSAGE_VERSION', 0)
+    return name + (f'_v{version}' if version else '')
+
+def main():
+    report = {'passed': False, 'scope': 'synthetic ROS 2 peers only; no PX4, no Gazebo', 'checks': []}
+    def check(name, condition):
+        report['checks'].append({'name': name, 'passed': bool(condition)})
+        assert condition, name
+    rclpy.init()
+    node = rclpy.create_node('adapter_test_peer')
+    messages = [VehicleAttitude(), VehicleLocalPosition(), VehicleStatus(), VehicleLandDetected()]
+    names = ['vehicle_attitude', 'vehicle_local_position', 'vehicle_status', 'vehicle_land_detected']
+    pubs = [node.create_publisher(type(m), topic(type(m), '/fmu/out/'+n), qos_profile_sensor_data) for m,n in zip(messages,names)]
+    att,pos,status,land = messages
+    att.q = [1.,0.,0.,0.]
+    pos.z=-20.; pos.vz=0.; pos.z_valid=pos.v_z_valid=pos.xy_valid=pos.v_xy_valid=True
+    status.arming_state=VehicleStatus.ARMING_STATE_ARMED
+    status.nav_state=VehicleStatus.NAVIGATION_STATE_AUTO_LOITER
+    status.system_id=1; status.component_id=1
+    land.landed=False
+    counts={'att':0,'heartbeat':0}; commands=[]; outputs=[]
+    def on_command(m):
+        commands.append(m)
+        if m.command == VehicleCommand.VEHICLE_CMD_DO_SET_MODE:
+            status.nav_state = VehicleStatus.NAVIGATION_STATE_OFFBOARD if m.param2==6 else VehicleStatus.NAVIGATION_STATE_AUTO_LOITER
+    def on_att(m):
+        counts['att']+=1; outputs.append(m)
+    def on_heartbeat(m): counts['heartbeat']+=1
+    subscriptions = [
+        node.create_subscription(VehicleCommand,topic(VehicleCommand,'/fmu/in/vehicle_command'),on_command,10),
+        node.create_subscription(VehicleAttitudeSetpoint,topic(VehicleAttitudeSetpoint,'/fmu/in/vehicle_attitude_setpoint'),on_att,10),
+        node.create_subscription(OffboardControlMode,'/fmu/in/offboard_control_mode',on_heartbeat,10)]
+    client=node.create_client(SetBool,'/velocity_offboard/enable')
+    def pump(seconds, feedback=True):
+        end=time.monotonic()+seconds
+        while time.monotonic()<end:
+            if feedback:
+                stamp=node.get_clock().now().nanoseconds//1000
+                for p,m in zip(pubs,messages):
+                    m.timestamp=stamp
+                    if hasattr(m,'timestamp_sample'): m.timestamp_sample=stamp
+                    p.publish(m)
+            rclpy.spin_once(node,timeout_sec=.005)
+            time.sleep(.015)
+    def enable(value, feedback=True):
+        req=SetBool.Request(); req.data=value
+        future=client.call_async(req)
+        deadline=time.monotonic()+10
+        while not future.done() and time.monotonic()<deadline: pump(.025,feedback)
+        if not future.done():
+            pump(1)  # diagnostic: distinguish service failure from all DDS data
+            raise AssertionError('service timeout')
+        return future.result()
+    log_path=ROOT/'verification/ros2_adapter_test.log'
+    log=log_path.open('w')
+    process=subprocess.Popen([str(ROOT/'sitl/install/velocity_offboard/lib/velocity_offboard/controller'),
+        '--ros-args','--params-file',str(ROOT/'ros2/velocity_offboard/config/t022.yaml')],stdout=log,stderr=subprocess.STDOUT)
+    try:
+        check('service_available', client.wait_for_service(timeout_sec=10))
+        pump(.4,False)
+        check('no_output_at_start', counts=={'att':0,'heartbeat':0} and not commands)
+        check('reject_missing_feedback', not enable(True,False).success)
+        pump(.5)
+        check('idle_receives_without_sending', counts=={'att':0,'heartbeat':0})
+        land.landed=True; pump(.2)
+        check('reject_landed_entry', not enable(True).success)
+        land.landed=False; pump(.2)
+        check('accept_stable_airborne_hold', enable(True).success)
+        pump(1)
+        check('priming_heartbeat_without_attitude',counts['heartbeat']>20 and counts['att']==0)
+        pump(2)
+        check('offboard_mode_request',any(m.param2==6 for m in commands))
+        check('active_attitude_output',counts['att']>10)
+        check('finite_normalized_outputs',all(all(math.isfinite(x) for x in [*m.q_d,*m.thrust_body]) and
+            abs(sum(x*x for x in m.q_d)-1)<1e-5 and -.9<=m.thrust_body[2]<0 and all(x==0 for x in m.thrust_body[:2]) for m in outputs))
+        check('initial_thrust_matches_profile',abs(outputs[0].thrust_body[2]+.188)<1e-6)
+        pos.z_reset_counter+=1; pump(.5)
+        n=counts['att']; pump(.3)
+        check('ekf_reset_stops_output',n==counts['att'])
+        check('ekf_reset_requests_hold',status.nav_state==VehicleStatus.NAVIGATION_STATE_AUTO_LOITER)
+        check('explicit_restart',enable(True).success)
+        pump(3)
+        check('restart_active',counts['att']>n+10)
+        # A user mode override must stop rather than demand Offboard again.
+        status.nav_state=VehicleStatus.NAVIGATION_STATE_AUTO_LOITER; pump(.4)
+        n=counts['att']; ncmd=len(commands); pump(.3)
+        check('honors_user_mode_override',counts['att']==n and len(commands)==ncmd)
+        check('restart_for_watchdog',enable(True).success); pump(3)
+        pump(.7,False); n=counts['att']; pump(.3,False)
+        check('feedback_timeout_stops_output',counts['att']==n)
+        pump(.4)
+        check('no_arm_or_takeoff_commands',all(m.command==VehicleCommand.VEHICLE_CMD_DO_SET_MODE for m in commands))
+        check('operator_stop_is_idempotent',enable(False).success)
+        report['passed']=True
+    finally:
+        process.terminate()
+        try: process.wait(timeout=5)
+        except subprocess.TimeoutExpired: process.kill(); process.wait()
+        log.close()
+        node.destroy_node(); rclpy.shutdown()
+        (ROOT/'verification/ros2_adapter_test.json').write_text(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2))
+
+if __name__=='__main__': main()

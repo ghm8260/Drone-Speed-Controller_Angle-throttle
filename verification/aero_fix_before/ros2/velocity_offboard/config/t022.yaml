@@ -1,0 +1,26 @@
+# T022 tracking model SITL profile. Not a real-aircraft calibration.
+velocity_offboard:
+  ros__parameters:
+    # Local NED origin: height = -vehicle_local_position.z, NOT AMSL.
+    target_height_m: 20.0
+    target_collective: 0.25     # thrust_body = [0, 0, -0.25]; first functional trial
+    capture_yaw_on_start: true
+    target_yaw_deg: 0.0        # used only when capture_yaw_on_start=false
+    initial_collective: 0.188 # model nominal hover; not measured preceding command
+    hover_thrust: 0.188
+    gravity: 9.798261091
+    transition_duration_s: 10.0
+    transition_timeout_s: 40.0
+    thrust_max: 0.9
+    tilt_max_deg: 70.0
+    measured_tilt_max_deg: 80.0
+    attitude_rate_deg_s: 15.0
+    thrust_slew_per_s: 0.10
+    feedback_timeout_s: 0.3
+    land_feedback_timeout_s: 1.5 # PX4 LandDetector: 1 Hz steady-state; separate from fast feedback
+    maximum_height_error_m: 3.0
+    maximum_vertical_speed_mps: 3.0
+    trial_duration_s: 30.0
+    initial_height_error_m: 0.5
+    initial_speed_mps: 0.5
+    initial_tilt_deg: 10.0

@@ -1,0 +1,466 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="T022">
+    <pose>0 0 0.32 0 0 0</pose>
+    <self_collide>false</self_collide>
+    <static>false</static>
+    <link name="base_link">
+      <inertial>
+        <pose>0.002 0.025 -0.06 0 0 0</pose>
+        <mass>4.8</mass>
+        
+        <inertia>
+          <ixx>0.089989</ixx>
+          <iyy>0.089219</iyy>
+          <izz>0.0534</izz>
+          <ixy>0.0000018911392</ixy>
+          <ixz>0.0001260625</ixz>
+          <iyz>-0.000009582767</iyz>
+        </inertia>
+      </inertial>
+      <gravity>true</gravity>
+      <visual name="base_link_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>model://t022/T022-Body.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+
+      <collision name="base_link_collision_0">
+        <pose>0.002 0.025 0.007 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.315 0.315 0.6</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <kp>100000</kp>
+              <kd>10</kd>
+              <min_depth>0.001</min_depth>
+              <max_vel>2.0</max_vel>
+            </ode>
+          </contact>
+          <friction>
+            <ode />
+          </friction>
+        </surface>
+      </collision>
+
+      <sensor name="air_pressure_sensor" type="air_pressure">
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <air_pressure>
+          <pressure>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.01</stddev>
+            </noise>
+          </pressure>
+        </air_pressure>
+      </sensor>
+      <sensor name="imu_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>1000</update_rate>   
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0</mean><stddev>0.000186</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>0.000186</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>0.000186</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0</mean><stddev>0.004</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>0.004</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>0.004</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <always_on>1</always_on>
+        <update_rate>100</update_rate>
+        <magnetometer>
+          <x>
+            <noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise>
+          </x>
+          <y>
+            <noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise>
+          </y>
+          <z>
+            <noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise>
+          </z>
+        </magnetometer>
+      </sensor>
+      <sensor name="navsat_sensor" type="navsat">
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+      </sensor>
+      
+      
+      <sensor name="camera" type="camera">
+        
+        <pose>0.30 0.025 0.10 0 -0.7853981633974483 0</pose>
+        <topic>/t022/camera/image</topic>
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+        <visualize>true</visualize>
+        <camera>
+          <horizontal_fov>1.74</horizontal_fov>
+          <image><width>1280</width><height>960</height><format>R8G8B8</format></image>
+          <clip><near>0.1</near><far>3000</far></clip>
+        </camera>
+      </sensor>
+      
+      
+    </link>
+
+
+    <link name="prop_0">
+      <gravity>true</gravity>
+      <self_collide>false</self_collide>
+      <velocity_decay />
+      <pose>0.1391 -0.1121 -0.2 0 0 0</pose>
+      <inertial>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.000100</ixx>   
+          <iyy>0.000100</iyy>
+          <izz>0.000200</izz>   
+        </inertia>
+      </inertial>
+      <visual name="prop_link_0_visual">
+        <geometry>
+          <mesh>
+            <scale>.001 .001 .001</scale>
+            <uri>model://t022/Prop_ccw.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="prop_0_collision">
+        <pose> 0 0 0 0 0 0 </pose>
+        <geometry>
+          <cylinder>
+            <length>0.025</length>
+            <radius>0.115</radius>
+          </cylinder>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <kp>100000</kp>
+              <kd>10</kd>
+              <min_depth>0.001</min_depth>
+              <max_vel>2.0</max_vel>
+            </ode>
+          </contact>
+          <friction>
+            <ode />
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="prop_0_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>prop_0</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+
+    <link name="prop_1">
+      <gravity>true</gravity>
+      <self_collide>false</self_collide>
+      <velocity_decay />
+      <pose>-0.1351 0.1621 -0.2 0 0 0</pose>
+      <inertial>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.000100</ixx>   
+          <iyy>0.000100</iyy>
+          <izz>0.000200</izz>   
+        </inertia>
+      </inertial>
+      <visual name="prop_link_1_visual">
+        <geometry>
+          <mesh>
+            <scale>.001 .001 .001</scale>
+            <uri>model://t022/Prop_ccw.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="prop_1_collision">
+        <pose> 0 0 0 0 0 0 </pose>
+        <geometry>
+          <cylinder>
+            <length>0.025</length>
+            <radius>0.115</radius>
+          </cylinder>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <kp>100000</kp>
+              <kd>10</kd>
+              <min_depth>0.001</min_depth>
+              <max_vel>2.0</max_vel>
+            </ode>
+          </contact>
+          <friction>
+            <ode />
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="prop_1_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>prop_1</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+
+    <link name="prop_2">
+      <gravity>true</gravity>
+      <self_collide>false</self_collide>
+      <velocity_decay />
+      <pose>0.1391 0.1621 -0.2 0 0 0</pose>
+      <inertial>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.000100</ixx>   
+          <iyy>0.000100</iyy>
+          <izz>0.000200</izz>   
+        </inertia>
+      </inertial>
+      <visual name="prop_link_2_visual">
+        <geometry>
+          <mesh>
+            <scale>.001 .001 .001</scale>
+            <uri>model://t022/Prop_cw.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="prop_2_collision">
+        <pose> 0 0 0 0 0 0 </pose>
+        <geometry>
+          <cylinder>
+            <length>0.025</length>
+            <radius>0.115</radius>
+          </cylinder>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <kp>100000</kp>
+              <kd>10</kd>
+              <min_depth>0.001</min_depth>
+              <max_vel>2.0</max_vel>
+            </ode>
+          </contact>
+          <friction>
+            <ode />
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="prop_2_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>prop_2</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+
+    <link name="prop_3">
+      <gravity>true</gravity>
+      <self_collide>false</self_collide>
+      <velocity_decay />
+      <pose>-0.1351 -0.1121 -0.2 0 0 0</pose>
+      <inertial>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.000100</ixx>   
+          <iyy>0.000100</iyy>
+          <izz>0.000200</izz>   
+        </inertia>
+      </inertial>
+      <visual name="prop_link_3_visual">
+        <geometry>
+          <mesh>
+            <scale>.001 .001 .001</scale>
+            <uri>model://t022/Prop_cw.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="prop_3_collision">
+        <pose> 0 0 0 0 0 0 </pose>
+        <geometry>
+          <cylinder>
+            <length>0.025</length>
+            <radius>0.115</radius>
+          </cylinder>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <kp>100000</kp>
+              <kd>10</kd>
+              <min_depth>0.001</min_depth>
+              <max_vel>2.0</max_vel>
+            </ode>
+          </contact>
+          <friction>
+            <ode />
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="prop_3_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>prop_3</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+
+    <plugin filename="libT022MulticopterMotorModel.so" name="gz::sim::systems::T022MulticopterMotorModel">
+      <jointName>prop_0_joint</jointName>
+      <linkName>prop_0</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1915.85</maxRotVelocity>
+      <motorConstant>0.00001781</motorConstant>   
+      <momentConstant>0.0194</momentConstant>       
+      <commandSubTopic>command/motor_speed_scheduled</commandSubTopic>
+      <motorNumber>0</motorNumber>
+      <rotorDragCoefficient>0.0000403214</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="libT022MulticopterMotorModel.so" name="gz::sim::systems::T022MulticopterMotorModel">
+      <jointName>prop_1_joint</jointName>
+      <linkName>prop_1</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1915.85</maxRotVelocity>
+      <motorConstant>0.00001781</motorConstant>   
+      <momentConstant>0.0194</momentConstant>       
+      <commandSubTopic>command/motor_speed_scheduled</commandSubTopic>
+      <motorNumber>1</motorNumber>
+      <rotorDragCoefficient>0.0000403214</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="libT022MulticopterMotorModel.so" name="gz::sim::systems::T022MulticopterMotorModel">
+      <jointName>prop_2_joint</jointName>
+      <linkName>prop_2</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1915.85</maxRotVelocity>
+      <motorConstant>0.00001781</motorConstant>   
+      <momentConstant>0.0194</momentConstant>       
+      <commandSubTopic>command/motor_speed_scheduled</commandSubTopic>
+      <motorNumber>2</motorNumber>
+      <rotorDragCoefficient>0.0000403214</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+    <plugin filename="libT022MulticopterMotorModel.so" name="gz::sim::systems::T022MulticopterMotorModel">
+      <jointName>prop_3_joint</jointName>
+      <linkName>prop_3</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.0125</timeConstantUp>
+      <timeConstantDown>0.025</timeConstantDown>
+      <maxRotVelocity>1915.85</maxRotVelocity>
+      <motorConstant>0.00001781</motorConstant>   
+      <momentConstant>0.0194</momentConstant>       
+      <commandSubTopic>command/motor_speed_scheduled</commandSubTopic>
+      <motorNumber>3</motorNumber>
+      <rotorDragCoefficient>0.0000403214</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+      <motorType>velocity</motorType>
+    </plugin>
+
+    <plugin filename="libAnisotropicDrag.so" name="custom_drag::AnisotropicDrag">
+      <link_name>base_link</link_name>
+      <cda_x>0.095</cda_x>
+      <cda_y>0.095</cda_y>
+      <cda_z>0.0215</cda_z>
+      <air_density>1.21</air_density>
+      <cp_x>0.002</cp_x>
+      <cp_y>0.025</cp_y>
+      <cp_z>-0.048</cp_z>
+    </plugin>
+
+    <plugin filename="libThrottleSchedulerPX4.so" name="throttle_scheduler_px4::ThrottleSchedulerPX4">
+      <link_name>base_link</link_name>
+      <mass>5.0</mass>
+      <gravity>9.81</gravity>
+      <num_motors>4</num_motors>
+      <max_rot_velocity>1915.85</max_rot_velocity>
+      <min_rot_velocity>0.0</min_rot_velocity> 
+      <motor_constant>0.00001781</motor_constant>
+      <hover_pitch_deg>0.0</hover_pitch_deg>
+      <max_tilt_comp_deg>80</max_tilt_comp_deg>
+      <feedforward_gain>0.0</feedforward_gain>
+      <collective_headroom_ratio>0.9</collective_headroom_ratio>
+      <slew_rate_limit>8000.0</slew_rate_limit>
+
+      <enable_advance_ratio_correction>true</enable_advance_ratio_correction>
+      <prop_diameter>0.23</prop_diameter>
+      <zero_thrust_advance_ratio>1.6</zero_thrust_advance_ratio>
+      <ct_j_table>0:1.000 0.1:0.974 0.2:0.946 0.3:0.917 0.4:0.886 0.5:0.853 0.6:0.819 0.7:0.781 0.8:0.740 0.9:0.695 1:0.645 1.1:0.587 1.2:0.517 1.3:0.427 1.4:0.283 1.5:0.202 1.6:0.150 1.75:0.110 1.9:0.090 2.2:0.080 3:0.080 5:0.080</ct_j_table>
+
+      <input_topic>command/motor_speed</input_topic>
+      <output_topic>command/motor_speed_scheduled</output_topic>
+
+      <enable_thrust_curve_correction>true</enable_thrust_curve_correction>
+      <thrust_model_factor>0.0</thrust_model_factor>
+      <hover_thrust>0.188</hover_thrust>
+      <actuator_min>0.0</actuator_min>
+      <actuator_max>1.0</actuator_max>
+    </plugin>
+  </model>
+</sdf>

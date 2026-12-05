@@ -1,0 +1,19 @@
+{
+  "old_actual_run": "20261204T170902758941Z",
+  "at_1500m": {
+    "t_from_entry_s": 27.067999999999984,
+    "speed_kmh": 289.2229309082031
+  },
+  "first280": {
+    "t_s": 13.20399999999998,
+    "forward_m": 390.7564540592273
+  },
+  "distance_at_hold_m": 4183.854205972249,
+  "350_requirements_ideal": {
+    "speed_mps": 97.22222222222221,
+    "braking2_m": 2363.04012345679,
+    "braking6_m": 787.6800411522632,
+    "symmetric_accel_braking_mps2": 6.3014403292181065,
+    "acceleration_only_mps2": 3.1507201646090532
+  }
+}

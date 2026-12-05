@@ -1,0 +1,29 @@
+{
+  "scope": "YAML refactor; new live Gazebo flight not run",
+  "central_config": "/home/ghm8260/Px4_velocity/config/controller.yaml",
+  "parameters": 100,
+  "config_checks": {
+    "passed": true,
+    "checks": [
+      "all 100 declared parameters explicitly present",
+      "custom YAML values accepted and integers normalized to ROS double",
+      "missing/unknown/duplicate keys, invalid types, nonfinite and inconsistent limits rejected",
+      "prepare freezes YAML values and matching metadata/hashes (isolated fixture; no simulator)",
+      "legacy distance override is explicit and does not edit source YAML"
+    ]
+  },
+  "runtime_checks": {
+    "passed": true,
+    "parameters_read_back": 100,
+    "read_only": true,
+    "missing_rejected": true,
+    "unknown_rejected": true,
+    "domain": 89,
+    "flight_commands_sent": false
+  },
+  "adapter_checks": 76,
+  "adapter_pass": true,
+  "model_cases": 13,
+  "model_pass": true,
+  "current_live_run_preserved": "/home/ghm8260/Px4_velocity/sitl/runs/20261205T092706339737Z"
+}
