@@ -62,6 +62,9 @@ def validate(params):
     require(v['offboard_priming_s']>=1,'Offboard heartbeat priming must be at least 1 second')
     require(v['speed_prediction_step_s']<=v['speed_prediction_horizon_s']<=5,'prediction step <= horizon <= 5 required')
     require(v['speed_prediction_period_s']<=1 and v['speed_gain_release_ratio']<=1,'invalid prediction period/release ratio')
+    require(v['coordination_preview_s']<=v['coordination_horizon_s']<=1,'coordination preview <= horizon <= 1 required')
+    require(v['coordination_height_guard_m']<v['recovery_height_trigger_m'],'coordination height guard must be below recovery trigger')
+    require(v['coordination_vertical_guard_mps']<v['recovery_vertical_trigger_mps'],'coordination vertical guard must be below recovery trigger')
     return params
 
 def load(path=None,distance_m=None):

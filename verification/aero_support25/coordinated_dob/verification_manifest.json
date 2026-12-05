@@ -1,0 +1,38 @@
+{
+  "scope": "Offline/synthetic checks; no new real PX4/Gazebo flight",
+  "baseline_commit": "c6a766c1b7b275d55907f29fda8cd3c1028c1ce1",
+  "preserved_parameters": {
+    "aero_air_density": 1.21,
+    "aero_cda_xy": 0.19,
+    "aero_cda_z": 0.0215,
+    "aero_mass_kg": 5.0,
+    "aero_max_omega": 1915.85,
+    "aero_motor_constant": 1.781e-05,
+    "aero_perpendicular_force_scale": 0.25,
+    "aero_prop_diameter": 0.23,
+    "aero_rotor_drag": 8.06428e-05,
+    "aero_scheduler_gravity": 9.81,
+    "forward_distance_limit_m": 2000.0,
+    "maximum_height_error_m": 10.0,
+    "planned_brake_distance_m": 1500.0,
+    "recovery_height_trigger_m": 5.0,
+    "target_collective": 0.8,
+    "thrust_max": 0.8,
+    "wind_down_mps": 0.0,
+    "wind_east_mps": 0.0,
+    "wind_north_mps": 0.0
+  },
+  "force_function_unchanged": true,
+  "latest_real_run_unchanged": "/home/ghm8260/Px4_velocity/sitl/runs/20261205T104608410776Z",
+  "sha256": {
+    "config/controller.yaml": "1fb97c274621c3201279da933f10e83cc4317b376ea3123be7171b6a6483bbfd",
+    "verification/aero_support25/controller/aero_thrust_altitude_controller.hpp": "5fa73fd2de66436c2048e099a93f7c417c58c0f85dd72f07ee32998e8f5a3d38",
+    "verification/aero_support25/ros2/velocity_offboard/src/node.cpp": "391c74f761837519b82db04f0e358486c0f06655ebeba5c4d5c5e187cfd15e8b",
+    "verification/aero_support25/install/velocity_offboard/lib/velocity_offboard/controller": "1e57d9e49db456392b0ef6bc68fbf63a5b8f59dc2cfc07de6853b45b0e9a2711",
+    "verification/aero_support25/coordinated_dob/results.json": "8d08ccbd9de3343bd965307bb61e54c3f1bab1e52df4ac5d2bd8049e33d3fd68",
+    "verification/aero_support25/braking_transition/production_results.json": "623b2c3fd4c041ff6c94cd5b7ccc3a621a86ff9a760607688fbd8239bfaeb68d",
+    "verification/yaml_config_results.json": "d19887c147141bbf13a3899534465ebeaef4285bc0da5bfc4df39a17b141066f",
+    "verification/yaml_runtime_results.json": "ce1aefa05557158ed9402ab9c6f8a45a41c5351a24690a36ac1cf720abce8d95",
+    "verification/route1500_adapter.json": "8b44235a38a6982d1b869bba1add7f8b9c1279336bfeb4ec299c9506800dcda4"
+  }
+}

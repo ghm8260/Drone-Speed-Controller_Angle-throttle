@@ -30,10 +30,10 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 {"distance_tracking_error_min_deg",0.5},
 {"distance_tracking_lag_cap_s",2.5},
 {"recovery_stop_time_lag_gain",4.0},
-{"transition_duration_s",8.0},
+{"transition_duration_s",5.0},
 {"transition_timeout_s",40.0},
-{"attitude_rate_deg_s",20.0},
-{"thrust_slew_per_s",0.15},
+{"attitude_rate_deg_s",25.0},
+{"thrust_slew_per_s",0.3},
 {"tilt_max_deg",78.5},
 {"measured_tilt_max_deg",80.0},
 {"thrust_min",0.05},
@@ -45,6 +45,16 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 {"settle_height_error_m",0.25},
 {"settle_vertical_speed_mps",0.15},
 {"settle_thrust_error",0.015},
+{"coordinated_transition_enabled",true},
+{"vertical_dob_enabled",true},
+{"coordination_preview_s",0.04},
+{"coordination_horizon_s",0.2},
+{"coordination_height_guard_m",0.5},
+{"coordination_vertical_guard_mps",0.5},
+{"coordination_attitude_tau_min_s",0.1},
+{"vertical_dob_tau_s",0.7},
+{"vertical_dob_motor_tau_s",0.025},
+{"vertical_integral_leak_tau_s",5.0},
 {"height_p",0.7},
 {"vertical_speed_p",2.0},
 {"vertical_speed_i",0.4},
@@ -134,6 +144,16 @@ inline ta::FlightConfig verifiedConfig(){
         c.progress_tracking_rad = ta::radians(number("progress_tracking_deg", 6));
         c.settle_tracking_rad = ta::radians(number("settle_tracking_deg", 1.5));
         ta::FlightConfig fc; fc.vertical=c;
+        fc.coordinated_transition=parameter<bool>("coordinated_transition_enabled",false);
+        fc.vertical_dob=parameter<bool>("vertical_dob_enabled",false);
+        fc.coordination_preview=number("coordination_preview_s",.04);
+        fc.coordination_horizon=number("coordination_horizon_s",.2);
+        fc.coordination_height_guard=number("coordination_height_guard_m",.5);
+        fc.coordination_vup_guard=number("coordination_vertical_guard_mps",.5);
+        fc.coordination_attitude_tau_min=number("coordination_attitude_tau_min_s",.1);
+        fc.vertical_dob_tau=number("vertical_dob_tau_s",.7);
+        fc.vertical_dob_motor_tau=number("vertical_dob_motor_tau_s",.025);
+        fc.vertical_integral_leak_tau=number("vertical_integral_leak_tau_s",5);
         fc.aero.hover=c.hover_thrust; fc.aero.gravity=c.gravity;
         fc.aero.mass=number("aero_mass_kg",5);
         fc.aero.scheduler_gravity=number("aero_scheduler_gravity",9.81);

@@ -4,7 +4,7 @@
   "conditions": 21,
   "max_handover_distance_m": 1331.08061,
   "max_height_error_m": 0.957060484,
-  "max_step_ms_on_host": 4.26503,
+  "max_step_ms_on_host": 3.440655,
   "nominal_comparison": [
     {
       "lag_s": 0.25,

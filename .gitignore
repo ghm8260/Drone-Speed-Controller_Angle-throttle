@@ -89,3 +89,6 @@ sitl/agent.logpath
 /verification/thrust_stage_results/sweep_thrust
 
 .baseline_restore/
+
+/verification/aero_support25/coordinated_dob/compare
+/verification/aero_support25/coordinated_dob/check_guards

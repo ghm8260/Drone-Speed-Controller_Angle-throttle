@@ -8,10 +8,10 @@ sys.path.insert(0,str(ROOT/'sitl'))
 import controller_config as config
 source,doc=config.load()
 params=doc['velocity_offboard']['ros__parameters']
-assert len(params)==112
+assert len(params)==122
 checks=[]
 def record(name):checks.append(name);print('PASS:',name)
-record('all 112 declared parameters explicitly present')
+record('all 122 declared parameters explicitly present')
 with tempfile.TemporaryDirectory(prefix='velocity_yaml_') as tmp:
     tmp=Path(tmp);profile=tmp/'custom.yaml'
     changed=copy.deepcopy(doc);v=changed['velocity_offboard']['ros__parameters']
@@ -23,7 +23,8 @@ with tempfile.TemporaryDirectory(prefix='velocity_yaml_') as tmp:
     assert type(normalized['velocity_offboard']['ros__parameters']['forward_distance_limit_m']) is float
     record('custom YAML values accepted and integers normalized to ROS double')
     for name,value in [('forward_distance_limit_m',50),('distance_braking_deceleration_mps2',13),('planned_brake_distance_m',2000),('recovery_lead_max',.5),
-                       ('target_collective',.9),('speed_prediction_horizon_s',float('nan')),
+                       ('target_collective',.9),('coordination_preview_s',.3),('coordination_horizon_s',1.1),
+                       ('coordination_height_guard_m',5),('coordination_vertical_guard_mps',1),('vertical_dob_tau_s',0),('speed_prediction_horizon_s',float('nan')),
                        ('capture_height_on_start','true'),('maximum_height_error_m',4)]:
         bad=copy.deepcopy(params);bad[name]=value
         try:config.validate(bad)
@@ -66,6 +67,8 @@ with tempfile.TemporaryDirectory(prefix='velocity_yaml_') as tmp:
         assert metadata['experiment']['forward_distance_limit_m']==1200
         assert metadata['experiment']['target_collective']==.75
         assert metadata['experiment']['transition_s']==9
+        assert metadata['experiment']['coordinated_transition_enabled'] is True
+        assert metadata['experiment']['vertical_dob_enabled'] is True
         assert metadata['experiment']['recovery_deceleration_mps2']==5
         assert metadata['controller_config']['distance_cli_override_m'] is None
         record('prepare freezes YAML values and matching metadata/hashes (isolated fixture; no simulator)')

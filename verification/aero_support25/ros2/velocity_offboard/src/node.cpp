@@ -46,6 +46,16 @@ public:
         c.progress_tracking_rad = ta::radians(number("progress_tracking_deg", 6));
         c.settle_tracking_rad = ta::radians(number("settle_tracking_deg", 1.5));
         ta::FlightConfig fc; fc.vertical=c;
+        fc.coordinated_transition=parameter<bool>("coordinated_transition_enabled",false);
+        fc.vertical_dob=parameter<bool>("vertical_dob_enabled",false);
+        fc.coordination_preview=number("coordination_preview_s",.04);
+        fc.coordination_horizon=number("coordination_horizon_s",.2);
+        fc.coordination_height_guard=number("coordination_height_guard_m",.5);
+        fc.coordination_vup_guard=number("coordination_vertical_guard_mps",.5);
+        fc.coordination_attitude_tau_min=number("coordination_attitude_tau_min_s",.1);
+        fc.vertical_dob_tau=number("vertical_dob_tau_s",.7);
+        fc.vertical_dob_motor_tau=number("vertical_dob_motor_tau_s",.025);
+        fc.vertical_integral_leak_tau=number("vertical_integral_leak_tau_s",5);
         fc.aero.hover=c.hover_thrust; fc.aero.gravity=c.gravity;
         fc.aero.mass=number("aero_mass_kg",5);
         fc.aero.scheduler_gravity=number("aero_scheduler_gravity",9.81);
@@ -298,7 +308,7 @@ private:
             s<<"stage="<<static_cast<int>(stage_)<<" feedback="<<fresh<<" nav="<<unsigned(status_.nav_state)
              <<" h_ref="<<request_.height_m<<" h_error="<<(-pos_.z-request_.height_m)<<" h="<<-pos_.z<<" vz_up="<<-pos_.vz<<" speed="<<std::hypot(pos_.vx,pos_.vy)
              <<" phase="<<static_cast<int>(out_.phase)<<" u="<<-out_.thrust_body[2]
-             <<" planned_brake_m="<<planned_brake_distance_<<" planned_brake_reached="<<out_.planned_recovery_requested<<" forward_limit_m="<<forward_limit_<<" forward_m="<<state().forward_distance_m<<" remaining_m="<<out_.remaining_distance_m<<" stopping_m="<<out_.stopping_distance_m<<" tracking_lag_s="<<out_.tracking_lag_s<<" stopping_extra_m="<<out_.stopping_extra_m<<" brake_stop_time_s="<<out_.recovery_stop_time_s<<" descent_allowed="<<out_.descent_allowed<<" predicted_gain_kmh="<<out_.predicted_speed_gain_mps*3.6<<" speed_priority="<<out_.speed_priority_active<<" height_budget="<<out_.height_budget_remaining_m<<" predicted_excursion="<<out_.predicted_height_excursion_m<<" progress="<<out_.transition_fraction<<" limited="<<out_.angle_or_thrust_limited
+             <<" coordination_scale="<<out_.coordination_scale<<" coordination_limited="<<out_.coordination_limited<<" transition_h_prediction="<<out_.predicted_transition_height_error<<" modeled_u="<<out_.modeled_collective<<" planned_brake_m="<<planned_brake_distance_<<" planned_brake_reached="<<out_.planned_recovery_requested<<" forward_limit_m="<<forward_limit_<<" forward_m="<<state().forward_distance_m<<" remaining_m="<<out_.remaining_distance_m<<" stopping_m="<<out_.stopping_distance_m<<" tracking_lag_s="<<out_.tracking_lag_s<<" stopping_extra_m="<<out_.stopping_extra_m<<" brake_stop_time_s="<<out_.recovery_stop_time_s<<" descent_allowed="<<out_.descent_allowed<<" predicted_gain_kmh="<<out_.predicted_speed_gain_mps*3.6<<" speed_priority="<<out_.speed_priority_active<<" height_budget="<<out_.height_budget_remaining_m<<" predicted_excursion="<<out_.predicted_height_excursion_m<<" progress="<<out_.transition_fraction<<" limited="<<out_.angle_or_thrust_limited
              <<" acc_limited="<<out_.acceleration_limited<<" eq_limited="<<out_.equilibrium_limited
              <<" horizontal_disturbance="<<out_.horizontal_disturbance_mps2<<" paused="<<out_.progress_paused<<" aero_up_N="<<out_.aero_up_N<<" ct_ratio="<<out_.ct_ratio
              <<" vertical_disturbance="<<out_.vertical_disturbance_mps2<<" vup_sp="<<out_.vertical_speed_sp<<" acc_sp="<<out_.acceleration_up_sp<<" predicted_acc_error="<<out_.force_error_mps2

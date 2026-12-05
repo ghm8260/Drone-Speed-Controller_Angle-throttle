@@ -57,7 +57,11 @@ def main(distance_m=None,config_path=None):
   'pitch_detector_limit_deg':80,'pitch_detector_trigger_s':.3,
   'scope':'offline preparation only; no flight, synthetic force sensitivity overlay'}
  report['experiment']['distance_tracking_guard']=cfg['distance_tracking_guard']
- for key in ['planned_brake_distance_m','recovery_thrust_slew_per_s','recovery_attitude_rate_deg_s','recovery_tracking_time_s','recovery_lead_max']:
+ for key in ['planned_brake_distance_m','recovery_thrust_slew_per_s','recovery_attitude_rate_deg_s','recovery_tracking_time_s','recovery_lead_max',
+             'coordinated_transition_enabled','vertical_dob_enabled','coordination_preview_s','coordination_horizon_s',
+             'coordination_height_guard_m','coordination_vertical_guard_mps','coordination_attitude_tau_min_s',
+             'vertical_dob_tau_s','vertical_dob_motor_tau_s','vertical_integral_leak_tau_s',
+             'attitude_rate_deg_s','thrust_slew_per_s']:
   report['experiment'][key]=cfg[key]
  report['controller_config']={'source':str(source_config),'source_sha256':sha(source_config),'distance_cli_override_m':distance_m if distance_override else None}
  tmp=run/'manifest.json.tmp';tmp.write_text(json.dumps(report,indent=2));tmp.replace(run/'manifest.json')

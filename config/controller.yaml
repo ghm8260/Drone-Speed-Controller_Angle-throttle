@@ -38,10 +38,10 @@ velocity_offboard:
     recovery_stop_time_lag_gain: 4.0
 
     # 추력/자세 전환
-    transition_duration_s: 8.0
+    transition_duration_s: 5.0
     transition_timeout_s: 40.0
-    attitude_rate_deg_s: 20.0
-    thrust_slew_per_s: 0.15
+    attitude_rate_deg_s: 25.0
+    thrust_slew_per_s: 0.30
     tilt_max_deg: 78.5
     measured_tilt_max_deg: 80.0
     thrust_min: 0.05
@@ -53,6 +53,18 @@ velocity_offboard:
     settle_height_error_m: 0.25
     settle_vertical_speed_mps: 0.15
     settle_thrust_error: 0.015
+
+    # 협조 전환 / 수직 외란 보상 (물리 모델 계수는 변경하지 않음)
+    coordinated_transition_enabled: true
+    vertical_dob_enabled: true
+    coordination_preview_s: 0.04
+    coordination_horizon_s: 0.2
+    coordination_height_guard_m: 0.5
+    coordination_vertical_guard_mps: 0.5
+    coordination_attitude_tau_min_s: 0.1
+    vertical_dob_tau_s: 0.7
+    vertical_dob_motor_tau_s: 0.025
+    vertical_integral_leak_tau_s: 5.0
 
     # 고도 제어기
     height_p: 0.7

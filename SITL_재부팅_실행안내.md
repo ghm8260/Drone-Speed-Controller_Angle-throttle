@@ -6,8 +6,11 @@ enable 위치와 당시 기수 방향 기준으로 1500m에서 계획 감속, 20
 정지거리 예산 부족/고도·수직속도 보호가 먼저 발생하면 계획점 이전에도 감속한다.
 기준 고도는 QGC에서 사용자가 올린 실제 고도를 enable 때 캡처한다.
 
-새 감속 제어기는 빌드 완료. 오프라인24조건 및 합성 ROS2 인계81검사 통과.
-기본모델 최고약289.3km/h, 인계 준비거리1852~1920m. 300~350km/h 도달 결과가 아니다.
+협조 전환·수직 외란 보상 제어기 빌드 완료. 개선 브랜치 feature/coordinated-transition-dob.
+오프라인 비교41조건, 지연·모델 민감도24조건, 합성 ROS2 인계81검사 통과.
+0.5초 자세 지연의 동일 모델에서 280km/h 도달11.53→10.15초, 최대고도오차0.872→0.217m.
+기본모델 최고약289.3km/h. 300~350km/h 도달 결과가 아니다.
+24조건 중 큰 명령 지연1조건은 거리 보호로1448m에서 조기감속했다. 1500m까지 가속을 강제하지 않는다.
 실제 새 Gazebo/PX4 비행과 Hold 이후 정지는 아래 절차로 확인해야 한다.
 고도 허용 범위는 지면/장애물 여유를 자동 보장하지 않는다.
 
@@ -39,6 +42,11 @@ cat sitl/latest_run.txt
 
 설정 원본은 config/controller.yaml 한 곳:
 ~~~yaml
+    coordinated_transition_enabled: true
+    vertical_dob_enabled: true
+    transition_duration_s: 5.0
+    attitude_rate_deg_s: 25.0
+    thrust_slew_per_s: 0.30
     planned_brake_distance_m: 1500.0
     forward_distance_limit_m: 2000.0
     target_collective: 0.8
@@ -108,10 +116,12 @@ cd ~/Px4_velocity
 source sitl/env.sh
 timeout 12s ros2 param get /velocity_offboard planned_brake_distance_m --no-daemon
 timeout 12s ros2 param get /velocity_offboard forward_distance_limit_m --no-daemon
-timeout 12s ros2 param get /velocity_offboard recovery_deceleration_mps2 --no-daemon
+timeout 12s ros2 param get /velocity_offboard coordinated_transition_enabled --no-daemon
+timeout 12s ros2 param get /velocity_offboard vertical_dob_enabled --no-daemon
+timeout 12s ros2 param get /velocity_offboard transition_duration_s --no-daemon
 bash sitl/run.sh status
 ~~~
-1500 /2000 /12, feedback=1 확인.
+1500 /2000 /true /true /5, feedback=1 확인.
 응답이 없으면 다음 단계로 넘어가지 말고 터미널2~4의 프로세스와 domain을 확인한다.
 
 QGC에서 원하는 고도로 직접 이륙한 뒤 안정 Hold를 만든다.
@@ -130,7 +140,12 @@ success=True는 요청 수락이며 실제 진입은 stage=3/nav=14로 확인한
 ## 7. 가속·감속·정상 Hold 판정
 
 - stage1→2→3, nav14: Offboard 진입.
-- u=0.8까지 기존 조건부8초 전환. 가속 자세20deg/s, 추력0.15/s.
+- u=0.8 목표, 조건부5초 전환. 가속 자세25deg/s, 추력0.30/s.
+  조건부 시간은 실제80% 도달 보장시간이 아니다. 자세 추종·고도·수직속도에 따라 더 걸린다.
+- coordination_scale=1은 정상 전환, 0.5/0은 예측 고도·수직속도에 따라 자세 진행을 제한한 상태.
+- transition_h_prediction은0.2초 후 예측 고도오차(m), modeled_u는 모터 지연을 반영한 추력 추정값.
+- vertical_disturbance는 위쪽이 양수인 추정 가속도(m/s²). 최대±1.5, 필터0.7초.
+  측정 외력이 아니며 모델·추정 오차도 포함한다. 실제 출력 추력은 u로 확인한다.
 - h_ref와 시작 위치/기수 방향은 고정. remaining_m은2000-forward_m.
 - planned_brake_m=1500, forward_m 약1500에서 Controlled recovery: planned braking distance reached.
 - stage4/phase5: 감속. 이때만 자세60deg/s, 추력0.6/s와 제한된 자세 선행 보상을 사용한다.
@@ -185,6 +200,7 @@ Offboard 중에는 재연결 도구가 거부한다.
 
 ~~~bash
 cd ~/Px4_velocity
+bash verification/aero_support25/coordinated_dob/run.sh
 bash verification/aero_support25/braking_transition/run_production_matrix.sh
 bash verification/aero_support25/route1500_tests/adapter.sh
 source sitl/env.sh
@@ -193,5 +209,5 @@ python3 verification/test_yaml_config.py
 python3 verification/aero_support25/verify.py
 ~~~
 어댑터는 별도 ROS domain87 합성시험이다. 실제 PX4/Gazebo를 시작하지 않는다.
-상세 결과: verification/aero_support25/braking_transition/검증결과.txt.
+상세 결과: verification/aero_support25/coordinated_dob/검증결과.txt.
 기존 Simulink SLX는 최신 효율예측·거리감속·이번 감속 변경을 반영하지 않는다.
