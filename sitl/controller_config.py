@@ -39,7 +39,7 @@ def validate(params):
     def require(ok,message):
         if not ok:raise ValueError(message)
     v=params
-    require(v['thrust_min']<v['thrust_max']<=.8,'thrust range must fit unchanged 80% scheduler cap')
+    require(v['thrust_min']<v['thrust_max']<=.85,'thrust range must fit selected 85% scheduler cap')
     for name in ['target_collective','initial_collective','hover_thrust']:
         require(v['thrust_min']<=v[name]<=v['thrust_max'],name+' outside thrust range')
     require(v['aero_perpendicular_force_scale']==.25,'Keep the selected 25% aerodynamic overlay')
@@ -65,6 +65,12 @@ def validate(params):
     require(v['coordination_preview_s']<=v['coordination_horizon_s']<=1,'coordination preview <= horizon <= 1 required')
     require(v['coordination_height_guard_m']<v['recovery_height_trigger_m'],'coordination height guard must be below recovery trigger')
     require(v['coordination_vertical_guard_mps']<v['recovery_vertical_trigger_mps'],'coordination vertical guard must be below recovery trigger')
+    require(v['thrust_min']<v['braking_floor_collective']<v['thrust_max'],'invalid braking floor')
+    require(v['braking_floor_release_speed_mps']<v['braking_floor_full_speed_mps'],'invalid floor speed interval')
+    require(v['braking_tracking_soft_deg']<v['braking_tracking_hard_deg'],'invalid braking attitude thresholds')
+    require(v['braking_rate_soft_deg_s']<v['braking_rate_hard_deg_s'],'invalid braking rate thresholds')
+    require(v['braking_motor_margin']<.2,'invalid motor reserve')
+    require(v['actuator_feedback_timeout_s']<=v['feedback_timeout_s'],'actuator feedback may not be older than state')
     return params
 
 def load(path=None,distance_m=None):

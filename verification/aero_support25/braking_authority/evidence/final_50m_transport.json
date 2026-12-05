@@ -1,0 +1,12 @@
+{
+  "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261205T122329266749Z",
+  "passed": true,
+  "software_only": true,
+  "enable_message": "Priming heartbeat for 2.000000 s; reference height=50.316055 m. No arm/takeoff.",
+  "entry_px4_s": 1796473472.2024648,
+  "exit_nav": 4,
+  "exit_diagnostic": "stage=4 feedback=1 nav=14 h_ref=50.3161 h_error=0.0111771 h=50.3272 vz_up=-0.0101439 speed=0.166938 phase=5 u=0.18791 brake_floor=0.0603953 brake_authority=1 motor_min=0.187653 attitude_error_deg=0.233122 dob_frozen=0 coordination_scale=1 coordination_limited=0 transition_h_prediction=0 modeled_u=0.18792 planned_brake_m=1700 planned_brake_reached=0 forward_limit_m=2000 forward_m=1987.17 remaining_m=12.8308 stopping_m=70.3185 tracking_lag_s=0.386895 stopping_extra_m=0 brake_stop_time_s=1.5 descent_allowed=0 predicted_gain_kmh=0.413675 speed_priority=0 height_budget=0 predicted_excursion=0 progress=1 limited=0 acc_limited=0 eq_limited=0 horizontal_disturbance=0.0179923 paused=0 aero_up_N=0.00202028 ct_ratio=1 vertical_disturbance=0.000339145 vup_sp=-0.00789337 acc_sp=0.00642316 predicted_acc_error=7.81451e-05 pitch_goal_deg=0.608201 command_active=1 source_clock_jumps=0 reason= stop_reason=planned braking distance reached",
+  "last_height_m": 50.32654571533203,
+  "last_speed_mps": 0.006232165652150925,
+  "ending": "Software test ended in stable Hold; owned simulator processes stopped"
+}

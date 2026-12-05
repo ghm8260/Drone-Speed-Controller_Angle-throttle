@@ -3,11 +3,11 @@
 velocity_offboard:
   ros__parameters:
 
-    # 운용 목표 — enable 위치/기수 방향 기준: 1500m 감속 시작, 2000m 절대 경계
+    # 운용 목표 — enable 위치/기수 방향 기준: 1700m 감속 시작, 2000m 절대 경계
     forward_distance_limit_m: 2000.0
-    planned_brake_distance_m: 1500.0
-    target_collective: 0.8
-    thrust_max: 0.8
+    planned_brake_distance_m: 1700.0
+    target_collective: 0.85
+    thrust_max: 0.85
     capture_height_on_start: true
     target_height_m: 20.0
     capture_yaw_on_start: true
@@ -25,17 +25,17 @@ velocity_offboard:
     trial_duration_s: 40.0
 
     # 거리 기반 감속 — 계획점 전이라도 정지 예산 부족/고도 보호 시 조기 감속
-    distance_braking_deceleration_mps2: 10.5
-    distance_response_time_s: 0.5
+    distance_braking_deceleration_mps2: 18.0
+    distance_response_time_s: 0.4
     distance_margin_m: 50.0
     # 자세 추종 지연이 크면 거리 여유와 저속 감속 시간을 자동으로 늘림
     distance_tracking_guard: true
-    distance_nominal_tracking_lag_s: 0.5
+    distance_nominal_tracking_lag_s: 0.4
     distance_tracking_lag_gain: 4.0
     distance_tracking_rate_min_deg_s: 2.0
     distance_tracking_error_min_deg: 0.5
     distance_tracking_lag_cap_s: 2.5
-    recovery_stop_time_lag_gain: 4.0
+    recovery_stop_time_lag_gain: 3.0
 
     # 추력/자세 전환
     transition_duration_s: 5.0
@@ -65,6 +65,20 @@ velocity_offboard:
     vertical_dob_tau_s: 0.7
     vertical_dob_motor_tau_s: 0.025
     vertical_integral_leak_tau_s: 5.0
+
+    # 감속 자세 제어 여유 — 모두 시작 시 적용
+    braking_coordination_enabled: true
+    braking_floor_collective: 0.25
+    braking_floor_full_speed_mps: 60.0
+    braking_floor_release_speed_mps: 15.0
+    braking_motor_margin: 0.06
+    braking_motor_preview_s: 0.20
+    braking_floor_release_per_s: 0.3
+    braking_tracking_soft_deg: 6.0
+    braking_tracking_hard_deg: 15.0
+    braking_rate_soft_deg_s: 60.0
+    braking_rate_hard_deg_s: 120.0
+    actuator_feedback_timeout_s: 0.15
 
     # 고도 제어기
     height_p: 0.7
@@ -96,14 +110,14 @@ velocity_offboard:
     # 감속 및 Hold 인계
     # 감속 전용: 실제 자세 기준 수직 추력 보상 + 제한된 자세 지연 선행 보상
     recovery_thrust_slew_per_s: 0.6
-    recovery_attitude_rate_deg_s: 60.0
+    recovery_attitude_rate_deg_s: 40.0
     recovery_tracking_time_s: 0.35
     recovery_lead_max: 2.0
-    recovery_deceleration_mps2: 12.0
-    recovery_stop_time_s: 3.0
+    recovery_deceleration_mps2: 20.0
+    recovery_stop_time_s: 1.5
     horizontal_disturbance_tau_s: 0.7
     horizontal_disturbance_limit_mps2: 6.0
-    recovery_acceleration_limit_mps2: 14.0
+    recovery_acceleration_limit_mps2: 24.0
     recovery_velocity_p: 0.6
     recovery_timeout_s: 70.0
     recovery_speed_mps: 0.5

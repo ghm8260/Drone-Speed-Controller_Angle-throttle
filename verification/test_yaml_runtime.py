@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory(prefix='velocity_yaml_runtime_') as tmp:
             future=describe.call_async(req);rclpy.spin_until_future_complete(node,future,timeout_sec=10)
             assert future.done()
             assert all(d.read_only for d in future.result().descriptors)
-            print('PASS: all 122 custom YAML values read back from C++ node; all read-only')
+            print('PASS: all 134 custom YAML values read back from C++ node; all read-only')
         finally:
             proc.terminate()
             try:proc.wait(timeout=5)
@@ -50,4 +50,4 @@ with tempfile.TemporaryDirectory(prefix='velocity_yaml_runtime_') as tmp:
         assert ('Missing required YAML parameter' if case=='missing' else 'Unknown controller parameter') in result.stderr
         print('PASS: C++ startup rejects '+case+' YAML key')
 node.destroy_node();rclpy.shutdown()
-(ROOT/'verification/yaml_runtime_results.json').write_text(json.dumps({'passed':True,'parameters_read_back':122,'read_only':True,'missing_rejected':True,'unknown_rejected':True,'domain':89,'flight_commands_sent':False},indent=2))
+(ROOT/'verification/yaml_runtime_results.json').write_text(json.dumps({'passed':True,'parameters_read_back':134,'read_only':True,'missing_rejected':True,'unknown_rejected':True,'domain':89,'flight_commands_sent':False},indent=2))

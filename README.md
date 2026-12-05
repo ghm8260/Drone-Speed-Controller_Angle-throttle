@@ -1,23 +1,22 @@
 # Drone Speed Controller — Angle / Throttle
 
-현재 실행 기준은 **추력80% · 공력25% · T022 · 1500m 계획 감속 / 2000m 경계**다.
-기준 버전은 2026-12-05 실제 PX4/Gazebo SITL에서 최고289.28km/h, 약1501m 감속 시작,
-1847.7m 이내 정지와 정상 Hold 복귀를 확인했다.
-감속 중 역방향 없음, Hold 이후4.4cm 후퇴, Hold 관측5.65초라는 한계가 있다.
-실기 비행 검증이나 300~350km/h 달성으로 해석하지 않는다.
+현재 실행 기준은 **총추력85% · 공력25% · T022 · 1700m 계획 감속 / 2000m 경계**다.
+개선 브랜치 feature/coordinated-transition-dob에 감속 동적 추력 하한·자세/추력 협조를 구현했다.
+PX4 각속도·네 모터 출력·allocator 피드백으로 추력 하강과 자세 진행을 함께 제한한다.
+원본 T022 SDF와 CT(J)/모터/항력 계수는 유지하고 스케줄러의 총추력 상한만85%로 맞췄다.
 
-현재 개선 브랜치는 협조 전환·수직 외란 보상을 사용한다. 전환5초/25deg/s/0.30/s,
-추력80%와 공력25% 및 물리 모델은 유지했다.
-동일 오프라인 모델(자세 지연0.5초)에서280km/h 도달11.53→10.15초,
-최대고도오차0.872→0.217m. 새 실제 SITL 비행은 아직 하지 않았다.
-[변경 및 검증 결과](verification/aero_support25/coordinated_dob/검증결과.txt)를 참고한다.
+2026-12-05 격리 실제 PX4/Gazebo 시험에서 약299.4km/h, 약1702m 계획 감속,
+2000m 이내 정지와 정상 Hold를 확인했다. 최종 설정의 상세 결과와 한계는
+[검증 결과](verification/aero_support25/braking_authority/검증결과.txt)를 참고한다.
+감속 고도 과도와 경계 여유는 별도 평가 대상이며 실기/돌풍 검증이나300~350km/h 달성으로 해석하지 않는다.
+기존80% 기준 태그와 main은 보존했다. 합성/축약 모델 검증과 실제 SITL은 구분한다.
 
 | 위치 | 현재 역할 |
 |---|---|
 | config/controller.yaml | 사용자 설정 단일 원본 |
 | verification/aero_support25/controller/ | 실제 실행 C++ 제어기 |
 | verification/aero_support25/ros2/velocity_offboard/ | 실제 실행 ROS2 어댑터 |
-| verification/aero_support25/plugins/ | 공력25%·총추력 상한80% 플러그인 |
+| verification/aero_support25/plugins/ | 공력25%·총추력 상한85% 플러그인 |
 | sitl/ | 빌드·실행·DDS·시험 스냅샷 |
 | baselines/sitl-2026-12-05/ | 검증 기준 모델·대표 실측 로그·의존성·해시 |
 | controller/, ros2/ | 초기 기준 코드; 빌드/기준 해시 검증에 사용 |

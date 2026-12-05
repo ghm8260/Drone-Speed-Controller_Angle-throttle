@@ -8,6 +8,9 @@
 #include <px4_msgs/msg/vehicle_land_detected.hpp>
 #include <px4_msgs/msg/vehicle_command.hpp>
 #include <px4_msgs/msg/vehicle_command_ack.hpp>
+#include <px4_msgs/msg/vehicle_angular_velocity.hpp>
+#include <px4_msgs/msg/actuator_motors.hpp>
+#include <px4_msgs/msg/control_allocator_status.hpp>
 #include <std_srvs/srv/set_bool.hpp>
 #include <std_srvs/srv/trigger.hpp>
 #include <std_msgs/msg/string.hpp>
@@ -56,6 +59,17 @@ public:
         fc.vertical_dob_tau=number("vertical_dob_tau_s",.7);
         fc.vertical_dob_motor_tau=number("vertical_dob_motor_tau_s",.025);
         fc.vertical_integral_leak_tau=number("vertical_integral_leak_tau_s",5);
+        fc.braking_coordination=parameter<bool>("braking_coordination_enabled",true);
+        fc.braking_floor_collective=number("braking_floor_collective",.25);
+        fc.braking_floor_full_speed=number("braking_floor_full_speed_mps",60);
+        fc.braking_floor_release_speed=number("braking_floor_release_speed_mps",15);
+        fc.braking_motor_margin=number("braking_motor_margin",.08);
+        fc.braking_motor_preview=number("braking_motor_preview_s",.15);
+        fc.braking_floor_release_rate=number("braking_floor_release_per_s",.1);
+        fc.braking_tracking_soft=ta::radians(number("braking_tracking_soft_deg",6));
+        fc.braking_tracking_hard=ta::radians(number("braking_tracking_hard_deg",15));
+        fc.braking_rate_soft=ta::radians(number("braking_rate_soft_deg_s",60));
+        fc.braking_rate_hard=ta::radians(number("braking_rate_hard_deg_s",120));
         fc.aero.hover=c.hover_thrust; fc.aero.gravity=c.gravity;
         fc.aero.mass=number("aero_mass_kg",5);
         fc.aero.scheduler_gravity=number("aero_scheduler_gravity",9.81);
@@ -116,6 +130,8 @@ public:
         fc.distance_tracking_error_min=ta::radians(number("distance_tracking_error_min_deg",.5));
         fc.distance_tracking_lag_cap=number("distance_tracking_lag_cap_s",2.5);
         fc.recovery_stop_time_lag_gain=number("recovery_stop_time_lag_gain",4);
+        actuator_feedback_required_=fc.braking_coordination;
+        actuator_timeout_=number("actuator_feedback_timeout_s",.15);
         forward_limit_=fc.forward_distance_limit;
         planned_brake_distance_=fc.planned_brake_distance;
         controller_ = std::make_unique<ta::AeroController>(fc);
@@ -151,7 +167,7 @@ public:
 
         if (priming_s_<1 || control_period_<=0 || control_period_>=.5 ||
             control_period_>c.max_step_s || mode_timeout_<=0 || diagnostic_period_<=0 ||
-            status_timeout_<=0 || future_tolerance_<0 || coherence_tolerance_<=0 ||
+            actuator_timeout_<=0 || actuator_timeout_>timeout_ || status_timeout_<=0 || future_tolerance_<0 || coherence_tolerance_<=0 ||
             quaternion_tolerance_<=0 || clock_warning_<=0)
             throw std::runtime_error("Invalid timing/feedback settings");
         for (const auto &entry:get_node_parameters_interface()->get_parameter_overrides())
@@ -166,6 +182,12 @@ public:
             [this](pm::VehicleStatus::UniquePtr m) { status_=*m; status_rx_=steady(); });
         land_sub_ = create_subscription<pm::VehicleLandDetected>(topic<pm::VehicleLandDetected>("/fmu/out/vehicle_land_detected"), qos,
             [this](pm::VehicleLandDetected::UniquePtr m) { land_=*m; land_rx_=steady(); });
+        rates_sub_=create_subscription<pm::VehicleAngularVelocity>("/fmu/out/vehicle_angular_velocity",qos,
+            [this](pm::VehicleAngularVelocity::UniquePtr m){rates_=*m;rates_rx_=steady();});
+        motors_sub_=create_subscription<pm::ActuatorMotors>("/fmu/out/actuator_motors",qos,
+            [this](pm::ActuatorMotors::UniquePtr m){motors_=*m;motors_rx_=steady();});
+        allocator_sub_=create_subscription<pm::ControlAllocatorStatus>("/fmu/out/control_allocator_status",qos,
+            [this](pm::ControlAllocatorStatus::UniquePtr m){allocator_=*m;allocator_rx_=steady();});
         ack_sub_ = create_subscription<pm::VehicleCommandAck>(topic<pm::VehicleCommandAck>("/fmu/out/vehicle_command_ack"), qos,
             [this](pm::VehicleCommandAck::UniquePtr m) {
                 if (m->command == pm::VehicleCommand::VEHICLE_CMD_DO_SET_MODE && m->target_component == 191) {
@@ -232,8 +254,8 @@ private:
     }
     bool ready(std::string &why) {
         double t=steady();
-        auto fresh = [&](const char *name, double received, uint64_t source, double limit) {
-            if (received<=0 || t-received>limit || !sourceFresh(source,limit)) {
+        auto fresh = [&](const char *name, double received, uint64_t source, double limit, double source_limit=0) {
+            if (received<=0 || t-received>limit || !sourceFresh(source,source_limit>0?source_limit:limit)) {
                 std::ostringstream detail;
                 detail<<"feedback stale: "<<name<<" rx_age="<<(t-received)
                       <<" source_age="<<(now().seconds()-static_cast<double>(source)*1e-6)
@@ -246,6 +268,15 @@ private:
             !fresh("vehicle_attitude",att_rx_,att_.timestamp_sample,timeout_) ||
             !fresh("vehicle_status",status_rx_,status_.timestamp,status_timeout_) ||
             !fresh("vehicle_land_detected",land_rx_,land_.timestamp,land_timeout_)) return false;
+        if(actuator_feedback_required_) {
+            if(!fresh("vehicle_angular_velocity",rates_rx_,rates_.timestamp_sample,actuator_timeout_,timeout_) ||
+               !fresh("actuator_motors",motors_rx_,motors_.timestamp,actuator_timeout_,timeout_) ||
+               !fresh("control_allocator_status",allocator_rx_,allocator_.timestamp,actuator_timeout_,timeout_))return false;
+            for(double x:rates_.xyz)if(!std::isfinite(x)){why="invalid body rate";return false;}
+            // Disarmed motors can be NaN; entry and flight must have four finite outputs.
+            if(airborne())for(int i=0;i<4;++i)if(!std::isfinite(motors_.control[i])||
+                motors_.control[i]<0||motors_.control[i]>1){why="invalid motor feedback";return false;}
+        }
         if (!pos_.z_valid || !pos_.v_z_valid || !pos_.xy_valid || !pos_.v_xy_valid || status_.failsafe ||
             !std::isfinite(pos_.x) || !std::isfinite(pos_.y) || !std::isfinite(pos_.z) || !std::isfinite(pos_.vz) || !std::isfinite(pos_.vx) || !std::isfinite(pos_.vy)) {
             why="invalid estimate/failsafe"; return false;
@@ -272,6 +303,11 @@ private:
         // keep the source-age, receive-age and coherence guards in ready().
         s.time_s=pos_rx_;
         s.sample_time_s=std::min(pos_rx_,att_rx_);
+        s.actuator_feedback_valid=rates_rx_>0&&motors_rx_>0&&allocator_rx_>0;
+        std::copy(rates_.xyz.begin(),rates_.xyz.end(),s.body_rates.begin());
+        std::copy_n(motors_.control.begin(),4,s.motor_control.begin());
+        s.torque_achieved=allocator_.torque_setpoint_achieved;
+        for(int i=0;i<4;++i)if(allocator_.actuator_saturation[i]!=0)s.torque_achieved=false;
         s.height_m=-pos_.z; s.vertical_speed_mps=-pos_.vz;
         s.velocity_ned={pos_.vx,pos_.vy,pos_.vz};
         s.forward_distance_m=(pos_.x-entry_x_)*std::cos(request_.yaw_rad)+(pos_.y-entry_y_)*std::sin(request_.yaw_rad);
@@ -308,6 +344,8 @@ private:
             s<<"stage="<<static_cast<int>(stage_)<<" feedback="<<fresh<<" nav="<<unsigned(status_.nav_state)
              <<" h_ref="<<request_.height_m<<" h_error="<<(-pos_.z-request_.height_m)<<" h="<<-pos_.z<<" vz_up="<<-pos_.vz<<" speed="<<std::hypot(pos_.vx,pos_.vy)
              <<" phase="<<static_cast<int>(out_.phase)<<" u="<<-out_.thrust_body[2]
+             <<" brake_floor="<<out_.braking_floor<<" brake_authority="<<out_.braking_authority_scale
+             <<" motor_min="<<out_.motor_min<<" attitude_error_deg="<<out_.attitude_error_rad*180/ta::pi<<" dob_frozen="<<out_.dob_frozen
              <<" coordination_scale="<<out_.coordination_scale<<" coordination_limited="<<out_.coordination_limited<<" transition_h_prediction="<<out_.predicted_transition_height_error<<" modeled_u="<<out_.modeled_collective<<" planned_brake_m="<<planned_brake_distance_<<" planned_brake_reached="<<out_.planned_recovery_requested<<" forward_limit_m="<<forward_limit_<<" forward_m="<<state().forward_distance_m<<" remaining_m="<<out_.remaining_distance_m<<" stopping_m="<<out_.stopping_distance_m<<" tracking_lag_s="<<out_.tracking_lag_s<<" stopping_extra_m="<<out_.stopping_extra_m<<" brake_stop_time_s="<<out_.recovery_stop_time_s<<" descent_allowed="<<out_.descent_allowed<<" predicted_gain_kmh="<<out_.predicted_speed_gain_mps*3.6<<" speed_priority="<<out_.speed_priority_active<<" height_budget="<<out_.height_budget_remaining_m<<" predicted_excursion="<<out_.predicted_height_excursion_m<<" progress="<<out_.transition_fraction<<" limited="<<out_.angle_or_thrust_limited
              <<" acc_limited="<<out_.acceleration_limited<<" eq_limited="<<out_.equilibrium_limited
              <<" horizontal_disturbance="<<out_.horizontal_disturbance_mps2<<" paused="<<out_.progress_paused<<" aero_up_N="<<out_.aero_up_N<<" ct_ratio="<<out_.ct_ratio
@@ -376,6 +414,11 @@ private:
             std::copy(out_.thrust_body.begin(),out_.thrust_body.end(),a.thrust_body.begin()); attitude_->publish(a);
         }
     }
+    bool actuator_feedback_required_=false;double actuator_timeout_=.15,rates_rx_=0,motors_rx_=0,allocator_rx_=0;
+    pm::VehicleAngularVelocity rates_{};pm::ActuatorMotors motors_{};pm::ControlAllocatorStatus allocator_{};
+    rclcpp::Subscription<pm::VehicleAngularVelocity>::SharedPtr rates_sub_;
+    rclcpp::Subscription<pm::ActuatorMotors>::SharedPtr motors_sub_;
+    rclcpp::Subscription<pm::ControlAllocatorStatus>::SharedPtr allocator_sub_;
     std::unique_ptr<ta::AeroController> controller_; ta::Request request_; ta::FlightOutput out_{};
     std::string stop_reason_; double soft_height_=1.5,soft_vertical_=1.;
     pm::VehicleAttitude att_{}; pm::VehicleLocalPosition pos_{}; pm::VehicleStatus status_{}; pm::VehicleLandDetected land_{};

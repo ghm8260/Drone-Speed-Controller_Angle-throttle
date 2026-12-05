@@ -58,8 +58,8 @@ void ThrottleSchedulerPX4::Configure(
   if (_sdf->HasElement("max_tilt_comp_deg")) this->maxTiltCompDeg = _sdf->Get<double>("max_tilt_comp_deg");
   if (_sdf->HasElement("feedforward_gain")) this->feedforwardGain = _sdf->Get<double>("feedforward_gain");
   if (_sdf->HasElement("collective_headroom_ratio")) this->collectiveHeadroomRatio = _sdf->Get<double>("collective_headroom_ratio");
-  // CAP80_OVERLAY: preserve original SDF, CT(J), motor mapping and individual motor limit.
-  this->collectiveHeadroomRatio = std::min(this->collectiveHeadroomRatio, 0.80);
+  // CAP85_OVERLAY: preserve original SDF, CT(J), motor mapping and individual motor limit.
+  this->collectiveHeadroomRatio = std::min(this->collectiveHeadroomRatio, 0.85);
   if (_sdf->HasElement("slew_rate_limit")) this->slewRateLimit = _sdf->Get<double>("slew_rate_limit");
   if (_sdf->HasElement("link_name")) this->linkName = _sdf->Get<std::string>("link_name");
   if (_sdf->HasElement("input_topic")) this->inputTopic = _sdf->Get<std::string>("input_topic");

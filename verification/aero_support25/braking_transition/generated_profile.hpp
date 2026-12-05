@@ -4,9 +4,9 @@
 #include <stdexcept>
 namespace ta=thrust_altitude;
 static const std::map<std::string,double> profile_values={{"forward_distance_limit_m",2000.0},
-{"planned_brake_distance_m",1500.0},
-{"target_collective",0.8},
-{"thrust_max",0.8},
+{"planned_brake_distance_m",1700.0},
+{"target_collective",0.85},
+{"thrust_max",0.85},
 {"capture_height_on_start",true},
 {"target_height_m",20.0},
 {"capture_yaw_on_start",true},
@@ -20,16 +20,16 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 {"initial_speed_mps",0.5},
 {"initial_tilt_deg",10.0},
 {"trial_duration_s",40.0},
-{"distance_braking_deceleration_mps2",10.5},
-{"distance_response_time_s",0.5},
+{"distance_braking_deceleration_mps2",18.0},
+{"distance_response_time_s",0.4},
 {"distance_margin_m",50.0},
 {"distance_tracking_guard",true},
-{"distance_nominal_tracking_lag_s",0.5},
+{"distance_nominal_tracking_lag_s",0.4},
 {"distance_tracking_lag_gain",4.0},
 {"distance_tracking_rate_min_deg_s",2.0},
 {"distance_tracking_error_min_deg",0.5},
 {"distance_tracking_lag_cap_s",2.5},
-{"recovery_stop_time_lag_gain",4.0},
+{"recovery_stop_time_lag_gain",3.0},
 {"transition_duration_s",5.0},
 {"transition_timeout_s",40.0},
 {"attitude_rate_deg_s",25.0},
@@ -55,6 +55,18 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 {"vertical_dob_tau_s",0.7},
 {"vertical_dob_motor_tau_s",0.025},
 {"vertical_integral_leak_tau_s",5.0},
+{"braking_coordination_enabled",true},
+{"braking_floor_collective",0.25},
+{"braking_floor_full_speed_mps",60.0},
+{"braking_floor_release_speed_mps",15.0},
+{"braking_motor_margin",0.06},
+{"braking_motor_preview_s",0.2},
+{"braking_floor_release_per_s",0.3},
+{"braking_tracking_soft_deg",6.0},
+{"braking_tracking_hard_deg",15.0},
+{"braking_rate_soft_deg_s",60.0},
+{"braking_rate_hard_deg_s",120.0},
+{"actuator_feedback_timeout_s",0.15},
 {"height_p",0.7},
 {"vertical_speed_p",2.0},
 {"vertical_speed_i",0.4},
@@ -79,14 +91,14 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 {"speed_prediction_vertical_limit_mps",1.0},
 {"speed_gain_release_ratio",0.5},
 {"recovery_thrust_slew_per_s",0.6},
-{"recovery_attitude_rate_deg_s",60.0},
+{"recovery_attitude_rate_deg_s",40.0},
 {"recovery_tracking_time_s",0.35},
 {"recovery_lead_max",2.0},
-{"recovery_deceleration_mps2",12.0},
-{"recovery_stop_time_s",3.0},
+{"recovery_deceleration_mps2",20.0},
+{"recovery_stop_time_s",1.5},
 {"horizontal_disturbance_tau_s",0.7},
 {"horizontal_disturbance_limit_mps2",6.0},
-{"recovery_acceleration_limit_mps2",14.0},
+{"recovery_acceleration_limit_mps2",24.0},
 {"recovery_velocity_p",0.6},
 {"recovery_timeout_s",70.0},
 {"recovery_speed_mps",0.5},
@@ -154,6 +166,17 @@ inline ta::FlightConfig verifiedConfig(){
         fc.vertical_dob_tau=number("vertical_dob_tau_s",.7);
         fc.vertical_dob_motor_tau=number("vertical_dob_motor_tau_s",.025);
         fc.vertical_integral_leak_tau=number("vertical_integral_leak_tau_s",5);
+        fc.braking_coordination=parameter<bool>("braking_coordination_enabled",true);
+        fc.braking_floor_collective=number("braking_floor_collective",.25);
+        fc.braking_floor_full_speed=number("braking_floor_full_speed_mps",60);
+        fc.braking_floor_release_speed=number("braking_floor_release_speed_mps",15);
+        fc.braking_motor_margin=number("braking_motor_margin",.08);
+        fc.braking_motor_preview=number("braking_motor_preview_s",.15);
+        fc.braking_floor_release_rate=number("braking_floor_release_per_s",.1);
+        fc.braking_tracking_soft=ta::radians(number("braking_tracking_soft_deg",6));
+        fc.braking_tracking_hard=ta::radians(number("braking_tracking_hard_deg",15));
+        fc.braking_rate_soft=ta::radians(number("braking_rate_soft_deg_s",60));
+        fc.braking_rate_hard=ta::radians(number("braking_rate_hard_deg_s",120));
         fc.aero.hover=c.hover_thrust; fc.aero.gravity=c.gravity;
         fc.aero.mass=number("aero_mass_kg",5);
         fc.aero.scheduler_gravity=number("aero_scheduler_gravity",9.81);

@@ -64,7 +64,11 @@ inline Forces forces(const AeroConfig &c,const Quaternion &q,double u,const Vect
     for(int i=0;i<3;++i) f.total_ned[i]=f.aero_ned[i]-R[i][2]*f.thrust;
     return f;
 }
-struct FlightState : State { Vector3 velocity_ned{}; double forward_distance_m=0; };
+struct FlightState : State { Vector3 velocity_ned{}; double forward_distance_m=0;
+    bool actuator_feedback_valid=false, torque_achieved=true;
+    Vector3 body_rates{};
+    std::array<double,4> motor_control{};
+};
 struct FlightConfig {
     Config vertical;
     bool coordinated_transition=false, vertical_dob=false;
@@ -72,6 +76,11 @@ struct FlightConfig {
     double coordination_height_guard=.5, coordination_vup_guard=.5;
     double coordination_attitude_tau_min=.1;
     double vertical_dob_tau=.7, vertical_dob_motor_tau=.025, vertical_integral_leak_tau=5;
+    bool braking_coordination=false;
+    double braking_floor_collective=.25, braking_floor_full_speed=60, braking_floor_release_speed=15;
+    double braking_motor_margin=.08, braking_floor_release_rate=.3, braking_motor_preview=.15;
+    double braking_tracking_soft=radians(6), braking_tracking_hard=radians(15);
+    double braking_rate_soft=radians(60), braking_rate_hard=radians(120);
     AeroConfig aero;
     double recovery_deceleration=2, recovery_acceleration_limit=4, recovery_velocity_p=.6, recovery_timeout=45;
     double recovery_speed=.5, recovery_vup=.2, recovery_height=.3;
@@ -104,6 +113,8 @@ struct FlightOutput : Output {
     double aero_up_N=0, ct_ratio=1, force_error_mps2=0, requested_pitch_rad=0;
     bool acceleration_limited=false, equilibrium_limited=false, handover_ready=false;
     bool speed_priority_active=false, recovery_requested=false;
+    double braking_floor=0, braking_authority_scale=1, motor_min=0, attitude_error_rad=0;
+    bool dob_frozen=false;
     bool coordination_limited=false;
     double coordination_scale=1, predicted_transition_height_error=0, modeled_collective=0;
     bool descent_allowed=false, distance_recovery_requested=false, planned_recovery_requested=false;
@@ -161,6 +172,16 @@ public:
                       c_.coordination_vup_guard,c_.coordination_attitude_tau_min,c_.vertical_dob_tau,
                       c_.vertical_dob_motor_tau,c_.vertical_integral_leak_tau})
             if(!std::isfinite(x)||x<=0) return false;
+        if(c_.braking_coordination) {
+            for(double x:{c_.braking_floor_collective,c_.braking_floor_full_speed,c_.braking_floor_release_speed,
+                          c_.braking_motor_margin,c_.braking_floor_release_rate,c_.braking_motor_preview,c_.braking_tracking_soft,
+                          c_.braking_tracking_hard,c_.braking_rate_soft,c_.braking_rate_hard})
+                if(!std::isfinite(x)||x<=0) return false;
+            if(c_.braking_floor_collective>=b.thrust_max || c_.braking_floor_collective<=b.thrust_min ||
+               c_.braking_floor_release_speed>=c_.braking_floor_full_speed || c_.braking_motor_margin>=.2 ||
+               c_.braking_tracking_soft>=c_.braking_tracking_hard || c_.braking_rate_soft>=c_.braking_rate_hard)
+                return false;
+        }
         if(c_.coordination_preview>c_.coordination_horizon || c_.coordination_horizon>1) return false;
         for(double x:positive) if(!std::isfinite(x)||x<=0) return false;
         for(double x:{a.cda_xy,a.cda_z,a.rotor_drag}) if(!std::isfinite(x)||x<0) return false;
@@ -168,6 +189,7 @@ public:
         if(!std::isfinite(a.perpendicular_force_scale)||a.perpendicular_force_scale!=.25) return false;
         if(!validation.reset(s,u)||!valid(s)) return false;
         q_=normalized(s.q_body_to_ned);entry_=q_;u_=u;last_=s.time_s;
+        braking_floor_=b.thrust_min;authority_scale_=1;previous_motor_differential_=0;motor_differential_rate_=0;
         tracking_previous_q_=normalized(s.q_body_to_ned);tracking_lag_=0;recovery_stop_time_=c_.recovery_stop_time;
         previous_velocity_=s.velocity_ned; horizontal_disturbance_={};
         previous_vup_=s.vertical_speed_mps;vertical_disturbance_=0;modeled_collective_=u;
@@ -178,7 +200,10 @@ public:
         return true;
     }
     void beginRecovery(const FlightState &s) {
-        if(!recovering_) { recovery_stop_time_=plannedStopTime(); recovering_=true; recovery_start_=s.time_s; settled_=0;integral_=0;priority_active_=false; recovery_height_target_=s.height_m;recovery_vertical_sp_=s.vertical_speed_mps; recovery_velocity_=s.velocity_ned; recovery_velocity_[2]=0; }
+        if(!recovering_) { recovery_stop_time_=plannedStopTime(); braking_floor_=std::min(u_,c_.braking_floor_collective);
+            double mean=0;for(double x:s.motor_control)mean+=x/4;
+            previous_motor_differential_=mean-*std::min_element(s.motor_control.begin(),s.motor_control.end());motor_differential_rate_=0;
+            recovering_=true; recovery_start_=s.time_s; settled_=0;integral_=0;priority_active_=false; recovery_height_target_=s.height_m;recovery_vertical_sp_=s.vertical_speed_mps; recovery_velocity_=s.velocity_ned; recovery_velocity_[2]=0; }
     }
     FlightOutput step(const FlightState &s,const Request &r) {
         FlightOutput out;
@@ -203,6 +228,36 @@ public:
             tracking_lag_=std::max(tracking_lag_,
                 std::min(c_.distance_tracking_lag_cap,tracking_error/actual_rate));
         }
+        authority_scale_=1;
+        const bool actuator_risk=c_.braking_coordination && (!s.torque_achieved ||
+            tracking_error>c_.braking_tracking_soft || length(s.body_rates)>c_.braking_rate_soft);
+        if(c_.braking_coordination&&recovering_) {
+            const double min_motor=*std::min_element(s.motor_control.begin(),s.motor_control.end());
+            double mean_motor=0;for(double m:s.motor_control)mean_motor+=m/4;
+            const double speed=std::hypot(s.velocity_ned[0],s.velocity_ned[1]);
+            const double f=clamp((speed-c_.braking_floor_release_speed)/
+                                (c_.braking_floor_full_speed-c_.braking_floor_release_speed),0.,1.);
+            const double base=b.thrust_min+(c_.braking_floor_collective-b.thrust_min)*f*f*(3-2*f);
+            // Observed motor differential is a reserve proxy, not a full torque allocator.
+            const double differential=mean_motor-min_motor;
+            motor_differential_rate_+=(-std::expm1(-dt/.05))*
+                (clamp((differential-previous_motor_differential_)/dt,-2.,2.)-motor_differential_rate_);
+            previous_motor_differential_=differential;
+            const double reserve=differential+c_.braking_motor_margin+
+                std::max(0.,motor_differential_rate_)*c_.braking_motor_preview;
+            const double error_scale=clamp((c_.braking_tracking_hard-tracking_error)/
+                (c_.braking_tracking_hard-c_.braking_tracking_soft),0.,1.);
+            const double rate_scale=clamp((c_.braking_rate_hard-length(s.body_rates))/
+                (c_.braking_rate_hard-c_.braking_rate_soft),0.,1.);
+            const double motor_scale=clamp((min_motor-c_.braking_motor_margin)/c_.braking_motor_margin,0.,1.);
+            authority_scale_=std::min({error_scale,rate_scale,motor_scale});
+            if(!s.torque_achieved)authority_scale_=0;
+            const double required=clamp(std::max(base,reserve+.08*(1-authority_scale_)),b.thrust_min,b.thrust_max);
+            braking_floor_=approach(braking_floor_,required,
+                (required>braking_floor_?c_.recovery_thrust_slew:c_.braking_floor_release_rate)*dt);
+            out.braking_floor=braking_floor_;out.braking_authority_scale=authority_scale_;
+            out.motor_min=min_motor;out.attitude_error_rad=tracking_error;
+        }
         out.tracking_lag_s=tracking_lag_;
         out.recovery_stop_time_s=recovering_?recovery_stop_time_:plannedStopTime();
         if(c_.forward_distance_limit>0){
@@ -210,7 +265,7 @@ public:
             out.remaining_distance_m=c_.forward_distance_limit-std::max(0.,s.forward_distance_m);
             if(c_.distance_tracking_guard) {
                 const double extra_response=c_.distance_tracking_lag_gain*
-                    std::max(0.,tracking_lag_/recoveryLeadGain()-c_.distance_nominal_tracking_lag);
+                    std::max(0.,(c_.braking_coordination?tracking_lag_:tracking_lag_/recoveryLeadGain())-c_.distance_nominal_tracking_lag);
                 const double stop_time=plannedStopTime();
                 const double tail_extra=.5*c_.distance_braking_deceleration*
                     (stop_time*stop_time-c_.recovery_stop_time*c_.recovery_stop_time);
@@ -244,7 +299,8 @@ public:
             acceleration(s.q_body_to_ned,modeled_collective_,previous_velocity_):previous_vertical_acc_;
         const double vertical_residual=(s.vertical_speed_mps-previous_vup_)/dt-predicted_vertical;
         const double vertical_alpha=c_.vertical_dob?-std::expm1(-dt/c_.vertical_dob_tau):alpha;
-        vertical_disturbance_+=vertical_alpha*(clamp(vertical_residual,-c_.vertical_disturbance_limit,c_.vertical_disturbance_limit)-vertical_disturbance_);
+        out.dob_frozen=c_.vertical_dob&&actuator_risk;
+        if(!out.dob_frozen) vertical_disturbance_+=vertical_alpha*(clamp(vertical_residual,-c_.vertical_disturbance_limit,c_.vertical_disturbance_limit)-vertical_disturbance_);
         if(c_.vertical_dob) integral_*=std::exp(-dt/c_.vertical_integral_leak_tau);
         const double target=-r.thrust_body[2], height_error=r.height_m-s.height_m;
         if(recovering_) recovery_height_target_=approach(recovery_height_target_,r.height_m,c_.recovery_height_slew*dt);
@@ -271,7 +327,7 @@ public:
             // decay the reference exponentially instead of braking at a constant
             // 2 m/s^2 until zero: attitude lag otherwise carries braking past stop.
             const double decay=std::min(c_.recovery_deceleration,
-                                        speed/recovery_stop_time_);
+                                        speed/recovery_stop_time_)*authority_scale_;
             const double scale=std::max(0.,speed-decay*dt)/std::max(speed,1e-9);
             for(int i=0;i<2;++i) {
                 recovery_feedforward_[i]=(scale-1)*recovery_velocity_[i]/dt;
@@ -296,7 +352,10 @@ public:
         if(!recovering_&&progress_ok) progress_=std::min(b.transition_duration_s,progress_+dt);
         const double fraction=progress_/b.transition_duration_s;
         const double smooth=fraction*fraction*fraction*(10+fraction*(-15+6*fraction));
-        if(recovering_) goal=recoveryLead(s.q_body_to_ned,goal,r.yaw_rad);
+        if(recovering_) {
+            goal=recoveryLead(s.q_body_to_ned,goal,r.yaw_rad);
+            if(c_.braking_coordination)goal=slerp(q_,goal,authority_scale_);
+        }
         const auto desired=(!recovering_&&fraction<1)?slerp(entry_,goal,smooth):goal;
         const double angle=distance(q_,desired);
         auto candidate=slerp(q_,desired,angle>1e-12?std::min(1.,(recovering_&&c_.recovery_attitude_rate>0?c_.recovery_attitude_rate:b.attitude_rate_rad_s)*dt/angle):1.);
@@ -322,6 +381,10 @@ public:
             compensation_q=slerp(s.q_body_to_ned,q_,-std::expm1(-c_.coordination_preview/attitudeTau()));
             for(int i=0;i<2;++i) compensation_v[i]+=previous_acceleration_[i]*c_.coordination_preview;
         }
+        if(c_.braking_coordination&&recovering_) {
+            // Short measured-rate prediction includes angular momentum during braking.
+            compensation_q=ratePrediction(s.q_body_to_ned,s.body_rates,c_.coordination_preview);
+        }
         const double compensation=collective(compensation_q,compensation_v,acc,compensation_feasible);
         // Retain altitude authority if tracking/model error invalidates fixed-thrust flight.
         if(holding_&&!priority_active_&&!progress_ok) { holding_=false;settled_=0;start_=s.time_s; }
@@ -336,7 +399,9 @@ public:
             }
         }
         const double desired_u=(!recovering_&&holding_)?target:compensation;
-        u_=approach(u_,desired_u,(recovering_&&c_.recovery_thrust_slew>0?c_.recovery_thrust_slew:b.thrust_slew_per_s)*dt);
+        double slew=recovering_&&c_.recovery_thrust_slew>0?c_.recovery_thrust_slew:b.thrust_slew_per_s;
+        if(c_.braking_coordination&&recovering_&&desired_u<u_)slew*=authority_scale_;
+        u_=approach(u_,desired_u,slew*dt);
         const auto f=forces(c_.aero,s.q_body_to_ned,u_,s.velocity_ned);
         const double achieved=-f.total_ned[2]/c_.aero.mass-c_.aero.gravity;
         const bool act_limited=!compensation_feasible||std::abs(u_-desired_u)>1e-6||(!recovering_&&!feasible);
@@ -366,7 +431,18 @@ public:
         return out;
     }
 private:
-    double modeled_collective_=0;
+    double modeled_collective_=0,braking_floor_=0,authority_scale_=1,previous_motor_differential_=0,motor_differential_rate_=0;
+    static Quaternion ratePrediction(const Quaternion &q,const Vector3 &w,double t) {
+        const double angle=length(w)*t;
+        if(angle<1e-10)return q;
+        const double k=std::sin(angle/2)/length(w);
+        Quaternion d{std::cos(angle/2),w[0]*k,w[1]*k,w[2]*k};
+        return normalized(Quaternion{
+            q[0]*d[0]-q[1]*d[1]-q[2]*d[2]-q[3]*d[3],
+            q[0]*d[1]+q[1]*d[0]+q[2]*d[3]-q[3]*d[2],
+            q[0]*d[2]-q[1]*d[3]+q[2]*d[0]+q[3]*d[1],
+            q[0]*d[3]+q[1]*d[2]-q[2]*d[1]+q[3]*d[0]});
+    }
     double attitudeTau() const {
         return std::max(c_.coordination_attitude_tau_min,tracking_lag_>0?tracking_lag_:c_.prediction_attitude_tau);
     }
@@ -391,7 +467,7 @@ private:
     }
     double plannedStopTime() const {
         return c_.distance_tracking_guard?
-            std::max(c_.recovery_stop_time,c_.recovery_stop_time_lag_gain*tracking_lag_/recoveryLeadGain()):c_.recovery_stop_time;
+            std::max(c_.recovery_stop_time,c_.recovery_stop_time_lag_gain*(c_.braking_coordination?tracking_lag_:tracking_lag_/recoveryLeadGain())):c_.recovery_stop_time;
     }
     double recoveryLeadGain() const {
         return clamp(tracking_lag_/c_.recovery_tracking_time,1.,c_.recovery_lead_max);
@@ -412,6 +488,11 @@ private:
         return lead;
     }
     bool valid(const FlightState &s) const {
+        if(c_.braking_coordination) {
+            if(!s.actuator_feedback_valid)return false;
+            for(double x:s.body_rates)if(!std::isfinite(x))return false;
+            for(double x:s.motor_control)if(!std::isfinite(x)||x<0||x>1)return false;
+        }
         if(!s.estimate_valid||!std::isfinite(s.time_s)||!std::isfinite(s.sample_time_s)||
            !std::isfinite(s.height_m)||!std::isfinite(s.vertical_speed_mps)||!std::isfinite(s.forward_distance_m)||
            s.sample_time_s>s.time_s||s.time_s-s.sample_time_s>c_.vertical.max_sample_age_s) return false;
@@ -423,7 +504,7 @@ private:
         return -forces(c_.aero,q,u,v).total_ned[2]/c_.aero.mass-c_.aero.gravity;
     }
     double collective(const Quaternion &q,const Vector3 &v,double acc,bool &feasible) const {
-        double lo=c_.vertical.thrust_min,hi=c_.vertical.thrust_max;
+        double lo=c_.braking_coordination&&recovering_?braking_floor_:c_.vertical.thrust_min,hi=c_.vertical.thrust_max;
         const double alo=acceleration(q,lo,v),ahi=acceleration(q,hi,v);
         feasible=alo<=acc&&acc<=ahi;
         if(!feasible) return std::abs(alo-acc)<std::abs(ahi-acc)?lo:hi;
@@ -541,11 +622,14 @@ private:
                                       -c_.recovery_acceleration_limit,c_.recovery_acceleration_limit);
         auto eval=[&](double pitch,bool &feasible) {
             const auto q=attitude(pitch,heading);
+            if(c_.braking_coordination&&distance(s.q_body_to_ned,preserveYaw(q,yaw))>c_.braking_tracking_hard) {
+                feasible=false;return 1e6;
+            }
             const double u=collective(q,s.velocity_ned,acc,feasible);
             const auto f=forces(c_.aero,q,u,s.velocity_ned);
             return (f.total_ned[0]*std::cos(heading)+f.total_ned[1]*std::sin(heading))/c_.aero.mass+disturbance-desired_acc;
         };
-        double best=0,error=1e9,chosen=0,distance_best=1e9;bool found=false;
+        double best=std::asin(clamp(2*(s.q_body_to_ned[0]*s.q_body_to_ned[2]-s.q_body_to_ned[3]*s.q_body_to_ned[1]),-1.,1.)),error=1e9,chosen=0,distance_best=1e9;bool found=false;
         const auto scan=[&](int steps) {
             double previous=-c_.vertical.tilt_max_rad,fp=0;bool previous_ok=false;
             for(int i=0;i<=steps;++i) {

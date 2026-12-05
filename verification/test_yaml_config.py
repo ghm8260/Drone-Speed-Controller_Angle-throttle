@@ -8,10 +8,10 @@ sys.path.insert(0,str(ROOT/'sitl'))
 import controller_config as config
 source,doc=config.load()
 params=doc['velocity_offboard']['ros__parameters']
-assert len(params)==122
+assert len(params)==134
 checks=[]
 def record(name):checks.append(name);print('PASS:',name)
-record('all 122 declared parameters explicitly present')
+record('all 134 declared parameters explicitly present')
 with tempfile.TemporaryDirectory(prefix='velocity_yaml_') as tmp:
     tmp=Path(tmp);profile=tmp/'custom.yaml'
     changed=copy.deepcopy(doc);v=changed['velocity_offboard']['ros__parameters']
@@ -22,8 +22,8 @@ with tempfile.TemporaryDirectory(prefix='velocity_yaml_') as tmp:
     assert normalized['velocity_offboard']['ros__parameters']['forward_distance_limit_m']==1200.
     assert type(normalized['velocity_offboard']['ros__parameters']['forward_distance_limit_m']) is float
     record('custom YAML values accepted and integers normalized to ROS double')
-    for name,value in [('forward_distance_limit_m',50),('distance_braking_deceleration_mps2',13),('planned_brake_distance_m',2000),('recovery_lead_max',.5),
-                       ('target_collective',.9),('coordination_preview_s',.3),('coordination_horizon_s',1.1),
+    for name,value in [('forward_distance_limit_m',50),('distance_braking_deceleration_mps2',25),('planned_brake_distance_m',2000),('recovery_lead_max',.5),
+                       ('target_collective',.9),('braking_floor_collective',.9),('braking_tracking_soft_deg',20),('actuator_feedback_timeout_s',.5),('coordination_preview_s',.3),('coordination_horizon_s',1.1),
                        ('coordination_height_guard_m',5),('coordination_vertical_guard_mps',1),('vertical_dob_tau_s',0),('speed_prediction_horizon_s',float('nan')),
                        ('capture_height_on_start','true'),('maximum_height_error_m',4)]:
         bad=copy.deepcopy(params);bad[name]=value

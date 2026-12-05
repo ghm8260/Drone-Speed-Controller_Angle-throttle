@@ -7,7 +7,7 @@ from controller_config import load
 _,doc=load()
 values=doc['velocity_offboard']['ros__parameters']
 node=(ROOT/'verification/aero_support25/ros2/velocity_offboard/src/node.cpp').read_text()
-body=node[node.index('        ta::Config c;'):node.index('        forward_limit_=fc.forward_distance_limit;')]
+body=node[node.index('        ta::Config c;'):node.index('        actuator_feedback_required_=fc.braking_coordination;')]
 items=',\n'.join('{'+json.dumps(k)+','+(str(v).lower() if type(v) is bool else str(v))+'}' for k,v in values.items())
 text='#pragma once\n#include <map>\n#include <string>\n#include <stdexcept>\nnamespace ta=thrust_altitude;\n'
 text+='static const std::map<std::string,double> profile_values={'+items+'};\n'

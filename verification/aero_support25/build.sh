@@ -27,6 +27,6 @@ python3 "$VELOCITY_ROOT/verification/test_yaml_config.py"
 
 bash "$experiment/distance_efficiency/run_adaptive.sh"
 
-bash "$experiment/braking_transition/run_production_matrix.sh"
 
-bash "$experiment/coordinated_dob/run.sh"
+
+bash "$experiment/braking_authority/run.sh"

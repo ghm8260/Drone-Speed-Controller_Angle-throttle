@@ -325,6 +325,30 @@
     {
       "name": "planned_point_logged",
       "passed": true
+    },
+    {
+      "name": "entry_actuator_watchdog",
+      "passed": true
+    },
+    {
+      "name": "actuator_feedback_loss_requests_hold",
+      "passed": true
+    },
+    {
+      "name": "actuator_feedback_loss_stops_output",
+      "passed": true
+    },
+    {
+      "name": "entry_rejects_missing_actuator_feedback",
+      "passed": true
+    },
+    {
+      "name": "entry_rejects_invalid_motor_feedback",
+      "passed": true
+    },
+    {
+      "name": "no_arm_takeoff_after_actuator_tests",
+      "passed": true
     }
   ]
 }

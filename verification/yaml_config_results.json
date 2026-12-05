@@ -1,7 +1,7 @@
 {
   "passed": true,
   "checks": [
-    "all 122 declared parameters explicitly present",
+    "all 134 declared parameters explicitly present",
     "custom YAML values accepted and integers normalized to ROS double",
     "missing/unknown/duplicate keys, invalid types, nonfinite and inconsistent limits rejected",
     "prepare freezes YAML values and matching metadata/hashes (isolated fixture; no simulator)",

@@ -92,3 +92,8 @@ sitl/agent.logpath
 
 /verification/aero_support25/coordinated_dob/compare
 /verification/aero_support25/coordinated_dob/check_guards
+
+/verification/aero_support25/braking_authority/matrix
+/verification/aero_support25/braking_authority/check_guards
+
+/verification/aero_support25/braking_authority/latest_validation.txt

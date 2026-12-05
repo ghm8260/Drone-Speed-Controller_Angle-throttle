@@ -20,6 +20,11 @@ def main(distance_m=None,config_path=None):
  procs=subprocess.run(['ps','-eo','comm,args'],capture_output=True,text=True,check=True).stdout
  if any('gz sim' in l or 'gz-sim-server' in l for l in procs.splitlines()):
   raise RuntimeError('Stop existing Gazebo before preparing a new experiment')
+ dds=base.PX4/'src/modules/uxrce_dds_client/dds_topics.yaml'
+ if cfg['braking_coordination_enabled']:
+  content=dds.read_text()
+  for topic in ['vehicle_angular_velocity','actuator_motors','control_allocator_status']:
+   assert '\n  - topic: /fmu/out/'+topic+'\n' in content,'Missing actuator DDS publication: '+topic
  base.prepare()
  run=Path((ROOT/'sitl/latest_run.txt').read_text().strip())
  assert run.parent==ROOT/'sitl/runs'
@@ -52,8 +57,8 @@ def main(distance_m=None,config_path=None):
   'name':'support25','perpendicular_force_scale':.25,
   'parallel_air_resistance':'unchanged at the same local air velocity/state',
   'original_t022_sdf_sha256':sha(run/'simulation/t022/model.sdf'),
-  'propulsion_scheduler':'original CT(J)/motor mapping; collective-only cap80 overlay',
-  'target_collective':cfg['target_collective'],'collective_limit':cfg['thrust_max'],'scheduler_collective_limit':.8,'capture_height_on_start':cfg['capture_height_on_start'],'speed_priority':cfg['speed_priority_enabled'],'height_recovery_m':cfg['recovery_height_trigger_m'],'height_stop_m':cfg['maximum_height_error_m'],'forward_distance_limit_m':float(distance_m),'distance_origin':'position and heading captured on accepted Offboard enable','efficiency_gate':cfg['speed_efficiency_gate'],'transition_s':cfg['transition_duration_s'],'recovery_deceleration_mps2':cfg['recovery_deceleration_mps2'],'distance_braking_deceleration_mps2':cfg['distance_braking_deceleration_mps2'],'controller_force_scale':.25,
+  'propulsion_scheduler':'original CT(J)/motor mapping; collective-only cap85 overlay',
+  'target_collective':cfg['target_collective'],'collective_limit':cfg['thrust_max'],'scheduler_collective_limit':.85,'capture_height_on_start':cfg['capture_height_on_start'],'speed_priority':cfg['speed_priority_enabled'],'height_recovery_m':cfg['recovery_height_trigger_m'],'height_stop_m':cfg['maximum_height_error_m'],'forward_distance_limit_m':float(distance_m),'distance_origin':'position and heading captured on accepted Offboard enable','efficiency_gate':cfg['speed_efficiency_gate'],'transition_s':cfg['transition_duration_s'],'recovery_deceleration_mps2':cfg['recovery_deceleration_mps2'],'distance_braking_deceleration_mps2':cfg['distance_braking_deceleration_mps2'],'controller_force_scale':.25,
   'pitch_detector_limit_deg':80,'pitch_detector_trigger_s':.3,
   'scope':'offline preparation only; no flight, synthetic force sensitivity overlay'}
  report['experiment']['distance_tracking_guard']=cfg['distance_tracking_guard']
@@ -61,8 +66,11 @@ def main(distance_m=None,config_path=None):
              'coordinated_transition_enabled','vertical_dob_enabled','coordination_preview_s','coordination_horizon_s',
              'coordination_height_guard_m','coordination_vertical_guard_mps','coordination_attitude_tau_min_s',
              'vertical_dob_tau_s','vertical_dob_motor_tau_s','vertical_integral_leak_tau_s',
-             'attitude_rate_deg_s','thrust_slew_per_s']:
+             'attitude_rate_deg_s','thrust_slew_per_s',
+             'braking_coordination_enabled','braking_floor_collective','braking_motor_margin','braking_motor_preview_s']:
   report['experiment'][key]=cfg[key]
+ if cfg['braking_coordination_enabled']:
+  target=run/'dds_topics.yaml';shutil.copy2(dds,target);report['files']['dds_topics.yaml']=sha(target)
  report['controller_config']={'source':str(source_config),'source_sha256':sha(source_config),'distance_cli_override_m':distance_m if distance_override else None}
  tmp=run/'manifest.json.tmp';tmp.write_text(json.dumps(report,indent=2));tmp.replace(run/'manifest.json')
  base.verify()

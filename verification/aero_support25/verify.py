@@ -18,7 +18,7 @@ def verify(config_path=None):
  assert float(params['FD_FAIL_P_TTRI']['min'])<=.3<=float(params['FD_FAIL_P_TTRI']['max'])
  # Scheduler differs only by the explicit collective cap; physical mapping and CT(J) unchanged.
  original=(ROOT/'sitl/vendor/plugins/ThrottleSchedulerPX4.cc').read_text()
- cap_patch='\n  // CAP80_OVERLAY: preserve original SDF, CT(J), motor mapping and individual motor limit.\n  this->collectiveHeadroomRatio = std::min(this->collectiveHeadroomRatio, 0.80);'
+ cap_patch='\n  // CAP85_OVERLAY: preserve original SDF, CT(J), motor mapping and individual motor limit.\n  this->collectiveHeadroomRatio = std::min(this->collectiveHeadroomRatio, 0.85);'
  assert (HERE/'plugins/ThrottleSchedulerPX4.cc').read_text().replace(cap_patch,'')==original
  assert cfg['aero_perpendicular_force_scale']==.25
  for f in ['AnisotropicDrag','T022MulticopterMotorModel','ThrottleSchedulerPX4']:

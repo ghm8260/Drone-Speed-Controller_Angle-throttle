@@ -17,7 +17,8 @@ SITL = ROOT / 'sitl'
 PX4 = Path(os.environ.get('VELOCITY_PX4', Path.home() / 'PX4-Autopilot'))
 TRACKING = Path(os.environ.get('VELOCITY_TRACKING', Path.home() / 'tracking/project'))
 NAMES = ['VehicleAttitude', 'VehicleLocalPosition', 'VehicleStatus', 'VehicleLandDetected',
-         'VehicleAttitudeSetpoint', 'OffboardControlMode', 'VehicleCommand', 'VehicleCommandAck']
+         'VehicleAttitudeSetpoint', 'OffboardControlMode', 'VehicleCommand', 'VehicleCommandAck',
+         'ActuatorMotors','ControlAllocatorStatus','VehicleAngularVelocity']
 
 def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()

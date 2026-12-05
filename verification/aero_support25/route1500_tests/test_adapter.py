@@ -12,7 +12,8 @@ assert os.environ.get('ROS_DOMAIN_ID') == '87', 'Dedicated offline test domain r
 import rclpy
 from rclpy.qos import qos_profile_sensor_data
 from px4_msgs.msg import (VehicleAttitude, VehicleLocalPosition, VehicleStatus,
-    VehicleLandDetected, VehicleCommand, VehicleAttitudeSetpoint, OffboardControlMode)
+    VehicleLandDetected, VehicleCommand, VehicleAttitudeSetpoint, OffboardControlMode,
+    VehicleAngularVelocity,ActuatorMotors,ControlAllocatorStatus)
 from std_srvs.srv import SetBool, Trigger
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -32,6 +33,12 @@ def main():
     names = ['vehicle_attitude', 'vehicle_local_position', 'vehicle_status', 'vehicle_land_detected']
     pubs = [node.create_publisher(type(m), topic(type(m), '/fmu/out/'+n), qos_profile_sensor_data) for m,n in zip(messages,names)]
     att,pos,status,land = messages
+    rates=VehicleAngularVelocity();motors=ActuatorMotors();allocation=ControlAllocatorStatus()
+    motors.control=[.188]*len(motors.control);allocation.torque_setpoint_achieved=True;allocation.thrust_setpoint_achieved=True
+    extra_messages=[rates,motors,allocation]
+    extra_pubs=[node.create_publisher(type(m),'/fmu/out/'+name,qos_profile_sensor_data) for m,name in
+        zip(extra_messages,['vehicle_angular_velocity','actuator_motors','control_allocator_status'])]
+    actuator_enabled=True
     att.q = [1.,0.,0.,0.]
     pos.z=-60.; pos.vz=0.; pos.z_valid=pos.v_z_valid=pos.xy_valid=pos.v_xy_valid=True
     status.arming_state=VehicleStatus.ARMING_STATE_ARMED
@@ -63,6 +70,11 @@ def main():
             if feedback:
                 stamp=node.get_clock().now().nanoseconds//1000+source_shift_us
                 current=time.monotonic()
+                if actuator_enabled:
+                    for p,m in zip(extra_pubs,extra_messages):
+                        m.timestamp=stamp
+                        if hasattr(m,'timestamp_sample') and not freeze_samples:m.timestamp_sample=stamp
+                        p.publish(m)
                 for i,(p,m) in enumerate(zip(pubs,messages)):
                     if i==3 and not land_enabled: continue
                     if current-last_published[i]<periods[i]: continue
@@ -106,7 +118,7 @@ def main():
         check('offboard_mode_request',any(m.param2==6 for m in commands))
         check('active_attitude_output_with_1hz_land_and_2hz_status',counts['att']>10)
         check('finite_normalized_outputs',all(all(math.isfinite(x) for x in [*m.q_d,*m.thrust_body]) and
-            abs(sum(x*x for x in m.q_d)-1)<1e-5 and -.800001<=m.thrust_body[2]<0 and all(x==0 for x in m.thrust_body[:2]) for m in outputs))
+            abs(sum(x*x for x in m.q_d)-1)<1e-5 and -PROFILE['thrust_max']-1e-6<=m.thrust_body[2]<0 and all(x==0 for x in m.thrust_body[:2]) for m in outputs))
         check('initial_thrust_matches_profile',abs(outputs[0].thrust_body[2]+.188)<1e-6)
         # Reproduce a ~238 ms XRCE offset correction in either direction.
         # All samples remain within the original source freshness bounds.
@@ -226,6 +238,17 @@ def main():
         check('distance_budget_logged','Controlled recovery: forward distance stopping budget' in text)
         check('distance_boundary_logged','Disabled: forward distance boundary exceeded' in text)
         check('planned_point_logged','Controlled recovery: planned braking distance reached' in text)
+        pos.xy_reset_counter=0;pos.x=0.;pos.vx=0.;last_published[:]=[0.]*4;pump(.3)
+        check('entry_actuator_watchdog',enable(True).success);pump(3)
+        actuator_enabled=False;pump(.4);n=counts['att'];pump(.2)
+        check('actuator_feedback_loss_requests_hold',status.nav_state==VehicleStatus.NAVIGATION_STATE_AUTO_LOITER)
+        check('actuator_feedback_loss_stops_output',counts['att']==n)
+        check('entry_rejects_missing_actuator_feedback',not enable(True).success)
+        actuator_enabled=True;pump(.3)
+        motors.control[0]=float('nan');pump(.2)
+        check('entry_rejects_invalid_motor_feedback',not enable(True).success)
+        motors.control[0]=.188;pump(.3)
+        check('no_arm_takeoff_after_actuator_tests',all(m.command==VehicleCommand.VEHICLE_CMD_DO_SET_MODE for m in commands))
         report['passed']=True
     finally:
         process.terminate()

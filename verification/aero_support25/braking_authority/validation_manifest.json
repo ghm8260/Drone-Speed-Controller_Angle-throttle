@@ -1,0 +1,26 @@
+{
+  "source_sha256": {
+    "config/controller.yaml": "93b6603af832f996fc7bc1455ff167ab45769696415b715a8e691ea0aca3cd37",
+    "verification/aero_support25/controller/aero_thrust_altitude_controller.hpp": "c302cd558e975cb19dd9043b05ee0a92425f8ff00931c5164036b3960400d8b2",
+    "verification/aero_support25/ros2/velocity_offboard/src/node.cpp": "17b83f2f2f5781df0df5ccf6d35d35a1df140f5a226c258d4bda1cfc69b43c30",
+    "verification/aero_support25/plugins/ThrottleSchedulerPX4.cc": "947f58f26e43b8bbc2b84e25e1b9ab091b3d4c4b1e226b22b4ab50cf7a2bed56",
+    "verification/aero_support25/install/velocity_offboard/lib/velocity_offboard/controller": "af205412d4ff415e621487458f548477f03bbec39e7e4ca04a30711ed6142e6a"
+  },
+  "final_sitl": [
+    "20261205T122012431345Z",
+    "20261205T122329266749Z"
+  ],
+  "offline_cases": 15,
+  "adapter_checks": 87,
+  "yaml_parameters": 134,
+  "final_binary_executable_sections_equal_to_test_binary": [
+    ".text",
+    ".rodata",
+    ".data",
+    ".init",
+    ".fini",
+    ".eh_frame"
+  ],
+  "px4_head": "f051a9d4e75fb0abf2babc309a977c814f44fb37",
+  "px4_binary_sha256": "ee4bf3eef63f59a4e0704b9bf8fe04d7895a1a542fef39b8bfed3d817883d52b"
+}
