@@ -44,8 +44,11 @@ case "$action" in
     cd "$run"
     "$VELOCITY_PX4/build/px4_sitl_default/bin/px4" -w "$run" -s etc/init.d-posix/rcS "$run/etc" 2>&1 | tee "$run/px4_console.log"
     ;;
+  rc)
+    exec python3 "$VELOCITY_ROOT/sitl/rc_switch.py"
+    ;;
   controller)
     "$run/controller" --ros-args --params-file "$run/controller.yaml" 2>&1 | tee -a "$run/controller.log"
     ;;
-  *) echo 'Usage: bash sitl/run.sh {gazebo|px4|agent|agent-stop|controller|controller-update|status}'; exit 2 ;;
+  *) echo 'Usage: bash sitl/run.sh {gazebo|px4|agent|agent-stop|controller|controller-update|rc|status}'; exit 2 ;;
 esac

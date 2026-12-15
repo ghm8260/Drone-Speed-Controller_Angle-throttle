@@ -1,0 +1,808 @@
+{
+  "controller_identical_across_runs": false,
+  "reports": [
+    {
+      "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T053640790410Z",
+      "case": "corrected130",
+      "plant_factors": [
+        1.3,
+        1.0,
+        1.0
+      ],
+      "fixed_hashes": {
+        "controller": "f5407d0fa5e2734fa6d726328bb7301d49e67ec81ceccc6ab6be33bfad674807",
+        "controller.yaml": "31aebcfe6c561c29bab7066ca2a243d54dc9866e538492d958e75092e0565d30",
+        "node.cpp": "89e418f836f5e5a25cd3ec8914b58750462f53458f0011492c0f3eaf22d38460",
+        "aero_thrust_altitude_controller.hpp": "34939427f56a2ef57b50764cb9d509b45fdcc23a6c288751210a0ac1ae777453",
+        "thrust_altitude_controller.hpp": "7d9a66b9d689f463cf9f5e69fc64e006d94678ceb6ea79ccf9e2915a86481a51"
+      },
+      "snapshot_hashes_match": true,
+      "normal_handover": false,
+      "brake_reasons": [
+        "forward distance stopping budget"
+      ],
+      "disable_reasons": [
+        "forward distance boundary exceeded"
+      ],
+      "controller_fault": false,
+      "diagnostic_rate_hz": 1,
+      "automatic_test": {
+        "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T053640790410Z",
+        "passed": false,
+        "software_only": true,
+        "checks": [
+          {
+            "name": "ready_without_attitude_output",
+            "passed": true
+          },
+          {
+            "name": "automatic_exit_is_hold",
+            "passed": true
+          },
+          {
+            "name": "normal_braking_handover_logged",
+            "passed": false
+          },
+          {
+            "name": "distance_braking_logged",
+            "passed": true
+          },
+          {
+            "name": "held_on_does_not_reenter",
+            "passed": true
+          },
+          {
+            "name": "no_fault_during_full_flight",
+            "passed": true
+          },
+          {
+            "name": "one_reference_capture",
+            "passed": true
+          },
+          {
+            "name": "stopped_inside_2000m",
+            "passed": false
+          },
+          {
+            "name": "height_within_5m",
+            "passed": true
+          },
+          {
+            "name": "stable_hold_height_speed",
+            "passed": true
+          },
+          {
+            "name": "controller_only_requests_hold",
+            "passed": true
+          },
+          {
+            "name": "bumpless_entry_collective",
+            "passed": true
+          }
+        ],
+        "rc_path": "loopback MAVLink RC_CHANNELS_OVERRIDE -> input_rc -> rc_update -> manual_control -> commander",
+        "loaded_scheduler_paths": [
+          "/home/ghm8260/Px4_velocity/sitl/runs/20261206T053640790410Z/plugins/libThrottleSchedulerPX4.so"
+        ],
+        "brake_reason": [
+          "forward distance stopping budget"
+        ],
+        "full_flight_metrics": {
+          "reference_height_m": 50.14,
+          "reference_x_m": -0.01,
+          "reference_y_m": -0.015,
+          "max_speed_kmh": 318.29944833199676,
+          "height_min_delta_m": -0.6900335693359381,
+          "height_max_delta_m": 1.891661987304687,
+          "max_forward_m": 2010.041172722513,
+          "stopped_forward_m": 2009.9679871528792,
+          "last_height_error_m": 0.03428588867187443,
+          "last_speed_mps": 0.034798146958534545,
+          "minimum_forward_velocity_mps": -0.03372056471702486
+        },
+        "no_material_reverse_motion": true,
+        "captured_initial_collective": 0.144409,
+        "first_sent_collective": 0.14440880715847015,
+        "ending": "Owned software test ended in Hold; no external vehicle connection",
+        "scheduler_redistribution": "off"
+      },
+      "physical_motor_kT_observed": [
+        2.3153e-05,
+        2.3153e-05,
+        2.3153e-05,
+        2.3153e-05
+      ],
+      "physical_motor_kT_verified": true,
+      "flight_entered": true,
+      "reference_height_m": 50.1402,
+      "peak_speed_kmh": 318.2994384765625,
+      "height_delta_m": [
+        -0.6902351379394531,
+        1.8915061950683594
+      ],
+      "offboard_height_delta_m": [
+        -0.6902351379394531,
+        1.8915061950683594
+      ],
+      "vertical_speed_range_mps": [
+        -0.9958117008209229,
+        2.1238174438476562
+      ],
+      "brake_forward_m": 1678.4180912196903,
+      "brake_speed_kmh": 318.24230824090773,
+      "brake_elapsed_s": 24.225970958709716,
+      "stopped_forward_m": 2009.9669032567404,
+      "max_forward_m": 2010.0411879104,
+      "boundary_margin_m": -10.041187910399913,
+      "stop_elapsed_s": 39.63999999999999,
+      "brake_to_stop_distance_m": 331.5488120370501,
+      "hold_observed_s": 31.135999999999996,
+      "hold_speed_mps": 6.080309867858887,
+      "hold_forward_m": 2000.1574836976754,
+      "hold_height_error_m": 0.037876129150390625,
+      "last_speed_mps": 0.035765279084444046,
+      "last_height_error_m": 0.034503936767578125,
+      "post_hold_height_delta_m": [
+        0.028247833251953125,
+        0.061359405517578125
+      ],
+      "minimum_forward_velocity_after_brake_mps": -0.034665180248961605,
+      "retreat_m": 0.06036833165103417,
+      "failsafe": false,
+      "ulog_dropouts": 0,
+      "time_alignment": "Controller event + median PX4 timesync offset; event positions approximate; origin rounded in log",
+      "pitch_failure": false,
+      "motor_min_offboard": 0.13196685910224915,
+      "motor_max_offboard": 0.8762434720993042,
+      "motor_zero_samples_brake": 0,
+      "motor_max_samples_offboard": 0,
+      "collective_range": [
+        0.14339298009872437,
+        0.8500000238418579
+      ],
+      "dob_all": {
+        "range_mps2": [
+          -0.16161,
+          0.142723
+        ],
+        "near_limit_samples": 0,
+        "samples": 31,
+        "near_limit_sample_fraction": 0.0,
+        "frozen_samples": 3,
+        "max_attitude_error_deg": 8.16965,
+        "acceleration_limited_samples": 2
+      },
+      "dob_accel": {
+        "range_mps2": [
+          -0.0890007,
+          0.142723
+        ],
+        "near_limit_samples": 0,
+        "samples": 24,
+        "near_limit_sample_fraction": 0.0,
+        "frozen_samples": 1,
+        "max_attitude_error_deg": 0.0,
+        "acceleration_limited_samples": 0
+      },
+      "dob_brake": {
+        "range_mps2": [
+          -0.16161,
+          -0.0136929
+        ],
+        "near_limit_samples": 0,
+        "samples": 7,
+        "near_limit_sample_fraction": 0.0,
+        "frozen_samples": 2,
+        "max_attitude_error_deg": 8.16965,
+        "acceleration_limited_samples": 2
+      },
+      "active_feedback_valid": true,
+      "transition_freeze_outside_corridor": [
+        {
+          "t": 58.642093896865845,
+          "h_error": -0.690269,
+          "vz_up": -0.0565679,
+          "forward_m": 95.8262,
+          "u": 0.831294,
+          "vertical_disturbance": 0.0389923,
+          "pitch_goal_deg": -75.1256,
+          "commanded_pitch_deg": -74.78904724121094
+        }
+      ],
+      "last_brake_diagnostics": [
+        {
+          "h_error": 1.81073,
+          "vz_up": 0.640497,
+          "speed": 58.4401,
+          "u": 0.263545,
+          "vertical_disturbance": -0.10751,
+          "attitude_error_deg": 1.05568,
+          "brake_floor": 0.249475,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": 1.56579,
+          "vz_up": -0.850708,
+          "speed": 49.8562,
+          "u": 0.259388,
+          "vertical_disturbance": -0.109535,
+          "attitude_error_deg": 3.60781,
+          "brake_floor": 0.224595,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": 0.659698,
+          "vz_up": -0.869534,
+          "speed": 41.7522,
+          "u": 0.201998,
+          "vertical_disturbance": -0.0714243,
+          "attitude_error_deg": 4.65152,
+          "brake_floor": 0.17903,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": 0.0539703,
+          "vz_up": -0.400163,
+          "speed": 28.8685,
+          "u": 0.151568,
+          "vertical_disturbance": -0.0671377,
+          "attitude_error_deg": 7.73363,
+          "brake_floor": 0.0952795,
+          "dob_frozen": 1.0
+        },
+        {
+          "h_error": -0.0353394,
+          "vz_up": 0.0248213,
+          "speed": 17.387,
+          "u": 0.150211,
+          "vertical_disturbance": -0.0671377,
+          "attitude_error_deg": 8.16965,
+          "brake_floor": 0.0806818,
+          "dob_frozen": 1.0
+        },
+        {
+          "h_error": 0.0324173,
+          "vz_up": 0.0500405,
+          "speed": 9.95753,
+          "u": 0.157921,
+          "vertical_disturbance": -0.0136929,
+          "attitude_error_deg": 0.110745,
+          "brake_floor": 0.0634229,
+          "dob_frozen": 0.0
+        }
+      ],
+      "near_dob_limit_definition": "abs(filtered estimate)>=1.45 m/s2 of configured 1.5 m/s2 limit; 1 Hz diagnostic samples, not exact internal clipping duty",
+      "source_clock_jumps_max": 0.0,
+      "passed_requested_mission": false,
+      "stopped_inside_boundary": false
+    },
+    {
+      "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T053420223894Z",
+      "case": "corrected70",
+      "plant_factors": [
+        0.7,
+        1.0,
+        1.0
+      ],
+      "fixed_hashes": {
+        "controller": "f5407d0fa5e2734fa6d726328bb7301d49e67ec81ceccc6ab6be33bfad674807",
+        "controller.yaml": "f1239bad9d7e12edf2474403e63cec2851c35639217c7a24003f489eee1e48c8",
+        "node.cpp": "89e418f836f5e5a25cd3ec8914b58750462f53458f0011492c0f3eaf22d38460",
+        "aero_thrust_altitude_controller.hpp": "34939427f56a2ef57b50764cb9d509b45fdcc23a6c288751210a0ac1ae777453",
+        "thrust_altitude_controller.hpp": "7d9a66b9d689f463cf9f5e69fc64e006d94678ceb6ea79ccf9e2915a86481a51"
+      },
+      "snapshot_hashes_match": true,
+      "normal_handover": true,
+      "brake_reasons": [
+        "planned braking distance reached"
+      ],
+      "disable_reasons": [
+        "Hold/mode change confirmed"
+      ],
+      "controller_fault": false,
+      "diagnostic_rate_hz": 1,
+      "automatic_test": {
+        "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T053420223894Z",
+        "passed": true,
+        "software_only": true,
+        "checks": [
+          {
+            "name": "ready_without_attitude_output",
+            "passed": true
+          },
+          {
+            "name": "automatic_exit_is_hold",
+            "passed": true
+          },
+          {
+            "name": "normal_braking_handover_logged",
+            "passed": true
+          },
+          {
+            "name": "distance_braking_logged",
+            "passed": true
+          },
+          {
+            "name": "held_on_does_not_reenter",
+            "passed": true
+          },
+          {
+            "name": "no_fault_during_full_flight",
+            "passed": true
+          },
+          {
+            "name": "one_reference_capture",
+            "passed": true
+          },
+          {
+            "name": "stopped_inside_2000m",
+            "passed": true
+          },
+          {
+            "name": "height_within_5m",
+            "passed": true
+          },
+          {
+            "name": "stable_hold_height_speed",
+            "passed": true
+          },
+          {
+            "name": "controller_only_requests_hold",
+            "passed": true
+          },
+          {
+            "name": "bumpless_entry_collective",
+            "passed": true
+          }
+        ],
+        "rc_path": "loopback MAVLink RC_CHANNELS_OVERRIDE -> input_rc -> rc_update -> manual_control -> commander",
+        "loaded_scheduler_paths": [
+          "/home/ghm8260/Px4_velocity/sitl/runs/20261206T053420223894Z/plugins/libThrottleSchedulerPX4.so"
+        ],
+        "brake_reason": [
+          "planned braking distance reached"
+        ],
+        "full_flight_metrics": {
+          "reference_height_m": 50.202,
+          "reference_x_m": -0.006,
+          "reference_y_m": -0.004,
+          "max_speed_kmh": 263.70534526230267,
+          "height_min_delta_m": -0.04829821777343568,
+          "height_max_delta_m": 0.5459248046875018,
+          "max_forward_m": 1919.3683560415952,
+          "stopped_forward_m": 1919.3180754329655,
+          "last_height_error_m": -0.001247741699216931,
+          "last_speed_mps": 0.0029861840095293953,
+          "minimum_forward_velocity_mps": -0.03072224837584924
+        },
+        "no_material_reverse_motion": true,
+        "captured_initial_collective": 0.267743,
+        "first_sent_collective": 0.26774317026138306,
+        "ending": "Owned software test ended in Hold; no external vehicle connection",
+        "scheduler_redistribution": "off"
+      },
+      "physical_motor_kT_observed": [
+        1.2467e-05,
+        1.2467e-05,
+        1.2467e-05,
+        1.2467e-05
+      ],
+      "physical_motor_kT_verified": true,
+      "flight_entered": true,
+      "reference_height_m": 50.2015,
+      "peak_speed_kmh": 263.7053527832031,
+      "height_delta_m": [
+        -0.04779815673828125,
+        0.5464248657226562
+      ],
+      "offboard_height_delta_m": [
+        -0.04779815673828125,
+        0.5464248657226562
+      ],
+      "vertical_speed_range_mps": [
+        -0.4073183536529541,
+        0.7244676351547241
+      ],
+      "brake_forward_m": 1702.0768168488871,
+      "brake_speed_kmh": 263.5369622753933,
+      "brake_elapsed_s": 28.684820159912114,
+      "stopped_forward_m": 1919.3155778753674,
+      "max_forward_m": 1919.3683871559565,
+      "boundary_margin_m": 80.6316128440435,
+      "stop_elapsed_s": 40.364,
+      "brake_to_stop_distance_m": 217.23876102648023,
+      "hold_observed_s": 31.372,
+      "hold_speed_mps": 0.05763565190136471,
+      "hold_forward_m": 1919.306346451105,
+      "hold_height_error_m": 0.0017967224121093275,
+      "last_speed_mps": 0.0033923457376658916,
+      "last_height_error_m": -0.00246429443359375,
+      "post_hold_height_delta_m": [
+        -0.0096588134765625,
+        0.0228271484375
+      ],
+      "minimum_forward_velocity_after_brake_mps": -0.03072224837584924,
+      "retreat_m": 0.055902449566929135,
+      "failsafe": false,
+      "ulog_dropouts": 0,
+      "time_alignment": "Controller event + median PX4 timesync offset; event positions approximate; origin rounded in log",
+      "pitch_failure": false,
+      "motor_min_offboard": 0.10590977966785431,
+      "motor_max_offboard": 0.874538004398346,
+      "motor_zero_samples_brake": 0,
+      "motor_max_samples_offboard": 0,
+      "collective_range": [
+        0.25610077381134033,
+        0.8500000238418579
+      ],
+      "dob_all": {
+        "range_mps2": [
+          -0.0649187,
+          0.0795607
+        ],
+        "near_limit_samples": 0,
+        "samples": 40,
+        "near_limit_sample_fraction": 0.0,
+        "frozen_samples": 4,
+        "max_attitude_error_deg": 10.0128,
+        "acceleration_limited_samples": 0
+      },
+      "dob_accel": {
+        "range_mps2": [
+          -0.0649187,
+          0.0795607
+        ],
+        "near_limit_samples": 0,
+        "samples": 28,
+        "near_limit_sample_fraction": 0.0,
+        "frozen_samples": 0,
+        "max_attitude_error_deg": 0.0,
+        "acceleration_limited_samples": 0
+      },
+      "dob_brake": {
+        "range_mps2": [
+          -0.00444708,
+          0.0729967
+        ],
+        "near_limit_samples": 0,
+        "samples": 11,
+        "near_limit_sample_fraction": 0.0,
+        "frozen_samples": 4,
+        "max_attitude_error_deg": 10.0128,
+        "acceleration_limited_samples": 0
+      },
+      "active_feedback_valid": true,
+      "transition_freeze_outside_corridor": [],
+      "last_brake_diagnostics": [
+        {
+          "h_error": -0.00636292,
+          "vz_up": -0.0236893,
+          "speed": 10.4737,
+          "u": 0.294722,
+          "vertical_disturbance": 0.0602015,
+          "attitude_error_deg": 3.51503,
+          "brake_floor": 0.0651599,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": -0.0135269,
+          "vz_up": 0.0112854,
+          "speed": 5.28594,
+          "u": 0.281051,
+          "vertical_disturbance": 0.0330483,
+          "attitude_error_deg": 2.17052,
+          "brake_floor": 0.0673203,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": 0.00798798,
+          "vz_up": 0.00936473,
+          "speed": 2.4467,
+          "u": 0.271431,
+          "vertical_disturbance": 0.0202628,
+          "attitude_error_deg": 1.86029,
+          "brake_floor": 0.0642089,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": 0.0127029,
+          "vz_up": -0.00256008,
+          "speed": 1.08043,
+          "u": 0.268923,
+          "vertical_disturbance": 0.00973471,
+          "attitude_error_deg": 1.09894,
+          "brake_floor": 0.0620589,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": 0.0132523,
+          "vz_up": -0.008898,
+          "speed": 0.448355,
+          "u": 0.268528,
+          "vertical_disturbance": 0.00426694,
+          "attitude_error_deg": 0.623923,
+          "brake_floor": 0.0611391,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": -0.00553131,
+          "vz_up": 0.000580114,
+          "speed": 0.15781,
+          "u": 0.268807,
+          "vertical_disturbance": -0.00444708,
+          "attitude_error_deg": 0.359338,
+          "brake_floor": 0.0602719,
+          "dob_frozen": 0.0
+        }
+      ],
+      "near_dob_limit_definition": "abs(filtered estimate)>=1.45 m/s2 of configured 1.5 m/s2 limit; 1 Hz diagnostic samples, not exact internal clipping duty",
+      "source_clock_jumps_max": 0.0,
+      "passed_requested_mission": true,
+      "stopped_inside_boundary": true
+    },
+    {
+      "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T053204330442Z",
+      "case": "nominal",
+      "plant_factors": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "fixed_hashes": {
+        "controller": "f5407d0fa5e2734fa6d726328bb7301d49e67ec81ceccc6ab6be33bfad674807",
+        "controller.yaml": "25a1fe19915a6b62871ccdced10c70db0444403e2f28cced2478cb04fe8e5e97",
+        "node.cpp": "89e418f836f5e5a25cd3ec8914b58750462f53458f0011492c0f3eaf22d38460",
+        "aero_thrust_altitude_controller.hpp": "34939427f56a2ef57b50764cb9d509b45fdcc23a6c288751210a0ac1ae777453",
+        "thrust_altitude_controller.hpp": "7d9a66b9d689f463cf9f5e69fc64e006d94678ceb6ea79ccf9e2915a86481a51"
+      },
+      "snapshot_hashes_match": true,
+      "normal_handover": true,
+      "brake_reasons": [
+        "planned braking distance reached"
+      ],
+      "disable_reasons": [
+        "Hold/mode change confirmed"
+      ],
+      "controller_fault": false,
+      "diagnostic_rate_hz": 1,
+      "automatic_test": {
+        "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T053204330442Z",
+        "passed": true,
+        "software_only": true,
+        "checks": [
+          {
+            "name": "ready_without_attitude_output",
+            "passed": true
+          },
+          {
+            "name": "automatic_exit_is_hold",
+            "passed": true
+          },
+          {
+            "name": "normal_braking_handover_logged",
+            "passed": true
+          },
+          {
+            "name": "distance_braking_logged",
+            "passed": true
+          },
+          {
+            "name": "held_on_does_not_reenter",
+            "passed": true
+          },
+          {
+            "name": "no_fault_during_full_flight",
+            "passed": true
+          },
+          {
+            "name": "one_reference_capture",
+            "passed": true
+          },
+          {
+            "name": "stopped_inside_2000m",
+            "passed": true
+          },
+          {
+            "name": "height_within_5m",
+            "passed": true
+          },
+          {
+            "name": "stable_hold_height_speed",
+            "passed": true
+          },
+          {
+            "name": "controller_only_requests_hold",
+            "passed": true
+          },
+          {
+            "name": "bumpless_entry_collective",
+            "passed": true
+          }
+        ],
+        "rc_path": "loopback MAVLink RC_CHANNELS_OVERRIDE -> input_rc -> rc_update -> manual_control -> commander",
+        "loaded_scheduler_paths": [
+          "/home/ghm8260/Px4_velocity/sitl/runs/20261206T053204330442Z/plugins/libThrottleSchedulerPX4.so"
+        ],
+        "brake_reason": [
+          "planned braking distance reached"
+        ],
+        "full_flight_metrics": {
+          "reference_height_m": 50.18,
+          "reference_x_m": 0.006,
+          "reference_y_m": 0.038,
+          "max_speed_kmh": 299.38027456268304,
+          "height_min_delta_m": -0.31663101196289034,
+          "height_max_delta_m": 1.4226191711425784,
+          "max_forward_m": 1974.9524841000023,
+          "stopped_forward_m": 1974.889195758602,
+          "last_height_error_m": -0.01540725708007784,
+          "last_speed_mps": 0.01716670913907016,
+          "minimum_forward_velocity_mps": -0.027921640846037318
+        },
+        "no_material_reverse_motion": true,
+        "captured_initial_collective": 0.18781,
+        "first_sent_collective": 0.1878098100423813,
+        "ending": "Owned software test ended in Hold; no external vehicle connection",
+        "scheduler_redistribution": "off"
+      },
+      "physical_motor_kT_observed": [
+        1.781e-05,
+        1.781e-05,
+        1.781e-05,
+        1.781e-05
+      ],
+      "physical_motor_kT_verified": true,
+      "flight_entered": true,
+      "reference_height_m": 50.1801,
+      "peak_speed_kmh": 299.3802795410156,
+      "height_delta_m": [
+        -0.3167304992675781,
+        1.4225273132324219
+      ],
+      "offboard_height_delta_m": [
+        -0.3167304992675781,
+        1.4225273132324219
+      ],
+      "vertical_speed_range_mps": [
+        -0.786652147769928,
+        1.714267373085022
+      ],
+      "brake_forward_m": 1701.7448776331544,
+      "brake_speed_kmh": 299.3768775089484,
+      "brake_elapsed_s": 25.779403184890747,
+      "stopped_forward_m": 1974.8937921784411,
+      "max_forward_m": 1974.9525202190043,
+      "boundary_margin_m": 25.047479780995673,
+      "stop_elapsed_s": 38.516,
+      "brake_to_stop_distance_m": 273.14891454528674,
+      "hold_observed_s": 31.22800000000001,
+      "hold_speed_mps": 0.07683200761675886,
+      "hold_forward_m": 1974.8736296801483,
+      "hold_height_error_m": -0.0030212402343751422,
+      "last_speed_mps": 0.015410713851451874,
+      "last_height_error_m": -0.015331268310546875,
+      "post_hold_height_delta_m": [
+        -0.027393341064453125,
+        0.012081146240234375
+      ],
+      "minimum_forward_velocity_after_brake_mps": -0.027921640846037318,
+      "retreat_m": 0.05901251091677295,
+      "failsafe": false,
+      "ulog_dropouts": 0,
+      "time_alignment": "Controller event + median PX4 timesync offset; event positions approximate; origin rounded in log",
+      "pitch_failure": false,
+      "motor_min_offboard": 0.10023584961891174,
+      "motor_max_offboard": 0.8757504224777222,
+      "motor_zero_samples_brake": 0,
+      "motor_max_samples_offboard": 0,
+      "collective_range": [
+        0.18631790578365326,
+        0.8500000238418579
+      ],
+      "dob_all": {
+        "range_mps2": [
+          -0.0782261,
+          0.111961
+        ],
+        "near_limit_samples": 0,
+        "samples": 37,
+        "near_limit_sample_fraction": 0.0,
+        "frozen_samples": 4,
+        "max_attitude_error_deg": 11.413,
+        "acceleration_limited_samples": 1
+      },
+      "dob_accel": {
+        "range_mps2": [
+          -0.0782261,
+          0.111961
+        ],
+        "near_limit_samples": 0,
+        "samples": 25,
+        "near_limit_sample_fraction": 0.0,
+        "frozen_samples": 0,
+        "max_attitude_error_deg": 0.0,
+        "acceleration_limited_samples": 0
+      },
+      "dob_brake": {
+        "range_mps2": [
+          -0.0662699,
+          0.044946
+        ],
+        "near_limit_samples": 0,
+        "samples": 12,
+        "near_limit_sample_fraction": 0.0,
+        "frozen_samples": 4,
+        "max_attitude_error_deg": 11.413,
+        "acceleration_limited_samples": 1
+      },
+      "active_feedback_valid": true,
+      "transition_freeze_outside_corridor": [],
+      "last_brake_diagnostics": [
+        {
+          "h_error": 0.0420609,
+          "vz_up": 0.00287564,
+          "speed": 8.45035,
+          "u": 0.20373,
+          "vertical_disturbance": 0.00485219,
+          "attitude_error_deg": 1.01367,
+          "brake_floor": 0.0646112,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": 0.0285873,
+          "vz_up": -0.0186444,
+          "speed": 4.14176,
+          "u": 0.193736,
+          "vertical_disturbance": 0.014877,
+          "attitude_error_deg": 1.97317,
+          "brake_floor": 0.0633936,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": -0.00185394,
+          "vz_up": -0.00926362,
+          "speed": 1.94288,
+          "u": 0.189929,
+          "vertical_disturbance": 0.00178653,
+          "attitude_error_deg": 1.49974,
+          "brake_floor": 0.0619781,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": -0.00606537,
+          "vz_up": 0.00190782,
+          "speed": 0.875563,
+          "u": 0.188344,
+          "vertical_disturbance": 0.00157544,
+          "attitude_error_deg": 0.903048,
+          "brake_floor": 0.0614482,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": -0.00782013,
+          "vz_up": 0.00733334,
+          "speed": 0.36876,
+          "u": 0.187878,
+          "vertical_disturbance": 0.000344246,
+          "attitude_error_deg": 0.4594,
+          "brake_floor": 0.0604155,
+          "dob_frozen": 0.0
+        },
+        {
+          "h_error": -0.00335693,
+          "vz_up": 0.00100806,
+          "speed": 0.152881,
+          "u": 0.187912,
+          "vertical_disturbance": -0.00157689,
+          "attitude_error_deg": 0.22085,
+          "brake_floor": 0.0601424,
+          "dob_frozen": 0.0
+        }
+      ],
+      "near_dob_limit_definition": "abs(filtered estimate)>=1.45 m/s2 of configured 1.5 m/s2 limit; 1 Hz diagnostic samples, not exact internal clipping duty",
+      "source_clock_jumps_max": 0.0,
+      "passed_requested_mission": true,
+      "stopped_inside_boundary": true
+    }
+  ]
+}

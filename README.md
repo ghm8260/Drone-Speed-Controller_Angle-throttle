@@ -1,3 +1,9 @@
+현재 시작 방식(2026-12-06): 조종기 스위치로 Offboard 진입. 수동 이륙·Hold → OFF에서 rc_ready=1 확인 → ON.
+실행 안내: [RC_SWITCH_GUIDE.txt](RC_SWITCH_GUIDE.txt). 기본 채널8 / RC_MAP_OFFB_SW=8.
+현재 제어 계산은 유지하며 ROS2 어댑터의 시작·종료 상태 전환을 수정했다.
+정상 자동 Hold 후에는 OFF→ON 재선택이 필요하다. 물리 조종기/실기 검증은 아직 수행하지 않았다.
+전달 패키지 생성 소스: delivery/create_packages.py. 별도 제어기용/시뮬레이션용 패키지를 제공한다.
+
 # Drone Speed Controller — Angle / Throttle
 
 현재 실행 기준은 **총추력85% · 공력25% · T022 · 1700m 계획 감속 / 2000m 경계**다.

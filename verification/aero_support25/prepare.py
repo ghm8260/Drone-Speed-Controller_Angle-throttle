@@ -25,6 +25,8 @@ def main(distance_m=None,config_path=None):
   content=dds.read_text()
   for topic in ['vehicle_angular_velocity','actuator_motors','control_allocator_status']:
    assert '\n  - topic: /fmu/out/'+topic+'\n' in content,'Missing actuator DDS publication: '+topic
+ if cfg['capture_hover_collective']:
+  assert '\n  - topic: /fmu/out/vehicle_attitude_setpoint\n' in dds.read_text(),'Missing PX4 Hold collective DDS publication; rebuild PX4'
  base.prepare()
  run=Path((ROOT/'sitl/latest_run.txt').read_text().strip())
  assert run.parent==ROOT/'sitl/runs'
@@ -35,6 +37,7 @@ def main(distance_m=None,config_path=None):
   'node.cpp':HERE/'ros2/velocity_offboard/src/node.cpp',
   'aero_thrust_altitude_controller.hpp':HERE/'controller/aero_thrust_altitude_controller.hpp',
   'thrust_altitude_controller.hpp':HERE/'controller/thrust_altitude_controller.hpp',
+  'hover_capture.hpp':HERE/'controller/hover_capture.hpp',
  }
  for name in ['AnisotropicDrag','T022MulticopterMotorModel','ThrottleSchedulerPX4']:
   replacements['plugins/lib'+name+'.so']=HERE/'plugin_build'/('lib'+name+'.so')
@@ -51,6 +54,15 @@ def main(distance_m=None,config_path=None):
  # Keep pitch detection active and its original 0.3 s trigger delay.
  airframe=run/'etc/init.d-posix/airframes/4071_gz_velocity_t022'
  airframe.write_text(airframe.read_text()+'\n# support25 high-speed envelope\nparam set-default FD_FAIL_P 80\nparam set-default FD_FAIL_P_TTRI 0.3\n')
+ if cfg['rc_switch_entry_enabled']:
+  rc_params=dict(COM_RC_IN_MODE=0,RC_MAP_ROLL=1,RC_MAP_PITCH=2,RC_MAP_THROTTLE=3,RC_MAP_YAW=4,
+                 RC_MAP_FLTMODE=5,COM_FLTMODE1=4,RC_MAP_OFFB_SW=int(cfg['rc_switch_channel']),RC_OFFB_TH=.75,RC_CHAN_CNT=8)
+  for i in range(1,9):rc_params.update({f'RC{i}_MIN':1000,f'RC{i}_MAX':2000,f'RC{i}_TRIM':1500,f'RC{i}_REV':1})
+  airframe.write_text(airframe.read_text()+''.join(f'param set {k} {v}\n' for k,v in rc_params.items()))
+  mav=run/'etc/init.d-posix/px4-rc.mavlink'
+  mav.write_text(mav.read_text()+'\nmavlink start -u 14680 -o 14681 -t 127.0.0.1 -m onboard -r 50000\n')
+  report['files'][str(mav.relative_to(run))]=sha(mav)
+  report['parameters'].update(rc_params)
  report['parameters'].update(FD_FAIL_P=80,FD_FAIL_P_TTRI=.3)
  report['files'][str(airframe.relative_to(run))]=sha(airframe)
  report['experiment']={
@@ -58,7 +70,7 @@ def main(distance_m=None,config_path=None):
   'parallel_air_resistance':'unchanged at the same local air velocity/state',
   'original_t022_sdf_sha256':sha(run/'simulation/t022/model.sdf'),
   'propulsion_scheduler':'original CT(J)/motor mapping; collective-only cap85 overlay',
-  'target_collective':cfg['target_collective'],'collective_limit':cfg['thrust_max'],'scheduler_collective_limit':.85,'capture_height_on_start':cfg['capture_height_on_start'],'speed_priority':cfg['speed_priority_enabled'],'height_recovery_m':cfg['recovery_height_trigger_m'],'height_stop_m':cfg['maximum_height_error_m'],'forward_distance_limit_m':float(distance_m),'distance_origin':'position and heading captured on accepted Offboard enable','efficiency_gate':cfg['speed_efficiency_gate'],'transition_s':cfg['transition_duration_s'],'recovery_deceleration_mps2':cfg['recovery_deceleration_mps2'],'distance_braking_deceleration_mps2':cfg['distance_braking_deceleration_mps2'],'controller_force_scale':.25,
+  'target_collective':cfg['target_collective'],'collective_limit':cfg['thrust_max'],'scheduler_collective_limit':.85,'capture_height_on_start':cfg['capture_height_on_start'],'speed_priority':cfg['speed_priority_enabled'],'height_recovery_m':cfg['recovery_height_trigger_m'],'height_stop_m':cfg['maximum_height_error_m'],'forward_distance_limit_m':float(distance_m),'distance_origin':'position and heading captured on confirmed RC Offboard entry (service mode: on enable)','efficiency_gate':cfg['speed_efficiency_gate'],'transition_s':cfg['transition_duration_s'],'recovery_deceleration_mps2':cfg['recovery_deceleration_mps2'],'distance_braking_deceleration_mps2':cfg['distance_braking_deceleration_mps2'],'controller_force_scale':.25,
   'pitch_detector_limit_deg':80,'pitch_detector_trigger_s':.3,
   'scope':'offline preparation only; no flight, synthetic force sensitivity overlay'}
  report['experiment']['distance_tracking_guard']=cfg['distance_tracking_guard']

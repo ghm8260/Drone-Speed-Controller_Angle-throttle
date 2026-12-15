@@ -1,0 +1,5 @@
+# Simulator adapter settings, separate from ROS controller parameters.
+# false: PX4 is responsible for saturation redistribution.
+# CT(J), motor response, collective cap85 and aerodynamic support25 stay enabled.
+simulation:
+  scheduler_redistribution_enabled: false

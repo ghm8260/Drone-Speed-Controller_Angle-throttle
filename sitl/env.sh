@@ -14,5 +14,8 @@ source /opt/ros/humble/setup.bash
 if [[ -f "$VELOCITY_ROOT/sitl/install/local_setup.bash" ]]; then
   source "$VELOCITY_ROOT/sitl/install/local_setup.bash"
 fi
+if [[ -f "$VELOCITY_ROOT/verification/aero_support25/install/local_setup.bash" ]]; then
+  source "$VELOCITY_ROOT/verification/aero_support25/install/local_setup.bash"
+fi
 export ROS_LOG_DIR="$VELOCITY_ROOT/sitl/ros_logs"
 cd "$VELOCITY_ROOT"

@@ -8,7 +8,8 @@ cmake --build "$experiment/plugin_build" -j2
 colcon --log-base "$experiment/colcon_log" build \
  --base-paths "$experiment/ros2" --build-base "$experiment/ros_build" \
  --install-base "$experiment/install" --parallel-workers 2 \
- --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo
+ --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+ -Dpx4_msgs_DIR="$experiment/install/px4_msgs/share/px4_msgs/cmake"
 python3 "$experiment/verify.py"
 g++ -std=c++17 -O2 -Wall -Wextra -Werror "$experiment/check_flight.cpp" -o "$experiment/check_flight"
 (cd "$experiment" && ./check_flight > flight_results.csv)

@@ -1,3 +1,7 @@
+> 실제 C++ 계산을 실행하려면 **PX4_Current_Control.slx**와 [CURRENT_SIMULINK_EXECUTABLE.md](CURRENT_SIMULINK_EXECUTABLE.md)를 사용하세요.
+
+> 현재 제어기의 간단한 4블록 구조도는 [CURRENT_SIMULINK_GUIDE.md](CURRENT_SIMULINK_GUIDE.md)와 PX4_Current_Control_Overview.slx를 참고하세요. 아래 설명은 초기 v1 계산 모델에 대한 안내입니다.
+
 
 > 버전 안내 (2026-12-04): ROS 2 실행 제어기는 이제 `controller/aero_thrust_altitude_controller.hpp`의 T022 공력 보정·감속 복귀 구현을 사용합니다. 기존 `PX4_ThrustAltitude_Offboard.slx`와 그 동등성 검증은 이전 v1 계산 모델을 대상으로 하며 새 구현과 동등하지 않습니다. 최신 실행 절차는 `SITL_재부팅_실행안내.md`를 따릅니다.
 

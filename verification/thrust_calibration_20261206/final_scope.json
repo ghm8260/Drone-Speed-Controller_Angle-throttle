@@ -1,0 +1,11 @@
+{
+  "existing_parameters_changed": {},
+  "added_parameters": {
+    "thrust_effectiveness_scale": 1.0,
+    "capture_hover_collective": true,
+    "hover_capture_duration_s": 2.0,
+    "hover_capture_timeout_s": 0.3,
+    "hover_capture_max_spread": 0.02
+  },
+  "decision": "Keep existing tuning. No braking parameter changes. Experimental *_brake artifacts are historical trials, not selected settings."
+}

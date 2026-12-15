@@ -12,6 +12,11 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 {"capture_yaw_on_start",true},
 {"target_yaw_deg",0.0},
 {"initial_collective",0.188},
+{"thrust_effectiveness_scale",1.0},
+{"capture_hover_collective",true},
+{"hover_capture_duration_s",2.0},
+{"hover_capture_timeout_s",0.3},
+{"hover_capture_max_spread",0.02},
 {"recovery_height_trigger_m",5.0},
 {"maximum_height_error_m",10.0},
 {"recovery_vertical_trigger_mps",1.0},
@@ -112,6 +117,11 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 {"recovery_height_slew_mps",0.4},
 {"recovery_vertical_slew_mps2",0.5},
 {"recovery_thrust_tolerance",0.025},
+{"rc_switch_entry_enabled",true},
+{"rc_switch_channel",8.0},
+{"rc_switch_off_pwm",1200.0},
+{"rc_switch_on_pwm",1800.0},
+{"rc_feedback_timeout_s",0.5},
 {"feedback_timeout_s",0.3},
 {"land_feedback_timeout_s",1.5},
 {"status_feedback_timeout_s",0.8},
@@ -143,6 +153,7 @@ static const std::map<std::string,double> profile_values={{"forward_distance_lim
 inline double number(const std::string &key,double){return profile_values.at(key); }
 template<class T> T parameter(const std::string &key,T){return static_cast<T>(profile_values.at(key));}
 inline ta::FlightConfig verifiedConfig(){
+ double thrust_effectiveness_=1;
         ta::Config c;
 #define PARAM(name) c.name = number(#name, c.name)
         PARAM(gravity); PARAM(hover_thrust); PARAM(thrust_min); PARAM(thrust_max);
@@ -192,6 +203,9 @@ inline ta::FlightConfig verifiedConfig(){
         fc.aero.perpendicular_force_scale=number("aero_perpendicular_force_scale",.25);
         if(fc.aero.perpendicular_force_scale!=.25) throw std::runtime_error("support25 controller requires aero_perpendicular_force_scale=0.25");
         fc.aero.motor_constant=number("aero_motor_constant",.00001781);
+        thrust_effectiveness_=number("thrust_effectiveness_scale",1.0);
+        if(thrust_effectiveness_<.5||thrust_effectiveness_>1.5) throw std::runtime_error("thrust_effectiveness_scale must be in [0.5, 1.5]");
+        fc.aero.thrust_effectiveness=thrust_effectiveness_;
         fc.aero.prop_diameter=number("aero_prop_diameter",.23);fc.aero.max_omega=number("aero_max_omega",1915.85);
         fc.aero.wind_ned={number("wind_north_mps",0),number("wind_east_mps",0),number("wind_down_mps",0)};
         fc.recovery_thrust_slew=number("recovery_thrust_slew_per_s",.6);

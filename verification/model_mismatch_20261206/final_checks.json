@@ -1,0 +1,7 @@
+{
+  "controller_same_across_runs": true,
+  "all_snapshots_match": true,
+  "baseline_source_sdf_unchanged": true,
+  "controller_config_unchanged": true,
+  "processes": []
+}

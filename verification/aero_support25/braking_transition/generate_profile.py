@@ -13,5 +13,5 @@ text='#pragma once\n#include <map>\n#include <string>\n#include <stdexcept>\nnam
 text+='static const std::map<std::string,double> profile_values={'+items+'};\n'
 text+='inline double number(const std::string &key,double){return profile_values.at(key); }\n'
 text+='template<class T> T parameter(const std::string &key,T){return static_cast<T>(profile_values.at(key));}\n'
-text+='inline ta::FlightConfig verifiedConfig(){\n'+body+'\nreturn fc; }\n'
+text+='inline ta::FlightConfig verifiedConfig(){\n double thrust_effectiveness_=1;\n'+body+'\nreturn fc; }\n'
 (Path(__file__).parent/'generated_profile.hpp').write_text(text)

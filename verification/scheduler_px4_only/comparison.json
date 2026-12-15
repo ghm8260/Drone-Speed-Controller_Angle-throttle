@@ -1,0 +1,218 @@
+{
+  "off": {
+    "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T035546598785Z",
+    "timestamp_alignment": "ROS event + median ULog timesync offset; brake distance approximate owing to DDS latency and rounded capture origin",
+    "reference_height_m": 50.0861,
+    "entry_px4_s": 53.689125061035156,
+    "brake_px4_s": 79.40908789634705,
+    "hold_px4_s": 91.368,
+    "entry_to_brake_s": 25.71996283531189,
+    "brake_to_hold_s": 11.958912103652949,
+    "brake_forward_m_approx": 1700.866737567825,
+    "brake_speed_kmh": 299.2723622335805,
+    "peak_speed_kmh": 299.3494873046875,
+    "height_delta_all_m": [
+      -0.3027381896972656,
+      1.3152809143066406
+    ],
+    "height_delta_accel_m": [
+      -0.3027381896972656,
+      0.08150100708007812
+    ],
+    "height_delta_brake_m": [
+      -0.007617950439453125,
+      1.3152809143066406
+    ],
+    "vertical_speed_flight_mps": [
+      -0.7309998273849487,
+      1.6302599906921387
+    ],
+    "stop_criterion": "horizontal speed <=0.1m/s for >=1s",
+    "stopped_forward_m": 1972.7369159570999,
+    "brake_to_stop_distance_m": 271.87017838927477,
+    "hold_forward_m": 1972.7292525645225,
+    "hold_speed_mps": 0.07698526233434677,
+    "hold_height_error_m": -0.004656213378908092,
+    "max_forward_m": 1972.8107004449928,
+    "boundary_margin_m": 27.18929955500721,
+    "hold_observed_s": 31.212000000000003,
+    "hold_height_error_range_m": [
+      -0.014629364013671875,
+      0.016643524169921875
+    ],
+    "last_speed_mps": 0.03125777840614319,
+    "last_height_error_m": 0.002109527587890625,
+    "min_forward_velocity_braking_mps": -0.034276275500495924,
+    "max_retreat_from_furthest_point_m": 0.08918252230728285,
+    "ulog_dropouts": 0,
+    "failsafe_during_trial": false,
+    "time_to_200kmh_s": 5.746874938964844,
+    "time_to_280kmh_s": 7.626874938964839,
+    "time_to_290kmh_s": 8.554874938964844,
+    "time_to_299kmh_s": 12.35487493896484,
+    "time_to_300kmh_s": null,
+    "collective_range": [
+      0.1860898733139038,
+      0.8500000238418579
+    ],
+    "brake_motor_output_min": 0.13631395995616913,
+    "brake_motor_zero_samples": 0,
+    "pitch_failure": false,
+    "active_feedback_all_valid": true,
+    "active_rc_all_valid": true,
+    "active_source_clock_jumps_max": 0.0,
+    "brake_max_attitude_error_deg_1hz": 10.6181,
+    "brake_reason": "planned braking distance reached",
+    "normal_hold_handover": true,
+    "event_lines": [
+      "[INFO] [1796529406.326147236] [velocity_offboard]: RC ready: select Offboard with transmitter switch",
+      "[INFO] [1796529409.546129064] [velocity_offboard]: RC switch ON: awaiting PX4 Offboard; no mode command sent",
+      "[INFO] [1796529409.566191805] [velocity_offboard]: RC Offboard entry confirmed; captured h=50.086 x=-0.030 y=-0.012 yaw=1.552",
+      "[WARN] [1796529435.286154826] [velocity_offboard]: Controlled recovery: planned braking distance reached; braking before Hold.",
+      "[INFO] [1796529447.226413293] [velocity_offboard]: Low-speed level dwell complete; requesting Hold.",
+      "[WARN] [1796529447.246112808] [velocity_offboard]: Disabled: Hold/mode change confirmed. Confirm Hold in QGC; no zero-thrust command sent."
+    ],
+    "snapshot_hashes_match": true,
+    "scheduler_allocation_test": {
+      "redistribution_enabled": false,
+      "compile_definition": "T022_DISABLE_REDISTRIBUTION=1",
+      "physical_model_unchanged": true,
+      "controller_unchanged": true,
+      "collective_cap_unchanged": 0.85,
+      "retained": [
+        "CT(J)",
+        "motor response",
+        "thrust mapping",
+        "slew limit",
+        "individual clipping",
+        "collective cap"
+      ],
+      "source_baseline_sha256": "947f58f26e43b8bbc2b84e25e1b9ab091b3d4c4b1e226b22b4ab50cf7a2bed56"
+    },
+    "scheduler_audit": {
+      "rows": 6127,
+      "redistribution_would_change_rows": 0,
+      "max_on_off_motor_command_delta": 0.0,
+      "pre_j_omega_prediction_max_error_rad_s": 2.2737367544323206e-13,
+      "collective_cap_active_rows": 812,
+      "max_pre_cap_collective": 0.8500665373520566,
+      "ct_ratio_min": 0.3068260880611515
+    }
+  },
+  "on": {
+    "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T035815581383Z",
+    "timestamp_alignment": "ROS event + median ULog timesync offset; brake distance approximate owing to DDS latency and rounded capture origin",
+    "reference_height_m": 50.1992,
+    "entry_px4_s": 54.11408567428589,
+    "brake_px4_s": 79.8441469669342,
+    "hold_px4_s": 91.844,
+    "entry_to_brake_s": 25.730061292648315,
+    "brake_to_hold_s": 11.99985303306579,
+    "brake_forward_m_approx": 1701.3134690041636,
+    "brake_speed_kmh": 299.32555897625065,
+    "peak_speed_kmh": 299.3839111328125,
+    "height_delta_all_m": [
+      -0.29628753662109375,
+      1.3357696533203125
+    ],
+    "height_delta_accel_m": [
+      -0.29628753662109375,
+      0.0780792236328125
+    ],
+    "height_delta_brake_m": [
+      -0.0018310546875,
+      1.3357696533203125
+    ],
+    "vertical_speed_flight_mps": [
+      -0.7497614622116089,
+      1.6365110874176025
+    ],
+    "stop_criterion": "horizontal speed <=0.1m/s for >=1s",
+    "stopped_forward_m": 1972.1849005852994,
+    "brake_to_stop_distance_m": 270.87143158113577,
+    "hold_forward_m": 1972.169373046266,
+    "hold_speed_mps": 0.0735582560300827,
+    "hold_height_error_m": 0.008376751708986774,
+    "max_forward_m": 1972.2645612757142,
+    "boundary_margin_m": 27.735438724285814,
+    "hold_observed_s": 31.168000000000006,
+    "hold_height_error_range_m": [
+      -0.00847625732421875,
+      0.02925872802734375
+    ],
+    "last_speed_mps": 0.03414686396718025,
+    "last_height_error_m": 0.0060882568359375,
+    "min_forward_velocity_braking_mps": -0.04484089455223344,
+    "max_retreat_from_furthest_point_m": 0.08200360003752394,
+    "ulog_dropouts": 0,
+    "failsafe_during_trial": false,
+    "time_to_200kmh_s": 5.753914325714106,
+    "time_to_280kmh_s": 7.6419143257141116,
+    "time_to_290kmh_s": 8.561914325714106,
+    "time_to_299kmh_s": 12.193914325714104,
+    "time_to_300kmh_s": null,
+    "collective_range": [
+      0.18645426630973816,
+      0.8500000238418579
+    ],
+    "brake_motor_output_min": 0.10651778429746628,
+    "brake_motor_zero_samples": 0,
+    "pitch_failure": false,
+    "active_feedback_all_valid": true,
+    "active_rc_all_valid": true,
+    "active_source_clock_jumps_max": 0.0,
+    "brake_max_attitude_error_deg_1hz": 11.8199,
+    "brake_reason": "planned braking distance reached",
+    "normal_hold_handover": true,
+    "event_lines": [
+      "[INFO] [1796529555.029273400] [velocity_offboard]: RC ready: select Offboard with transmitter switch",
+      "[INFO] [1796529558.239328925] [velocity_offboard]: RC switch ON: awaiting PX4 Offboard; no mode command sent",
+      "[INFO] [1796529558.269292512] [velocity_offboard]: RC Offboard entry confirmed; captured h=50.199 x=-0.023 y=0.030 yaw=1.556",
+      "[WARN] [1796529583.999353772] [velocity_offboard]: Controlled recovery: planned braking distance reached; braking before Hold.",
+      "[INFO] [1796529595.979495582] [velocity_offboard]: Low-speed level dwell complete; requesting Hold.",
+      "[WARN] [1796529596.009322091] [velocity_offboard]: Disabled: Hold/mode change confirmed. Confirm Hold in QGC; no zero-thrust command sent."
+    ],
+    "snapshot_hashes_match": true,
+    "scheduler_allocation_test": {
+      "redistribution_enabled": true,
+      "compile_definition": "T022_DISABLE_REDISTRIBUTION=0",
+      "physical_model_unchanged": true,
+      "controller_unchanged": true,
+      "collective_cap_unchanged": 0.85,
+      "retained": [
+        "CT(J)",
+        "motor response",
+        "thrust mapping",
+        "slew limit",
+        "individual clipping",
+        "collective cap"
+      ],
+      "source_baseline_sha256": "947f58f26e43b8bbc2b84e25e1b9ab091b3d4c4b1e226b22b4ab50cf7a2bed56"
+    },
+    "scheduler_audit": {
+      "rows": 6141,
+      "redistribution_would_change_rows": 0,
+      "max_on_off_motor_command_delta": 0.0,
+      "pre_j_omega_prediction_max_error_rad_s": 2.2737367544323206e-13,
+      "collective_cap_active_rows": 814,
+      "max_pre_cap_collective": 0.8500665373520566,
+      "ct_ratio_min": 0.304877149891504
+    }
+  },
+  "identical_ab_files": {
+    "controller": true,
+    "controller.yaml": true,
+    "aero_thrust_altitude_controller.hpp": true,
+    "thrust_altitude_controller.hpp": true,
+    "node.cpp": true,
+    "simulation/t022/model.sdf": true,
+    "simulation/world.sdf": true,
+    "plugins/libAnisotropicDrag.so": true,
+    "plugins/libT022MulticopterMotorModel.so": true,
+    "etc/init.d-posix/airframes/4071_gz_velocity_t022": true,
+    "etc/init.d-posix/px4-rc.mavlink": true
+  },
+  "same_px4_binary": true,
+  "standard_prepare_off_verified": true,
+  "prepared_manual_run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T040055395548Z"
+}

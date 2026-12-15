@@ -23,6 +23,9 @@ struct AeroConfig {
     double mass=5, gravity=9.798261091, scheduler_gravity=9.81, hover=.188;
     double density=1.21, cda_xy=.19, cda_z=.0215, rotor_drag=8.06428e-5;
     double motor_constant=.00001781, prop_diameter=.23, max_omega=1915.85;
+    // Physical thrust correction AFTER the nominal command/RPM/CT(J) mapping.
+    // Keep hover and motor_constant nominal: changing both would double-correct.
+    double thrust_effectiveness=1;
     Vector3 wind_ned{};
     double perpendicular_force_scale=.25; // diagnostic surrogate: retain aerodynamic work along air velocity
 };
@@ -60,7 +63,7 @@ inline Forces forces(const AeroConfig &c,const Quaternion &q,double u,const Vect
             f.aero_ned[i]=parallel+c.perpendicular_force_scale*(f.aero_ned[i]-parallel);
         }
     }
-    f.thrust=4*c.motor_constant*effective_omega*effective_omega;
+    f.thrust=c.thrust_effectiveness*4*c.motor_constant*effective_omega*effective_omega;
     for(int i=0;i<3;++i) f.total_ned[i]=f.aero_ned[i]-R[i][2]*f.thrust;
     return f;
 }
@@ -118,6 +121,7 @@ struct FlightOutput : Output {
     bool dob_frozen=false;
     bool coordination_limited=false;
     double coordination_scale=1, predicted_transition_height_error=0, modeled_collective=0;
+    double transition_collective=0, handover_hover_collective=0;
     bool descent_allowed=false, distance_recovery_requested=false, planned_recovery_requested=false;
     double predicted_speed_gain_mps=0, remaining_distance_m=0, stopping_distance_m=0;
     double tracking_lag_s=0, stopping_extra_m=0, recovery_stop_time_s=0;
@@ -127,9 +131,13 @@ struct FlightOutput : Output {
 class AeroController {
 public:
     explicit AeroController(FlightConfig c):c_(c) {}
-    bool reset(const FlightState &s,double u) {
+    bool reset(const FlightState &s,double u,double observed_hover=-1) {
         initialized_=false;
         const auto &a=c_.aero; const auto &b=c_.vertical;
+        if(!std::isfinite(a.thrust_effectiveness)||a.thrust_effectiveness<.5||a.thrust_effectiveness>1.5) return false;
+        if(!std::isfinite(observed_hover)) return false;
+        handover_hover_=observed_hover<0?a.hover*a.gravity/(a.scheduler_gravity*a.thrust_effectiveness):observed_hover;
+        if(handover_hover_<b.thrust_min||handover_hover_>b.thrust_max) return false;
         // Reuse legacy validation for its unchanged vertical gains and bounds.
         Controller validation(b);
         const double positive[]={a.mass,a.gravity,a.scheduler_gravity,a.hover,a.density,a.motor_constant,a.prop_diameter,a.max_omega,
@@ -347,7 +355,22 @@ public:
                 outward*outward/(2*c_.speed_recovery_acceleration);
             out.height_budget_remaining_m=c_.speed_height_band-std::abs(offset);
             out.recovery_requested=!feasible||out.predicted_height_excursion_m>=c_.speed_height_band;
-        } else goal=equilibrium(s,target,r.yaw_rad,acc,feasible);
+        } else {
+            goal=equilibrium(s,target,r.yaw_rad,acc,feasible);
+            out.transition_collective=target;
+            // A strong propulsion system may need >tilt_max at full target
+            // while stationary. Accelerate at the largest feasible intermediate
+            // collective instead of deadlocking the transition at zero speed.
+            const auto maximum_tilt=attitude(-b.tilt_max_rad,r.yaw_rad);
+            if(!feasible&&acceleration(maximum_tilt,target,s.velocity_ned)>acc) {
+                bool possible=false;
+                const double intermediate=collective(maximum_tilt,s.velocity_ned,acc,possible);
+                if(possible&&intermediate<=target) {
+                    out.transition_collective=std::max(b.thrust_min,intermediate*(1-1e-7));
+                    goal=equilibrium(s,out.transition_collective,r.yaw_rad,acc,feasible);
+                }
+            }
+        }
         const double tracking=distance(q_,s.q_body_to_ned);
         const bool progress_ok=feasible&&tracking<=b.progress_tracking_rad&&
           std::abs(height_error)<=b.progress_height_error_m&&std::abs(s.vertical_speed_mps)<=b.progress_vertical_speed_mps;
@@ -365,13 +388,25 @@ public:
             // Try the fastest step first; slow only the attitude progression if
             // the slew-limited motor cannot preserve the vertical corridor.
             double chosen_scale=0;
+            const auto unchanged=transitionPrediction(s,q_,acc);
+            const double old_height=std::abs(unchanged[0]-r.height_m);
+            const double old_speed=std::abs(unchanged[1]);
             for(double scale:{1.,.5,0.}) {
                 auto trial=slerp(q_,candidate,scale);
                 const auto predicted=transitionPrediction(s,trial,acc);
                 const bool safe=std::abs(predicted[0]-r.height_m)<=c_.coordination_height_guard &&
                                 std::abs(predicted[1])<=c_.coordination_vup_guard;
+                // Outside the narrow transition corridor, allow a correction
+                // that reduces both violations; never freeze recovery merely
+                // because the predicted state cannot re-enter in one step.
+                const double height_violation=std::max(0.,std::abs(predicted[0]-r.height_m)-c_.coordination_height_guard);
+                const double speed_violation=std::max(0.,std::abs(predicted[1])-c_.coordination_vup_guard);
+                const double old_h=std::max(0.,old_height-c_.coordination_height_guard);
+                const double old_v=std::max(0.,old_speed-c_.coordination_vup_guard);
+                const bool improving=(old_h>0||old_v>0)&&height_violation<=old_h&&speed_violation<=old_v&&
+                    (height_violation<old_h-1e-8||speed_violation<old_v-1e-8);
                 out.predicted_transition_height_error=predicted[0]-r.height_m;
-                if(safe||scale==0){chosen_scale=scale;candidate=trial;break;}
+                if(safe||improving||scale==0){chosen_scale=scale;candidate=trial;break;}
             }
             out.coordination_scale=chosen_scale;out.coordination_limited=chosen_scale<1;
         }
@@ -413,10 +448,11 @@ public:
             const bool ready=std::hypot(s.velocity_ned[0],s.velocity_ned[1])<c_.recovery_speed&&
               std::abs(s.vertical_speed_mps)<c_.recovery_vup&&std::abs(height_error)<c_.recovery_height&&
               verticalProjection(s.q_body_to_ned)>std::cos(c_.recovery_tilt)&&
-              distance(q_,s.q_body_to_ned)<b.settle_tracking_rad&&std::abs(u_-b.hover_thrust)<c_.recovery_thrust_tolerance;
+              distance(q_,s.q_body_to_ned)<b.settle_tracking_rad&&std::abs(u_-handover_hover_)<c_.recovery_thrust_tolerance;
             settled_=ready?settled_+dt:0;out.handover_ready=settled_>=c_.recovery_dwell;
         }
         out.descent_allowed=priority_active_&&!recovering_&&(!c_.efficiency_gate||descent_allowed_);
+        out.handover_hover_collective=handover_hover_;
         out.predicted_speed_gain_mps=predicted_gain_;
         out.speed_priority_active=priority_active_&&!recovering_;
         out.valid=true;out.phase=recovering_?Phase::Recovering:(holding_?Phase::Holding:(fraction<1?Phase::Transition:Phase::Settling));
@@ -686,6 +722,7 @@ private:
     Vector3 previous_velocity_{},previous_acceleration_{},horizontal_disturbance_{};
     FlightConfig c_;Quaternion q_{1,0,0,0},entry_{1,0,0,0};
     double u_=0,last_=0,integral_=0,progress_=0,settled_=0,start_=0,recovery_start_=0,last_target_=0,last_yaw_=0;
+    double handover_hover_=0;
     double previous_vup_=0,previous_vertical_acc_=0,vertical_disturbance_=0,recovery_height_target_=0,recovery_vertical_sp_=0;
     bool descent_allowed_=false;
     double priority_height_=0,prediction_next_=0,predicted_gain_=0;

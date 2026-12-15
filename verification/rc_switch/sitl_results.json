@@ -1,0 +1,8 @@
+{
+  "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261205T172608622532Z",
+  "passed": false,
+  "software_only": true,
+  "checks": [],
+  "rc_path": "loopback MAVLink RC_CHANNELS_OVERRIDE -> input_rc -> rc_update -> manual_control -> commander",
+  "error": "RuntimeError('Timed out: DDS state and RC telemetry received')"
+}

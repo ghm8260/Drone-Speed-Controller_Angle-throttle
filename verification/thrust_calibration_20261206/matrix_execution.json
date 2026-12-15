@@ -1,0 +1,22 @@
+[
+  {
+    "case": "nominal",
+    "returncode": 0,
+    "elapsed_s": 135.87465500831604
+  },
+  {
+    "case": "corrected70",
+    "returncode": 0,
+    "elapsed_s": 140.5839684009552
+  },
+  {
+    "case": "corrected130",
+    "returncode": 1,
+    "elapsed_s": 129.02733182907104
+  },
+  {
+    "case": "strong_brake",
+    "returncode": 1,
+    "elapsed_s": 127.83860778808594
+  }
+]

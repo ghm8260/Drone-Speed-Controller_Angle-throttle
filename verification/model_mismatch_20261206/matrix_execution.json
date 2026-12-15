@@ -1,0 +1,57 @@
+[
+  {
+    "case": "baseline",
+    "returncode": 0,
+    "elapsed_s": 137.20233607292175
+  },
+  {
+    "case": "thrust90",
+    "returncode": 0,
+    "elapsed_s": 143.73575711250305
+  },
+  {
+    "case": "thrust110",
+    "returncode": 0,
+    "elapsed_s": 147.184387922287
+  },
+  {
+    "case": "aero50",
+    "returncode": 1,
+    "elapsed_s": 128.36067843437195
+  },
+  {
+    "case": "aero150",
+    "returncode": 0,
+    "elapsed_s": 139.62276339530945
+  },
+  {
+    "case": "motor2x",
+    "returncode": 0,
+    "elapsed_s": 136.61093401908875
+  },
+  {
+    "case": "motor4x",
+    "returncode": 0,
+    "elapsed_s": 137.04071164131165
+  },
+  {
+    "case": "combined90",
+    "returncode": 1,
+    "elapsed_s": 116.9961793422699
+  },
+  {
+    "case": "combined80",
+    "returncode": 1,
+    "elapsed_s": 122.53861045837402
+  },
+  {
+    "case": "motor4x_repeat",
+    "returncode": 0,
+    "elapsed_s": 135.99747562408447
+  },
+  {
+    "case": "combined90_repeat",
+    "returncode": 1,
+    "elapsed_s": 118.99806070327759
+  }
+]

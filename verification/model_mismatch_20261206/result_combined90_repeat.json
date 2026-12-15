@@ -1,0 +1,74 @@
+{
+  "run": "/home/ghm8260/Px4_velocity/sitl/runs/20261206T045447457259Z",
+  "passed": false,
+  "software_only": true,
+  "checks": [
+    {
+      "name": "ready_without_attitude_output",
+      "passed": true
+    },
+    {
+      "name": "automatic_exit_is_hold",
+      "passed": true
+    },
+    {
+      "name": "normal_braking_handover_logged",
+      "passed": false
+    },
+    {
+      "name": "distance_braking_logged",
+      "passed": false
+    },
+    {
+      "name": "held_on_does_not_reenter",
+      "passed": true
+    },
+    {
+      "name": "no_fault_during_full_flight",
+      "passed": true
+    },
+    {
+      "name": "one_reference_capture",
+      "passed": true
+    },
+    {
+      "name": "stopped_inside_2000m",
+      "passed": false
+    },
+    {
+      "name": "height_within_5m",
+      "passed": false
+    },
+    {
+      "name": "stable_hold_height_speed",
+      "passed": false
+    },
+    {
+      "name": "controller_only_requests_hold",
+      "passed": true
+    }
+  ],
+  "rc_path": "loopback MAVLink RC_CHANNELS_OVERRIDE -> input_rc -> rc_update -> manual_control -> commander",
+  "loaded_scheduler_paths": [
+    "/home/ghm8260/Px4_velocity/sitl/runs/20261206T045447457259Z/plugins/libThrottleSchedulerPX4.so"
+  ],
+  "brake_reason": [
+    "predicted height budget / speed-priority feasibility"
+  ],
+  "full_flight_metrics": {
+    "reference_height_m": 50.128,
+    "reference_x_m": 0.042,
+    "reference_y_m": -0.076,
+    "max_speed_kmh": 331.4113385711653,
+    "height_min_delta_m": -16.76003811645508,
+    "height_max_delta_m": 0.003946563720703011,
+    "max_forward_m": 1462.263647369788,
+    "stopped_forward_m": null,
+    "last_height_error_m": -10.14756558227539,
+    "last_speed_mps": 5.0206030099658365,
+    "minimum_forward_velocity_mps": -1.530224824138626
+  },
+  "no_material_reverse_motion": false,
+  "ending": "Owned software test ended in Hold; no external vehicle connection",
+  "scheduler_redistribution": "off"
+}

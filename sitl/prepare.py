@@ -18,7 +18,7 @@ PX4 = Path(os.environ.get('VELOCITY_PX4', Path.home() / 'PX4-Autopilot'))
 TRACKING = Path(os.environ.get('VELOCITY_TRACKING', Path.home() / 'tracking/project'))
 NAMES = ['VehicleAttitude', 'VehicleLocalPosition', 'VehicleStatus', 'VehicleLandDetected',
          'VehicleAttitudeSetpoint', 'OffboardControlMode', 'VehicleCommand', 'VehicleCommandAck',
-         'ActuatorMotors','ControlAllocatorStatus','VehicleAngularVelocity']
+         'ActuatorMotors','ControlAllocatorStatus','VehicleAngularVelocity','InputRc']
 
 def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -156,13 +156,35 @@ if __name__ == '__main__':
     parser.add_argument('--distance-m', type=float, default=None,
                         help='Optional distance override; default comes from config/controller.yaml (prepare only)')
     parser.add_argument('--config', type=Path, default=None, help='Controller YAML (default: config/controller.yaml; prepare only)')
+    parser.add_argument('--scheduler-redistribution', choices=['on','off'], default=None,
+                        help='One-run override; default from config/simulation.yaml')
     args = parser.parse_args()
-    if (args.distance_m is not None or args.config is not None) and args.action != 'prepare':
+    if (args.distance_m is not None or args.config is not None or args.scheduler_redistribution is not None) and args.action != 'prepare':
         parser.error('--distance-m/--config are only valid with prepare')
     if args.action == 'prepare':
         # User-selected default: original T022 with conservative support25 overlay.
         import runpy
         module = runpy.run_path(str(ROOT/'verification/aero_support25/prepare.py'))
+        import yaml
+        sim_config_path=ROOT/'config/simulation.yaml'
+        sim_document=yaml.safe_load(sim_config_path.read_text())
+        assert set(sim_document)=={'simulation'} and set(sim_document['simulation'])=={'scheduler_redistribution_enabled'}, 'Invalid simulation YAML schema'
+        enabled=sim_document['simulation']['scheduler_redistribution_enabled']
+        assert type(enabled) is bool, 'scheduler_redistribution_enabled must be boolean'
+        scheduler_mode=args.scheduler_redistribution or ('on' if enabled else 'off')
+        allocation_module=runpy.run_path(str(ROOT/'verification/scheduler_px4_only/prepare.py'))
+        # Check prerequisites before creating a new run.
+        allocation_lib=ROOT/'verification/scheduler_px4_only/build'/scheduler_mode/'libThrottleSchedulerPX4.so'
+        assert allocation_lib.is_file(), 'Run python3 verification/scheduler_px4_only/build.py first'
         module['main'](args.distance_m,args.config)
+        run=Path((SITL/'latest_run.txt').read_text().strip())
+        allocation_module['apply_to_run'](run,scheduler_mode)
+        shutil.copy2(sim_config_path,run/'simulation.yaml')
+        report=json.loads((run/'manifest.json').read_text())
+        report['files']['simulation.yaml']=sha(run/'simulation.yaml')
+        report['simulation_config']={'source':str(sim_config_path),'scheduler_cli_override':args.scheduler_redistribution,'effective_redistribution_enabled':scheduler_mode=='on'}
+        (run/'manifest.json').write_text(json.dumps(report,indent=2))
+        verify()
+
     else:
         {'interfaces':interfaces, 'verify':verify}[args.action]()

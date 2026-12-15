@@ -97,3 +97,24 @@ sitl/agent.logpath
 /verification/aero_support25/braking_authority/check_guards
 
 /verification/aero_support25/braking_authority/latest_validation.txt
+
+# Rebuildable current-controller Simulink test executable
+/simulink_src/executable/make_replay
+*.mexw64
+
+# Local deployment checkouts, exported packages and company-specific export tool
+/delivery/git_publish/
+/delivery/staging/
+/delivery/archive_checks/
+/delivery/export_simulation_update.py
+
+# Local test builds, machine-specific run pointers and field telemetry reports
+/verification/rc_switch/build/
+/verification/rc_switch/build_log/
+/verification/scheduler_px4_only/build/
+/verification/thrust_calibration_20261206/build_log/
+/verification/thrust_calibration_20261206/check_calibration
+/verification/thrust_calibration_20261206/check_guards
+/verification/*/case_runs/
+/verification/*/latest_validation.txt
+/verification/field_comparison_*.html

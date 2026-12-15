@@ -39,6 +39,12 @@ def validate(params):
     def require(ok,message):
         if not ok:raise ValueError(message)
     v=params
+    require(.5<=v['thrust_effectiveness_scale']<=1.5,'thrust effectiveness scale must be in [0.5, 1.5]')
+    require(v['control_period_s']<=v['hover_capture_timeout_s']<=v['feedback_timeout_s'],'invalid hover feedback timeout')
+    require(v['hover_capture_duration_s']>=1 and v['hover_capture_duration_s']>=v['hover_capture_timeout_s'],'hover capture must span at least 1 second')
+    require(v['hover_capture_max_spread']<=.1,'hover capture spread must not exceed 0.1')
+    require(v['rc_switch_channel'].is_integer() and 1<=v['rc_switch_channel']<=18,'RC channel must be an integer 1..18')
+    require(800<=v['rc_switch_off_pwm']<v['rc_switch_on_pwm']<=2200,'invalid RC PWM thresholds')
     require(v['thrust_min']<v['thrust_max']<=.85,'thrust range must fit selected 85% scheduler cap')
     for name in ['target_collective','initial_collective','hover_thrust']:
         require(v['thrust_min']<=v[name]<=v['thrust_max'],name+' outside thrust range')

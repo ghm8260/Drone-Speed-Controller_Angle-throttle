@@ -1,0 +1,12 @@
+{
+  "sources": {
+    "ThrottleSchedulerPX4.cc": "211ce95dda0a5847e3e8c11c0118c47e4fdf27d102e954cecb3fa12562f88369",
+    "T022Audit.hh": "7fee12bf07d6842cbb8ea3b4388edd328d89063a875b26a997c127ab2c3afb8d",
+    "CMakeLists.txt": "8c8338a944cc027660c1230472dd8acac5f3fbb8a525ead950a4dba783462e6a",
+    "ThrottleSchedulerPX4.hh": "af591cccc7cfc36dac93f3b78c21d229223f5c5ee32a6b5c02b1d7a6104990e5"
+  },
+  "libraries": {
+    "on": "7627f109f0d99d057c8ca477a39d9c321fd7c95cb6cf7a98ce2bcb513985a498",
+    "off": "a2f82e0ef4b6465d3177c679eb7989756da065c4c5d32f50b40791128f365fbb"
+  }
+}
