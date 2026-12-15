@@ -158,7 +158,11 @@ if __name__ == '__main__':
     parser.add_argument('--config', type=Path, default=None, help='Controller YAML (default: config/controller.yaml; prepare only)')
     parser.add_argument('--scheduler-redistribution', choices=['on','off'], default=None,
                         help='One-run override; default from config/simulation.yaml')
+    parser.add_argument('--plant', choices=['baseline', 'amax2826'], default='baseline',
+                        help='Gazebo propulsion model for a new run only (default: baseline)')
     args = parser.parse_args()
+    if args.plant != 'baseline' and args.action != 'prepare':
+        parser.error('--plant amax2826 requires prepare')
     if (args.distance_m is not None or args.config is not None or args.scheduler_redistribution is not None) and args.action != 'prepare':
         parser.error('--distance-m/--config are only valid with prepare')
     if args.action == 'prepare':
@@ -183,6 +187,9 @@ if __name__ == '__main__':
         report=json.loads((run/'manifest.json').read_text())
         report['files']['simulation.yaml']=sha(run/'simulation.yaml')
         report['simulation_config']={'source':str(sim_config_path),'scheduler_cli_override':args.scheduler_redistribution,'effective_redistribution_enabled':scheduler_mode=='on'}
+        if args.plant == 'amax2826':
+            from field_plant import apply_to_run
+            apply_to_run(run, report)
         (run/'manifest.json').write_text(json.dumps(report,indent=2))
         verify()
 

@@ -1,9 +1,0 @@
-{
-  "model": "PX4_Current_Control_Overview",
-  "kind": "Non-executable architecture library",
-  "top_level_blocks": 4,
-  "loaded_after_save": true,
-  "snapshot_commit": "28b5355050cfb615275834b4485bda09295e353f",
-  "controller_sources_changed": false,
-  "numerical_equivalence_tested": false
-}

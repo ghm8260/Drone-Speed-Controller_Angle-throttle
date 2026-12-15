@@ -1,3 +1,5 @@
+v261216에서는 S2와 함께 시험한 AMAX 추진 모델로 새 실행 폴더를 준비합니다. 기존 기본 기체는 --plant baseline으로 선택합니다.
+
 시뮬레이터 설정: config/simulation.yaml의 scheduler_redistribution_enabled=false가 기본입니다.
 추가 포화 재배분만 OFF; CT(J), 모터 응답, 공기력25%, 총추력 상한85%는 유지합니다.
 새 체크아웃에서 최초 1회: python3 verification/scheduler_px4_only/build.py
@@ -12,7 +14,7 @@
 터미널1: 새 실행 스냅샷 준비 + Agent
   cd ~/Px4_velocity
   source sitl/env.sh
-  python3 sitl/prepare.py prepare
+  python3 sitl/prepare.py prepare --plant amax2826
   bash sitl/run.sh agent
 이 단계에서 이전 PX4/Gazebo가 실행 중이면 준비를 중단한다.
 

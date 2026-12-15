@@ -1,0 +1,105 @@
+--- T022MulticopterMotorModel.cc
++++ LoadedMotor.cc
+@@ -1,4 +1,5 @@
+ #include "AeroSupport25.hh"
++#include "LoadedPropeller.hh"
+ /*
+  * Copyright 2015 Fadri Furrer, ASL, ETH Zurich, Switzerland
+  * Copyright 2015 Michael Burri, ASL, ETH Zurich, Switzerland
+@@ -133,6 +134,7 @@
+ 
+   /// \brief Joint Entity
+   public: Entity jointEntity;
++  public: amax::Propeller prop;
+ 
+   /// \brief Joint name
+   public: std::string jointName;
+@@ -253,9 +255,10 @@
+   }
+ 
+   auto sdfClone = _sdf->Clone();
++  this->dataPtr->prop.configure(sdfClone);
+ // T022_AUDIT_BEGIN
+   const int auditMotor = sdfClone->HasElement("actuator_number") ? sdfClone->Get<int>("actuator_number") : sdfClone->Get<int>("motorNumber");
+-  this->dataPtr->audit.Open(this->dataPtr->model.Name(_ecm)+"_motor"+std::to_string(auditMotor), "input_rad_s,filtered_next_rad_s,joint_rad_s,force_omega_rad_s,thrust_N,thrust_world_x_N,thrust_world_y_N,thrust_world_z_N,rotor_drag_world_x_N,rotor_drag_world_y_N,rotor_drag_world_z_N,relative_air_x_m_s,relative_air_y_m_s,relative_air_z_m_s,torque_world_x_Nm,torque_world_y_Nm,torque_world_z_Nm", 17);
++  this->dataPtr->audit.Open(this->dataPtr->model.Name(_ecm)+"_motor"+std::to_string(auditMotor), "input_rad_s,filtered_next_rad_s,joint_rad_s,force_omega_rad_s,thrust_N,thrust_world_x_N,thrust_world_y_N,thrust_world_z_N,rotor_drag_world_x_N,rotor_drag_world_y_N,rotor_drag_world_z_N,relative_air_x_m_s,relative_air_y_m_s,relative_air_z_m_s,torque_world_x_Nm,torque_world_y_Nm,torque_world_z_Nm,shaft_rpm,above_advisory,excess_rpm,axial_m_s,J,ct,cp,load_Nm,equilibrium_rad_s,input_proxy", 27);
+ // T022_AUDIT_END
+ 
+   this->dataPtr->robotNamespace.clear();
+@@ -592,20 +595,11 @@
+       // Get the direction of the rotor rotation.
+       int realMotorVelocitySign =
+           (realMotorVelocity > 0) - (realMotorVelocity < 0);
+-      // Assuming symmetric propellers (or rotors) for the thrust calculation.
+-      double thrust = this->turningDirection * realMotorVelocitySign *
+-                      realMotorVelocity * realMotorVelocity *
+-                      this->motorConstant;
+-
+       using Pose = math::Pose3d;
+       using Vector3 = math::Vector3d;
+ 
+       Link link(this->linkEntity);
+       const auto worldPose = link.WorldPose(_ecm);
+-
+-      // Apply a force to the link.
+-      link.AddWorldForce(_ecm,
+-                         worldPose->Rot().RotateVector(Vector3(0, 0, thrust)));
+ 
+       const auto jointPose = _ecm.Component<components::Pose>(
+           this->jointEntity);
+@@ -643,6 +637,22 @@
+           jointWorldPose.Rot().RotateVector(jointAxisComp->Data().Xyz());
+       Vector3 bodyVelocityWorld = *worldLinearVel;
+       Vector3 relativeWindVelocityWorld = bodyVelocityWorld - windSpeedWorld;
++      const double axial = relativeWindVelocityWorld.Dot(jointAxis);
++      const double target = prop.equilibrium(this->refMotorInput, axial);
++      const double w = std::abs(realMotorVelocity);
++      const auto polar = prop.coefficients(w, axial);
++      const double rpm = w * 60.0 / prop.tau;
++      const bool above = rpm > prop.advisory;
++      if (above != prop.above) {
++        std::cerr << "[AMAX RPM advisory] motor=" << this->actuatorNumber
++               << " sim_s=" << this->auditTime << " shaft_rpm=" << rpm
++               << " advisory_rpm=" << prop.advisory << " above=" << above << std::endl;
++        prop.above = above;
++      }
++      const double thrust = this->turningDirection * realMotorVelocitySign *
++          prop.rho * polar.ct * std::pow(w/prop.tau, 2) * std::pow(prop.diameter, 4);
++      const double load = prop.torque(w, polar.cp);
++      link.AddWorldForce(_ecm, worldPose->Rot().RotateVector(Vector3(0, 0, thrust)));
+       Vector3 bodyVelocityPerpendicular =
+           relativeWindVelocityWorld -
+           (relativeWindVelocityWorld.Dot(jointAxis) * jointAxis);
+@@ -672,7 +682,7 @@
+       //  * link_->GetWorldCoGPose()
+       Pose poseDifference = (*parentWorldPose).Inverse() * (*worldPose);
+       Vector3 dragTorque(
+-          0, 0, -this->turningDirection * thrust * this->momentConstant);
++          0, 0, -realMotorVelocitySign * load);
+       // Transforming the drag torque into the parent frame to handle
+       // arbitrary rotor orientations.
+       Vector3 dragTorqueParentFrame =
+@@ -700,7 +710,7 @@
+       // Apply the filter on the motor's velocity.
+       double refMotorRotVel;
+       refMotorRotVel = this->rotorVelocityFilter->UpdateFilter(
+-          this->refMotorInput, this->samplingTime);
++          target, this->samplingTime);
+ 
+       const auto jointVelCmd = _ecm.Component<components::JointVelocityCmd>(
+           this->jointEntity);
+@@ -712,10 +722,12 @@
+         t022_audit::Row row; row.sim_s=this->auditTime; row.dt_s=this->samplingTime;
+         row.iteration=this->auditIteration;
+         const Vector3 thrustWorld=worldPose->Rot().RotateVector(Vector3(0,0,thrust));
+-        row.values={this->refMotorInput,refMotorRotVel,motorRotVel,realMotorVelocity,thrust,
++        row.values={target,refMotorRotVel,motorRotVel,realMotorVelocity,thrust,
+           thrustWorld.X(),thrustWorld.Y(),thrustWorld.Z(),airDrag.X(),airDrag.Y(),airDrag.Z(),
+           relativeWindVelocityWorld.X(),relativeWindVelocityWorld.Y(),relativeWindVelocityWorld.Z(),
+-          parentWorldTorque.X(),parentWorldTorque.Y(),parentWorldTorque.Z()};
++          parentWorldTorque.X(),parentWorldTorque.Y(),parentWorldTorque.Z(),rpm,
++          above ? 1.0 : 0.0,std::max(0., rpm-prop.advisory),axial,polar.j,polar.ct,
++          polar.cp,load,target,this->refMotorInput};
+         this->audit.Push(row);
+       }
+ // T022_AUDIT_END

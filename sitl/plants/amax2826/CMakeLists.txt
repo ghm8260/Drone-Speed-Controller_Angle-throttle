@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.16)
+project(AmaxPlant LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(gz-sim8 REQUIRED)
+find_package(gz-plugin2 REQUIRED COMPONENTS register)
+find_package(gz-transport13 REQUIRED)
+find_package(gz-msgs10 REQUIRED)
+find_package(Threads REQUIRED)
+find_program(PATCH_TOOL patch REQUIRED)
+set(BASE "${CMAKE_CURRENT_SOURCE_DIR}/../../../verification/aero_support25/plugins")
+set(ORIGINAL "${BASE}/T022MulticopterMotorModel.cc")
+set(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/LoadedMotor.cc")
+set(DIFF "${CMAKE_CURRENT_SOURCE_DIR}/motor.patch")
+add_custom_command(OUTPUT "${OUTPUT}"
+  COMMAND "${PATCH_TOOL}" --batch --fuzz=0 -o "${OUTPUT}" "${ORIGINAL}" -i "${DIFF}"
+  DEPENDS "${ORIGINAL}" "${DIFF}" VERBATIM)
+add_library(AmaxLoadedMotor SHARED "${OUTPUT}")
+target_include_directories(AmaxLoadedMotor PRIVATE "${BASE}" "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(AmaxLoadedMotor PRIVATE gz-sim8::gz-sim8 gz-plugin2::gz-plugin2
+  gz-transport13::gz-transport13 gz-msgs10::gz-msgs10 Threads::Threads)

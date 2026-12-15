@@ -38,6 +38,8 @@ def main(distance_m=None,config_path=None):
   'aero_thrust_altitude_controller.hpp':HERE/'controller/aero_thrust_altitude_controller.hpp',
   'thrust_altitude_controller.hpp':HERE/'controller/thrust_altitude_controller.hpp',
   'hover_capture.hpp':HERE/'controller/hover_capture.hpp',
+  **{name:HERE/'controller'/name for name in (
+      'aero_forces.hpp','propulsion_lut.hpp','adaptive_force_estimator.hpp','feedback.hpp')},
  }
  for name in ['AnisotropicDrag','T022MulticopterMotorModel','ThrottleSchedulerPX4']:
   replacements['plugins/lib'+name+'.so']=HERE/'plugin_build'/('lib'+name+'.so')
@@ -66,6 +68,7 @@ def main(distance_m=None,config_path=None):
  report['parameters'].update(FD_FAIL_P=80,FD_FAIL_P_TTRI=.3)
  report['files'][str(airframe.relative_to(run))]=sha(airframe)
  report['experiment']={
+  'transition_stage':2,'thrust_predictor':'AMAX_2D_LUT','adaptive_force_feedback':True,
   'name':'support25','perpendicular_force_scale':.25,
   'parallel_air_resistance':'unchanged at the same local air velocity/state',
   'original_t022_sdf_sha256':sha(run/'simulation/t022/model.sdf'),

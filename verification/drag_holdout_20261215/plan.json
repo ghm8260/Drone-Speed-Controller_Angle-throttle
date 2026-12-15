@@ -1,0 +1,89 @@
+{
+  "cases": {
+    "REF": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "B80": [
+      0.8,
+      1.0,
+      1.0
+    ],
+    "B120": [
+      1.2,
+      1.0,
+      1.0
+    ],
+    "R80": [
+      1.0,
+      0.8,
+      1.0
+    ],
+    "R120": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "LL": [
+      0.8,
+      0.8,
+      1.0
+    ],
+    "HH": [
+      1.2,
+      1.2,
+      1.0
+    ],
+    "LH": [
+      0.8,
+      1.2,
+      1.0
+    ],
+    "HL": [
+      1.2,
+      0.8,
+      1.0
+    ],
+    "X1": [
+      0.85,
+      1.15,
+      0.93
+    ],
+    "X2": [
+      0.85,
+      1.15,
+      1.07
+    ],
+    "X3": [
+      1.15,
+      0.85,
+      0.93
+    ],
+    "X4": [
+      1.15,
+      0.85,
+      1.07
+    ]
+  },
+  "estimation": "Frozen after definition, before new flights. No parameter refits. Same sensor whitelist, score after prediction.",
+  "metric": "equal-case mean thrust MAE before recovery; report load-specific drag vector error and nominal and mixed groups separately",
+  "group": "first 9 drag only incl. reference, last 4 joint drag and previously untested J scale",
+  "exclude": "Preflight harness/clock/sensor transport failures only; keep flight, envelope and estimator failures. All attempts saved.",
+  "orig": "4c1fb60465181de71f6472177fcd88e9e04bd0404190ce0ffbd9c703c58d2091",
+  "px4": "5927ecacf9edd7f08caac2684576c2a96215bbccea6f484bb932f4324a3c9a0f",
+  "controller": "4a3fea75e4d4150a346639cfb95a54dbdcdee2ac399ed9e43bdea877c1fd2f04",
+  "yaml": "25a1fe19915a6b62871ccdced10c70db0444403e2f28cced2478cb04fe8e5e97",
+  "files": {
+    "verification/thrust_estimation_20261215/analysis/inputs.py": "d0acd46b2bbde411bd7393b94ebfb54417da4dd396d2b74efaeb09f98d7e336b",
+    "verification/thrust_estimation_20261215/estimators/forward.py": "f20d997e40c52db850d8be0f5fc378f6d7a926d1c6a32f37a24c071d6ec4bd42",
+    "verification/thrust_estimation_20261215/validation/checks.py": "98c34ab1c2aaad477047a2a02b85d30269be0f21222ffc708b917adf930cc312",
+    "verification/thrust_estimation_20261215/separation/run.py": "c6eda575c8ebfe874905a21e940bfb241a706f862778c7855bf03a37cc8ea539",
+    "verification/thrust_estimation_20261215/separation/split.py": "538652d86cd734168f6380a4794000ca5b9adf71d5245d7ea92f7586ce9767e9",
+    "verification/thrust_estimation_20261215/separation/given.py": "c00aad9a960b3a8c4f8eaaf5541e6e384dfbffce9ce0cf5e9facadd6bfc030df",
+    "verification/amax_robustness_20261215/matrix.py": "8263e3baefa4317cd17467260cc25c5558402e9c1dc708979dec93276dc7e8d5",
+    "verification/amax_robustness_20261215/isolated.sh": "a1c1f2715f59636dbff5ba2f4d2d9310da6c1d857954025baa00c21e89fed59f",
+    "verification/amax_closed_loop_20261215/closed_loop.py": "8662bb22ed803e8ff9d97a5f12245e0a0341582cf75687da7340581ad0f8a396",
+    "verification/drag_holdout_20261215/launch.py": "e88e37638d2255d4e589714272cf88d18564e7b25209bbf60e679d16dee25370"
+  }
+}

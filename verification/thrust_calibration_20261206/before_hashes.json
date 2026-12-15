@@ -1,8 +1,0 @@
-{
-  "verification/aero_support25/controller/aero_thrust_altitude_controller.hpp": "ce7c83c0edb4276c442ae1ae8eeb54af6d7c44b6dd1ff25caf1750ff5bc042fc",
-  "verification/aero_support25/ros2/velocity_offboard/src/node.cpp": "29a44650bebd0a02b8c430cbe77b29c9d43faa84ad75313445c2b7352b12b9f0",
-  "config/controller.yaml": "ac8158293a954e3fe1cdb82618ab66300b323d2814cc50e816c3711ac877f449",
-  "sitl/controller_config.py": "30a4a90990a64af2038c7d646d6ae926c066116b05dcdaac7bf0762a090f6a3f",
-  "verification/aero_support25/prepare.py": "e551d0f37977e54064ea5a19b956b14de62c8fbcc7e500d0770a5eafe4c858e7",
-  "verification/test_yaml_config.py": "de3298e4c1bc9ac373f14f4a8fa7a2d4beca1f2bfad13061e5ee601e948884ec"
-}

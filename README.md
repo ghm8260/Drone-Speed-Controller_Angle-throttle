@@ -1,23 +1,22 @@
-현재 시작 방식(2026-12-06): 조종기 스위치로 Offboard 진입. 수동 이륙·Hold → OFF에서 rc_ready=1 확인 → ON.
-실행 안내: [RC_SWITCH_GUIDE.txt](RC_SWITCH_GUIDE.txt). 기본 채널8 / RC_MAP_OFFB_SW=8.
-현재 제어 계산은 유지하며 ROS2 어댑터의 시작·종료 상태 전환을 수정했다.
-정상 자동 Hold 후에는 OFF→ON 재선택이 필요하다. 물리 조종기/실기 검증은 아직 수행하지 않았다.
-전달 패키지 생성 소스: delivery/create_packages.py. 별도 제어기용/시뮬레이션용 패키지를 제공한다.
-
 # Drone Speed Controller — Angle / Throttle
 
-현재 실행 기준은 **총추력85% · 공력25% · T022 · 1700m 계획 감속 / 2000m 경계**다.
-개선 브랜치 feature/coordinated-transition-dob에 감속 동적 추력 하한과 추력 도달 범위·감속 속도 예측을 결합했다.
-PX4 각속도·네 모터 출력·allocator 피드백으로 추력 하강과 자세 진행을 함께 제한한다.
-원본 T022 SDF와 CT(J)/모터/항력 계수는 유지하고 스케줄러의 총추력 상한만85%로 맞췄다.
+## v261216 · S2 천이 제어기
 
-2026-12-05 격리 실제 PX4/Gazebo 시험에서 약299.4km/h, 약1702m 계획 감속,
-최종20m/50m 반복에서1974~1975m 이내 정지와 정상 Hold30초를 확인했다.
-직전 사용자 시험 대비 초기 추력 되돌림은11.85→4.62%p, 최대 상승은2.30→1.35~1.40m로 줄었다.
-최종 설정의 상세 결과와 한계는
-[검증 결과](verification/aero_support25/braking_smooth/검증결과.txt)를 참고한다.
-감속 고도 과도와 경계 여유는 별도 평가 대상이며 실기/돌풍 검증이나300~350km/h 달성으로 해석하지 않는다.
-기존80% 기준 태그와 main은 보존했다. 합성/축약 모델 검증과 실제 SITL은 구분한다.
+실행용 [AeroController](verification/aero_support25/controller/aero_thrust_altitude_controller.hpp)에 2단계 천이 제어를 반영했다.
+[AMAX 2차원 추력표](verification/aero_support25/controller/propulsion_lut.hpp)와 [실시간 추력 및 전체 항력 보정](verification/aero_support25/controller/feedback.hpp)을 함께 사용한다.
+
+- 현재 YAML에서 피치 제한은 0.2초 뒤의 가용 추력과 수평속도를 기준으로 계산한다. 쓰로틀 변화율과 모터 응답 지연을 반영한다.
+- 0.6초 동안 15개 시점의 고도 편차와 수직속도를 예측한 뒤 진행률 100%, 50%, 0% 중 하나를 선택한다. 3단계의 추가 탐색은 사용하지 않는다.
+- 천이 완료 후 속도 우선 모드, 감속 및 Hold 인계 규칙과 기존 YAML 설정은 유지했다. 시험본의 CSV 기록은 기본 제어기에서 실행하지 않는다.
+
+### 빌드 및 확인
+
+- ROS 2 없이 C++17 환경에서 `bash verification/aero_support25/check_s2.sh`로 회귀 검사를 실행한다.
+- 기존 WSL·ROS 2 시뮬레이션 환경에서 `bash sitl/build.sh`로 기본 의존성을 준비한 후 `bash verification/aero_support25/build.sh --s2`로 실행용 제어기를 빌드한다. 기존 설치에서는 후자만 재실행할 수 있다.
+- 이전에 만든 실행 폴더는 당시 바이너리를 사용한다. S2 시험과 동일한 추진 모델의 새 스냅샷을 만들 때는 `python3 sitl/prepare.py prepare --plant amax2826`을 사용한다. 옵션을 생략하면 기존 기본 동역학 모델을 사용한다. [추진 모델 설명](sitl/plants/amax2826/README.md)
+- [단계별 시험 코드](verification/transition_stages_20261216)는 이전 실험의 기록이다. 실험별 원시 로그, 빌드, 결과 보고서 및 로컬 기준 비행은 Git에 포함하지 않는다. 시험 스크립트는 당시의 기준 파일과 해시에 의존한다.
+
+세 가지 자세 응답 지연 조건에서 총 3,300주기의 명령과 상태를 보관한 S2 시험본과 대조했다. 통합 후의 검증 범위는 빌드와 오프라인 시험이다. 이전 SITL 시험 중 회전수 경고 기준 초과와 제어 주기·피드백 지연이 관찰됐다. 실기 운용은 검증하지 않았다.
 
 | 위치 | 현재 역할 |
 |---|---|

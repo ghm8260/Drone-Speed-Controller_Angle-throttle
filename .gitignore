@@ -118,3 +118,10 @@ sitl/agent.logpath
 /verification/*/case_runs/
 /verification/*/latest_validation.txt
 /verification/field_comparison_*.html
+
+# Local verification records and regenerated experiment patches
+/verification/*_202612*/results/
+/verification/*_202612*/**/*.html
+/verification/transition_stages_20261216/stage*.diff
+/verification/force_feedback_20261216/**/controller.diff
+/verification/force_feedback_20261216/pilot/hash.txt
