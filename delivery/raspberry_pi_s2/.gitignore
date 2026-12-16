@@ -1,0 +1,8 @@
+/build/
+/install/
+/logs/
+/deps/
+/config/*.local.yaml
+/config/*.local.yml
+__pycache__/
+*.pyc
