@@ -1,0 +1,2 @@
+﻿variant,case,run,issue,passed,active,failsafe
+S2,R80,paired16_S2_R80_g0bfx1vw,timing/transport [WARN] [1797383485.341834502] [velocity_offboard]: Disabled: controller fault 3 steady_dt=0.0816254 source_dt=0.016. Confirm Hold in QGC; no zero-thrust command sent.,False,True,False

@@ -1,0 +1,241 @@
+{
+  "refs": {
+    "v261215": "71ee410ff7a1a54d8861ad31e92d93f211da2560",
+    "S2": "f3ec3e2a96255f23be539718d49f4c2e920cdb06"
+  },
+  "queue": [
+    [
+      "REF",
+      "v261215"
+    ],
+    [
+      "REF",
+      "S2"
+    ],
+    [
+      "X2",
+      "S2"
+    ],
+    [
+      "X2",
+      "v261215"
+    ],
+    [
+      "X4",
+      "v261215"
+    ],
+    [
+      "X4",
+      "S2"
+    ],
+    [
+      "X1",
+      "S2"
+    ],
+    [
+      "X1",
+      "v261215"
+    ],
+    [
+      "X3",
+      "v261215"
+    ],
+    [
+      "X3",
+      "S2"
+    ],
+    [
+      "LH",
+      "S2"
+    ],
+    [
+      "LH",
+      "v261215"
+    ],
+    [
+      "HL",
+      "v261215"
+    ],
+    [
+      "HL",
+      "S2"
+    ],
+    [
+      "LL",
+      "S2"
+    ],
+    [
+      "LL",
+      "v261215"
+    ],
+    [
+      "HH",
+      "v261215"
+    ],
+    [
+      "HH",
+      "S2"
+    ],
+    [
+      "B80",
+      "S2"
+    ],
+    [
+      "B80",
+      "v261215"
+    ],
+    [
+      "B120",
+      "v261215"
+    ],
+    [
+      "B120",
+      "S2"
+    ],
+    [
+      "R80",
+      "S2"
+    ],
+    [
+      "R80",
+      "v261215"
+    ],
+    [
+      "R120",
+      "v261215"
+    ],
+    [
+      "R120",
+      "S2"
+    ]
+  ],
+  "conditions": {
+    "REF": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "B80": [
+      0.8,
+      1.0,
+      1.0
+    ],
+    "B120": [
+      1.2,
+      1.0,
+      1.0
+    ],
+    "R80": [
+      1.0,
+      0.8,
+      1.0
+    ],
+    "R120": [
+      1.0,
+      1.2,
+      1.0
+    ],
+    "LL": [
+      0.8,
+      0.8,
+      1.0
+    ],
+    "HH": [
+      1.2,
+      1.2,
+      1.0
+    ],
+    "LH": [
+      0.8,
+      1.2,
+      1.0
+    ],
+    "HL": [
+      1.2,
+      0.8,
+      1.0
+    ],
+    "X1": [
+      0.85,
+      1.15,
+      0.93
+    ],
+    "X2": [
+      0.85,
+      1.15,
+      1.07
+    ],
+    "X3": [
+      1.15,
+      0.85,
+      0.93
+    ],
+    "X4": [
+      1.15,
+      0.85,
+      1.07
+    ]
+  },
+  "fixtures": {
+    "REF": "dragtest_REF_ge9uy9qn",
+    "B80": "dragtest_B80__5cx5ea6",
+    "B120": "dragtest_B120_yij4t4yz",
+    "R80": "dragtest_R80_9zie2w6_",
+    "R120": "dragtest_R120_a0s4k06q",
+    "LL": "dragtest_LL_mtob2loe",
+    "HH": "dragtest_HH_rsll8ktl",
+    "LH": "dragtest_LH_ly_gjngz",
+    "HL": "dragtest_HL_6cfb__n4",
+    "X1": "dragtest_X1_8us4jppr",
+    "X2": "dragtest_X2_r1axkz8t",
+    "X3": "dragtest_X3_03qh6n4j",
+    "X4": "dragtest_X4_8vonzp7z"
+  },
+  "px4": "7f6d0fa516e45b170815219ebfe6076a5a5ba78997138c118ccfd75b4cda06a6",
+  "agent": "e6161562997ef3b66a21d2a8248a1aa4646e0c01cd186a69214f6bd8b405d6ae",
+  "px4_commit": "f051a9d4e75fb0abf2babc309a977c814f44fb37",
+  "agent_commit": "57d086216d01ec43121845d385894a25987f8a2c",
+  "harness": "8662bb22ed803e8ff9d97a5f12245e0a0341582cf75687da7340581ad0f8a396",
+  "isolator": "a1c1f2715f59636dbff5ba2f4d2d9310da6c1d857954025baa00c21e89fed59f",
+  "launcher": "c05578f3031f946a93a9275bc2dc83f8e61656fe54d9164c763fbce2f0c07957",
+  "build": "9e6b20c335562b67366d5a8fa8d3df75ee30597de0b7d05e590774450d3ad3d2",
+  "files": {
+    "v261215": {
+      "controller": "0624d455f979ef7ec8c2750979393abef56dc58e13ae1b1d3235cdfdead57618",
+      "node.cpp": "89e418f836f5e5a25cd3ec8914b58750462f53458f0011492c0f3eaf22d38460",
+      "aero_thrust_altitude_controller.hpp": "34939427f56a2ef57b50764cb9d509b45fdcc23a6c288751210a0ac1ae777453",
+      "hover_capture.hpp": "25fb722bde7e1ca12183dbe58126de3f85b09e23e313f3b972d6bd081d476f65",
+      "thrust_altitude_controller.hpp": "7d9a66b9d689f463cf9f5e69fc64e006d94678ceb6ea79ccf9e2915a86481a51"
+    },
+    "S2": {
+      "controller": "8103b50ecaee57ca69b906c769a85c0b20c68fcb01137696517b5f9bbce8846c",
+      "node.cpp": "89e418f836f5e5a25cd3ec8914b58750462f53458f0011492c0f3eaf22d38460",
+      "adaptive_force_estimator.hpp": "49014f52b7382053b82cff412ead4701a8727e0ce6a1209975d5be158c27c9f8",
+      "aero_forces.hpp": "96730daeb122343175fe793061cd202a50201b22c835f6eb3f29ed99575a1de6",
+      "aero_thrust_altitude_controller.hpp": "99c821b541d112e4c1802761e6e6d51a5fdbe3d4ba2b378cb588fbfbea274bf1",
+      "feedback.hpp": "ec68b7a8364df05b24a3968da6420a344a9513ac62eebefd2bdd2b8dbe46110f",
+      "hover_capture.hpp": "25fb722bde7e1ca12183dbe58126de3f85b09e23e313f3b972d6bd081d476f65",
+      "propulsion_lut.hpp": "f063dfe4c5d3bb8fae0a2122ebb80209584ca834331db97043137278763ae755",
+      "thrust_altitude_controller.hpp": "7d9a66b9d689f463cf9f5e69fc64e006d94678ceb6ea79ccf9e2915a86481a51"
+    }
+  },
+  "sdfs": {
+    "REF": "4c1fb60465181de71f6472177fcd88e9e04bd0404190ce0ffbd9c703c58d2091",
+    "B80": "a89492f87fb3f6d8b0c3053086c2e5ed7cdf2ec29ff1f7439a4775d4c930851d",
+    "B120": "d1cf5c9e25d4ad3fbef659e5e60b7745c6bbf1e5cac7b914d766263e68b79f1f",
+    "R80": "17ccf50af3efa21f720119514d13e0ed046b7c67566601990ab3a2e204c17d17",
+    "R120": "06729216fba2e8ea7c0a1c04bdf92f62d1fde9c5ab2b6c4744985ce01630ebe1",
+    "LL": "47768c13ec451551107470c177698d7835b9bb115877120a9a91517e2b7f7e45",
+    "HH": "07b38be796de2b3d6e35f6de7539eb3956a2c5dfc59a6ffb7e6c85af62b8bb34",
+    "LH": "7bb3406ad62d973bd684777548eec5698ad5531f89ab26c9a9c335c654a0f9f7",
+    "HL": "d282361e09f075697ca16ce915134f351d17ff92d3b9069f1bffc18290b449a1",
+    "X1": "1807d140a9feae7e60549cf5b04d453b8a8596cc0ec5f923f4da46dfc36ed150",
+    "X2": "534a424c3d1c9e058a2147568cf57f3692eb30e77fb8cbd23b57354a98e58594",
+    "X3": "611f19bf61606226a1006682d1866976ca7010770276bc6ec47060d1745000a8",
+    "X4": "8f1114033fa8da719363d9e3ce5a56e735489f2b7bda95cc84d5bf6e3dcac6e9"
+  },
+  "rule": "Serial alternating order. Keep first complete trial including failed performance checks. Log all attempts. Retry startup, transport and timing interruptions only.",
+  "original_px4": "5927ecacf9edd7f08caac2684576c2a96215bbccea6f484bb932f4324a3c9a0f",
+  "etc": "afc6607afa05db661029dfa28858738f448f7351e27727191ab2c5a5e9d166e0",
+  "yaml": "25a1fe19915a6b62871ccdced10c70db0444403e2f28cced2478cb04fe8e5e97"
+}
